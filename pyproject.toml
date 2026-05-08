@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "retrocode"
+version = "0.1.0"
+dependencies = [
+    "textual",
+    "google-generativeai",
+    "python-dotenv",
+]
+
+[project.scripts]
+# Dòng này cực kỳ quan trọng:
+# Nó tạo ra lệnh 'retro' để gọi hàm 'main' trong file 'main.py'
+retro = "retrocode.main:main"
