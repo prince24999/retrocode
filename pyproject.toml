@@ -9,6 +9,7 @@ dependencies = [
     "textual",
     "google-generativeai",
     "python-dotenv",
+    "paramiko",
 ]
 
 [project.scripts]
