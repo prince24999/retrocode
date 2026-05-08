@@ -45,6 +45,10 @@ class RetroCode(App):
         # Tạm thời chỉ thông báo, sau này mình sẽ gọi API Gemini ở đây
         self.notify("Đang gọi cụ đồ Gemini hỗ trợ...", title="RetroAI")
 
-if __name__ == "__main__":
+# QUAN TRỌNG: Phải có hàm main() này thì pipx mới gọi được
+def main():
     app = RetroCode()
     app.run()
+
+if __name__ == "__main__":
+    main()
