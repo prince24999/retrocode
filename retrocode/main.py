@@ -1,8 +1,10 @@
+#main.py
 from textual.app import App, ComposeResult
 from textual.widgets import Header, Footer, TextArea
 from textual.containers import Container
 
 class RetroCode(App):
+    MOUSE_SUPPORT = True
     # 1. Định nghĩa phím tắt (y hệt Turbo C ngày xưa)
     BINDINGS = [
         ("f1", "ask_ai", "Help (AI)"),
