@@ -51,16 +51,17 @@ TextArea > .text-area--selection {
         border: double #FFFFFF;
     }
     Tree > .tree--hover {
-        background: #FFFF00 !important;  /* nền vàng */
+        background: lime !important;  /* nền vàng */
         color: #000000 !important;       /* chữ đen */
     }
 
     Tree > .tree--selection {
-        background: #FFFF00 !important;  /* nền vàng */
+        background: lime !important;  /* nền vàng */
         color: #000000 !important;       /* chữ đen */
     }
 
     Tree > .tree--highlight {
-        background: #FFFF00 !important;  /* nền xanh lá */
+        background: lime !important;  /* nền xanh lá */
         color: #000000 !important;       /* chữ đen */
     }
+
