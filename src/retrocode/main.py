@@ -1,39 +1,40 @@
-#main.py
+# main.py
 from os import path
 import os
 from platform import node
 import posixpath
 from textual.app import App, ComposeResult
 from textual.screen import ModalScreen
-from textual.widgets import Header, Footer, TextArea, Input, Button, Static, ListView, ListItem, Tree
+from textual.widgets import (
+    Header,
+    Footer,
+    TextArea,
+    Input,
+    Button,
+    Static,
+    ListView,
+    ListItem,
+    Tree,
+)
 from textual.containers import Container, Vertical, Horizontal
 from textual.screen import ModalScreen
 from retrocode.connect import connect_ssh, is_folder
 from textual.events import MouseEvent, MouseUp
 
+
 def clear_editor(app: App) -> None:
     """Xóa nội dung trong Code Editor"""
     try:
         editor = app.query_one("#editor", TextArea)
-        editor.load_text("")   # nạp chuỗi rỗng
+        editor.load_text("")  # nạp chuỗi rỗng
     except Exception as e:
         app.notify(f"Error clearing editor: {e}", title="RetroCode")
 
 
 class RetroHeader(Header):
     def format_title(self) -> str:
-        # Lấy title mặc định
-        base_title = super().format_title()
+        return super().format_title()
 
-        # Lấy trạng thái SSH từ app
-        if hasattr(self.app, "ssh_client") and self.app.ssh_client:
-            creds = getattr(self.app, "ssh_creds", None)
-            if creds:
-                return f"{base_title} — SSH: {creds['user']}@{creds['host']}"
-            else:
-                return f"{base_title} — SSH: Connected"
-        else:
-            return f"{base_title} — SSH: Disconnected"
 
 class SSHDialog(ModalScreen):
     CSS = """
@@ -85,34 +86,33 @@ class SSHDialog(ModalScreen):
         }
 
         """
+
     def compose(self) -> ComposeResult:
         yield Vertical(
             Static("Kết nối SSH", classes="title"),
             Input(placeholder="Host", value="m.tail8b0403.ts.net", id="host"),
-            
-                Input(placeholder="User", value="vp", id="user"),
-                Input(placeholder="Password", password=True, value="0236", id="password"),   
-            
+            Input(placeholder="User", value="vp", id="user"),
+            Input(placeholder="Password", password=True, value="0236", id="password"),
             Horizontal(
                 Button("Connect", id="connect"),
                 Button("Disconnect/Open Current Dir", id="disconnect"),
                 Button("Cancel", id="cancel"),
-                
-            )
+            ),
         )
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         if event.button.id == "connect":
             host = self.query_one("#host", Input).value
             user = self.query_one("#user", Input).value
-            pwd  = self.query_one("#password", Input).value
+            pwd = self.query_one("#password", Input).value
             # Trả về action connect
             self.dismiss({"action": "connect", "host": host, "user": user, "pwd": pwd})
         elif event.button.id == "disconnect":
             self.dismiss({"action": "disconnect"})
-        
+
         else:
             self.dismiss(None)
+
 
 class FolderDialog(ModalScreen):
     def __init__(self, folders: list[str]):
@@ -121,10 +121,25 @@ class FolderDialog(ModalScreen):
 
     def compose(self) -> ComposeResult:
         yield Vertical(
-            Static("Chọn folder project", classes="title"),
-            ListView(*[ListItem(Static(f)) for f in self.folders], id="folder_list") if self.folders else Static("No project folders found in the current directory."),
-            Button("Select Folder", id="select", disabled=not self.folders),
-            Button("Cancel", id="cancel"),
+            # Phần header/status cố định
+            Container(
+                Static(
+                    f"SSH Status: {'Connected' if getattr(self.app, 'ssh_client', None) else 'Disconnected'}",
+                    classes="ssh_status",
+                ),
+                Static("Chọn folder project", classes="title"),
+            ),
+            # Phần danh sách folder chiếm phần còn lại
+            Container(
+                (
+                    ListView(
+                        *[ListItem(Static(f)) for f in self.folders], id="folder_list"
+                    )
+                    if self.folders
+                    else Static("No project folders found in the current directory.")
+                ),
+                classes="list_container",
+            ),
         )
 
     def on_mount(self) -> None:
@@ -139,6 +154,8 @@ class FolderDialog(ModalScreen):
                 self.dismiss(folder_name)
         else:
             self.dismiss(None)
+
+
 class RetroCode(App):
     ENABLE_NOTIFICATIONS = True
     CSS_PATH = "style.tcss"
@@ -149,7 +166,9 @@ class RetroCode(App):
         self.ssh_client = None
         self.sftp = None
         self.current_path = None
-    def on_mount(self) -> None:
+        self.current_file = None
+
+    def on_ready(self) -> None:
         tree = self.query_one("#explorer", Tree)
         tree.focus()
         self.run_worker(self._startup)
@@ -172,9 +191,10 @@ class RetroCode(App):
                     self.notify(f"Lỗi khi ngắt SSH: {e}", title="RetroCode")
             local_path = os.getcwd()
             self.notify(f"Mở thư mục hiện hành: {local_path}", title="RetroCode")
-            await self.populate_explorer(local_path)            
+            await self.populate_explorer(local_path)
             self.update_ssh_status(False)
             clear_editor(self)
+            self.current_file = None
             return
 
         if result["action"] == "connect":
@@ -196,10 +216,14 @@ class RetroCode(App):
                 self.update_ssh_status(False)
                 return
 
-            self.notify(f"SSH tới {creds['user']}@{creds['host']} thành công!", title="RetroCode")
+            self.notify(
+                f"SSH tới {creds['user']}@{creds['host']} thành công!",
+                title="RetroCode",
+            )
             self.update_ssh_status(True, creds)
             self.ssh_creds = creds
             clear_editor(self)
+            self.current_file = None
 
             try:
                 self.sftp = self.ssh_client.open_sftp()
@@ -207,7 +231,6 @@ class RetroCode(App):
                 await self.populate_explorer(self.current_path)
             except Exception as e:
                 self.notify(f"Error accessing SFTP: {e}", title="RetroCode")
-
 
     async def populate_explorer(self, path: str) -> None:
         try:
@@ -278,16 +301,19 @@ class RetroCode(App):
             else:
                 # Nếu đang dùng SFTP
                 if self.sftp:
-                    with self.sftp.open(path, 'r') as file:
-                        content = file.read().decode('utf-8')
+                    with self.sftp.open(path, "r") as file:
+                        content = file.read().decode("utf-8")
                 else:
                     # Nếu đang duyệt local filesystem
-                    with open(path, 'r', encoding='utf-8') as file:
+                    with open(path, "r", encoding="utf-8") as file:
                         content = file.read()
 
                 editor = self.query_one("#editor", TextArea)
                 editor.load_text(content)
-                #self.notify(f"Loaded: {path}", title="RetroCode")
+
+                # 👉 cập nhật file hiện tại cho cả hai nhánh
+                self.current_file = path
+
         except Exception as e:
             self.notify(f"Error opening {path}: {e}", title="RetroCode")
 
@@ -299,7 +325,7 @@ class RetroCode(App):
             else:
                 if os.path.isdir(event.node.data):
                     self.run_worker(self._load_local_subfolders(event.node))
-                    
+
     async def _load_local_subfolders(self, node) -> None:
         try:
             if node.children:
@@ -332,7 +358,7 @@ class RetroCode(App):
                     sub_node.allow_expand = True
                 else:
                     file_node = node.add(f"{item}", data=item_path)
-                    file_node.allow_expand = False   # <-- thêm dòng này
+                    file_node.allow_expand = False  # <-- thêm dòng này
         except Exception as e:
             self.notify(f"Error loading subfolders: {e}", title="RetroCode")
 
@@ -345,13 +371,12 @@ class RetroCode(App):
         ("f4", "terminal", "Terminal"),  # đổi F4 thành Terminal
         ("f10", "quit", "Quit"),
     ]
-    
+
     def action_ssh(self) -> None:
         """Ctrl+F1 hoặc click nút SSH"""
         # KHÔNG ngắt kết nối ở đây nữa
-        #self.notify("Mở SSHDialog...", title="RetroCode")
+        # self.notify("Mở SSHDialog...", title="RetroCode")
         self.run_worker(self._startup)
-
 
     def action_ask_ai(self) -> None:
         """F1 hoặc click Help(AI)"""
@@ -359,7 +384,27 @@ class RetroCode(App):
 
     def action_save(self) -> None:
         """F2 hoặc click Save"""
-        self.notify("Save chưa implement", title="RetroCode")
+        editor = self.query_one("#editor", TextArea)
+
+        # Nếu chưa mở file nào
+        if not self.current_file:
+            self.notify("Không có file nào đang mở để lưu!", title="RetroCode")
+            return
+
+        content = editor.text
+        try:
+            if self.sftp:
+                # Lưu qua SFTP
+                with self.sftp.open(self.current_file, "w") as file:
+                    file.write(content.encode("utf-8"))
+            else:
+                # Lưu file local
+                with open(self.current_file, "w", encoding="utf-8") as file:
+                    file.write(content)
+
+            self.notify(f"Đã lưu {self.current_file}", title="RetroCode")
+        except Exception as e:
+            self.notify(f"Lỗi khi lưu {self.current_file}: {e}", title="RetroCode")
 
     def action_open(self) -> None:
         """F3 hoặc click Explorer"""
@@ -373,46 +418,59 @@ class RetroCode(App):
 
     def action_quit(self) -> None:
         """F10 hoặc click Quit"""
+        if self.ssh_client:
+            try:
+                self.ssh_client.close()
+                self.ssh_client = None
+                self.sftp = None
+                self.notify("Đã ngắt kết nối SSH cũ.", title="RetroCode")
+            except Exception as e:
+                self.notify(f"Lỗi khi ngắt SSH cũ: {e}", title="RetroCode")
         self.notify("Thoát ứng dụng...", title="RetroCode")
         self.exit()
 
     def compose(self) -> ComposeResult:
         yield RetroHeader(show_clock=True)
 
-        #yield Header(show_clock=True)  
+        # yield Header(show_clock=True)
         # Main content
         with Horizontal():
             yield Tree("Project Explorer", id="explorer")
             yield TextArea.code_editor(
                 language="python",
-                theme="css",               # Dùng CSS để tự chỉnh màu nền xanh chữ vàng
-                show_line_numbers=True,    # Có số dòng cho nó chuyên nghiệp
-                tab_behavior="indent",     # Chắc chắn phải thụt lề được
+                theme="css",  # Dùng CSS để tự chỉnh màu nền xanh chữ vàng
+                show_line_numbers=True,  # Có số dòng cho nó chuyên nghiệp
+                tab_behavior="indent",  # Chắc chắn phải thụt lề được
                 placeholder="/* Sẵn sàng lập trình cùng RetroCode... */",
                 id="editor",
-                soft_wrap=True, highlight_cursor_line=True
+                soft_wrap=True,
+                highlight_cursor_line=True,
             )
 
             yield Footer()
 
-
     def update_ssh_status(self, connected: bool, creds=None):
-        
-        if connected and creds:
-            self.ssh_creds = creds
-        else:
-            self.ssh_creds = None
+        self.ssh_creds = creds if connected and creds else None
+        # ép Header refresh lại
+        try:
+            header = self.query_one(RetroHeader)
+            # ép cập nhật lại title
+            header.update(header.format_title())
+        except Exception:
+            pass
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         if event.button.id == "explorer_toggle":
             tree = self.query_one("#explorer", Tree)
-            tree.display = not tree.display   # toggle show/hide
+            tree.display = not tree.display  # toggle show/hide
         elif event.button.id == "ssh":
             self.notify("SSH menu clicked", title="RetroCode")
-        
+
+
 def main():
     app = RetroCode()
     app.run()
+
 
 if __name__ == "__main__":
     main()

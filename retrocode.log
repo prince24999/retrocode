@@ -1,252 +1,44 @@
-2026-05-10 22:09:37,142 - DEBUG - [chan 0] stat(b'/home/vp/.ICEauthority')
-2026-05-10 22:09:37,142 - DEBUG - [chan 0] stat(b'/home/vp/.Xauthority')
-2026-05-10 22:09:37,148 - DEBUG - [chan 0] stat(b'/home/vp/.bash_history')
-2026-05-10 22:09:37,148 - DEBUG - [chan 0] stat(b'/home/vp/.bash_logout')
-2026-05-10 22:09:37,152 - DEBUG - [chan 0] stat(b'/home/vp/.bashrc')
-2026-05-10 22:09:37,154 - DEBUG - [chan 0] stat(b'/home/vp/.cache')
-2026-05-10 22:09:37,156 - DEBUG - [chan 0] stat(b'/home/vp/.config')
-2026-05-10 22:09:37,158 - DEBUG - [chan 0] stat(b'/home/vp/.copilot')
-2026-05-10 22:09:37,158 - DEBUG - [chan 0] stat(b'/home/vp/.dotnet')
-2026-05-10 22:09:37,158 - DEBUG - [chan 0] stat(b'/home/vp/.fbtermrc')
-2026-05-10 22:09:37,167 - DEBUG - [chan 0] stat(b'/home/vp/.gitconfig')
-2026-05-10 22:09:37,168 - DEBUG - [chan 0] stat(b'/home/vp/.gnupg')
-2026-05-10 22:09:37,168 - DEBUG - [chan 0] stat(b'/home/vp/.lesshst')
-2026-05-10 22:09:37,168 - DEBUG - [chan 0] stat(b'/home/vp/.local')
-2026-05-10 22:09:37,168 - DEBUG - [chan 0] stat(b'/home/vp/.profile')
-2026-05-10 22:09:37,179 - DEBUG - [chan 0] stat(b'/home/vp/.psql_history')
-2026-05-10 22:09:37,179 - DEBUG - [chan 0] stat(b'/home/vp/.ssh')
-2026-05-10 22:09:37,183 - DEBUG - [chan 0] stat(b'/home/vp/.step')
-2026-05-10 22:09:37,183 - DEBUG - [chan 0] stat(b'/home/vp/.sudo_as_admin_successful')
-2026-05-10 22:09:37,183 - DEBUG - [chan 0] stat(b'/home/vp/.vscode-server')
-2026-05-10 22:09:37,189 - DEBUG - [chan 0] stat(b'/home/vp/.wget-hsts')
-2026-05-10 22:09:37,192 - DEBUG - [chan 0] stat(b'/home/vp/.xorgxrdp.10.log')
-2026-05-10 22:09:37,192 - DEBUG - [chan 0] stat(b'/home/vp/.xorgxrdp.10.log.old')
-2026-05-10 22:09:37,192 - DEBUG - [chan 0] stat(b'/home/vp/.xorgxrdp.11.log')
-2026-05-10 22:09:37,199 - DEBUG - [chan 0] stat(b'/home/vp/.xorgxrdp.11.log.old')
-2026-05-10 22:09:37,199 - DEBUG - [chan 0] stat(b'/home/vp/.xsession')
-2026-05-10 22:09:37,199 - DEBUG - [chan 0] stat(b'/home/vp/.xsession-errors')
-2026-05-10 22:09:37,199 - DEBUG - [chan 0] stat(b'/home/vp/Desktop')
-2026-05-10 22:09:37,199 - DEBUG - [chan 0] stat(b'/home/vp/Documents')
-2026-05-10 22:09:37,209 - DEBUG - [chan 0] stat(b'/home/vp/Downloads')
-2026-05-10 22:09:37,209 - DEBUG - [chan 0] stat(b'/home/vp/Music')
-2026-05-10 22:09:37,215 - DEBUG - [chan 0] stat(b'/home/vp/Pictures')
-2026-05-10 22:09:37,215 - DEBUG - [chan 0] stat(b'/home/vp/Public')
-2026-05-10 22:09:37,220 - DEBUG - [chan 0] stat(b'/home/vp/Templates')
-2026-05-10 22:09:37,220 - DEBUG - [chan 0] stat(b'/home/vp/Videos')
-2026-05-10 22:09:37,220 - DEBUG - [chan 0] stat(b'/home/vp/restart_zalominiapp.sh')
-2026-05-10 22:09:37,220 - DEBUG - [chan 0] stat(b'/home/vp/retrocode')
-2026-05-10 22:09:37,230 - DEBUG - [chan 0] stat(b'/home/vp/snap')
-2026-05-10 22:09:37,231 - DEBUG - [chan 0] stat(b'/home/vp/start_zalominiapp.sh')
-2026-05-10 22:09:37,231 - DEBUG - [chan 0] stat(b'/home/vp/stop_zalominiapp.sh')
-2026-05-10 22:09:37,231 - DEBUG - [chan 0] stat(b'/home/vp/thinclient_drives')
-2026-05-10 22:09:37,231 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server')
-2026-05-10 22:09:37,278 - DEBUG - [chan 0] stat(b'/home/vp')
-2026-05-10 22:09:39,444 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server')
-2026-05-10 22:09:39,556 - DEBUG - [chan 0] listdir(b'/home/vp/zalominiapp_server')
-2026-05-10 22:09:39,582 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server/.git')
-2026-05-10 22:09:39,585 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server/.gitignore')
-2026-05-10 22:09:39,589 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server/__pycache__')
-2026-05-10 22:09:39,591 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server/api')
-2026-05-10 22:09:39,595 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server/app.py')
-2026-05-10 22:09:39,597 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server/cms')
-2026-05-10 22:09:39,600 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server/db.py')
-2026-05-10 22:09:39,603 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server/requirements.txt')
-2026-05-10 22:09:39,606 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server/test.py')
-2026-05-10 22:09:39,609 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server/uploads')
-2026-05-10 22:09:39,609 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server/utils.py')
-2026-05-10 22:09:39,618 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server/venv')
-2026-05-10 22:09:39,618 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server/zalominiapp.sql')
-2026-05-10 22:09:39,624 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server/zalominiapp_20260509.sql')
-2026-05-10 22:09:42,067 - DEBUG - [chan 0] open(b'/home/vp/zalominiapp_server/app.py', 'r')
-2026-05-10 22:09:42,115 - DEBUG - [chan 0] open(b'/home/vp/zalominiapp_server/app.py', 'r') -> 00000000
-2026-05-10 22:09:42,125 - DEBUG - [chan 0] close(00000000)
-2026-05-10 22:09:47,736 - DEBUG - EOF in transport thread
-2026-05-10 22:09:47,849 - DEBUG - starting thread (client mode): 0x4f239650
-2026-05-10 22:09:47,849 - DEBUG - Local version/idstring: SSH-2.0-paramiko_4.0.0
-2026-05-10 22:09:47,868 - DEBUG - Remote version/idstring: SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.16
-2026-05-10 22:09:47,868 - INFO - Connected (version 2.0, client OpenSSH_9.6p1)
-2026-05-10 22:09:47,873 - DEBUG - === Key exchange possibilities ===
-2026-05-10 22:09:47,873 - DEBUG - kex algos: sntrup761x25519-sha512@openssh.com, curve25519-sha256, curve25519-sha256@libssh.org, ecdh-sha2-nistp256, ecdh-sha2-nistp384, ecdh-sha2-nistp521, diffie-hellman-group-exchange-sha256, diffie-hellman-group16-sha512, diffie-hellman-group18-sha512, diffie-hellman-group14-sha256, ext-info-s, kex-strict-s-v00@openssh.com
-2026-05-10 22:09:47,873 - DEBUG - server key: rsa-sha2-512, rsa-sha2-256, ecdsa-sha2-nistp256, ssh-ed25519
-2026-05-10 22:09:47,873 - DEBUG - client encrypt: chacha20-poly1305@openssh.com, aes128-ctr, aes192-ctr, aes256-ctr, aes128-gcm@openssh.com, aes256-gcm@openssh.com
-2026-05-10 22:09:47,873 - DEBUG - server encrypt: chacha20-poly1305@openssh.com, aes128-ctr, aes192-ctr, aes256-ctr, aes128-gcm@openssh.com, aes256-gcm@openssh.com
-2026-05-10 22:09:47,873 - DEBUG - client mac: umac-64-etm@openssh.com, umac-128-etm@openssh.com, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1-etm@openssh.com, umac-64@openssh.com, umac-128@openssh.com, hmac-sha2-256, hmac-sha2-512, hmac-sha1
-2026-05-10 22:09:47,873 - DEBUG - server mac: umac-64-etm@openssh.com, umac-128-etm@openssh.com, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1-etm@openssh.com, umac-64@openssh.com, umac-128@openssh.com, hmac-sha2-256, hmac-sha2-512, hmac-sha1
-2026-05-10 22:09:47,873 - DEBUG - client compress: none, zlib@openssh.com
-2026-05-10 22:09:47,873 - DEBUG - server compress: none, zlib@openssh.com
-2026-05-10 22:09:47,873 - DEBUG - client lang: <none>
-2026-05-10 22:09:47,873 - DEBUG - server lang: <none>
-2026-05-10 22:09:47,873 - DEBUG - kex follows: False
-2026-05-10 22:09:47,873 - DEBUG - === Key exchange agreements ===
-2026-05-10 22:09:47,873 - DEBUG - Strict kex mode: True
-2026-05-10 22:09:47,873 - DEBUG - Kex: curve25519-sha256@libssh.org
-2026-05-10 22:09:47,873 - DEBUG - HostKey: ssh-ed25519
-2026-05-10 22:09:47,873 - DEBUG - Cipher: aes128-ctr
-2026-05-10 22:09:47,873 - DEBUG - MAC: hmac-sha2-256
-2026-05-10 22:09:47,873 - DEBUG - Compression: none
-2026-05-10 22:09:47,873 - DEBUG - === End of kex handshake ===
-2026-05-10 22:09:47,884 - DEBUG - Resetting outbound seqno after NEWKEYS due to strict mode
-2026-05-10 22:09:47,884 - DEBUG - kex engine KexCurve25519 specified hash_algo <built-in function openssl_sha256>
-2026-05-10 22:09:47,884 - DEBUG - Switch to new keys ...
-2026-05-10 22:09:47,884 - DEBUG - Resetting inbound seqno after NEWKEYS due to strict mode
-2026-05-10 22:09:47,884 - DEBUG - Got EXT_INFO: {'server-sig-algs': b'ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,rsa-sha2-512,rsa-sha2-256', 'publickey-hostbound@openssh.com': b'0', 'ping@openssh.com': b'0'}
-2026-05-10 22:09:47,885 - DEBUG - Adding ssh-ed25519 host key for m.tail8b0403.ts.net: b'28973c23d9c9104ab86f88dd9922c131'
-2026-05-10 22:09:47,930 - DEBUG - userauth is OK
-2026-05-10 22:09:47,957 - INFO - Authentication (password) successful!
-2026-05-10 22:09:47,981 - DEBUG - [chan 0] Max packet in: 32768 bytes
-2026-05-10 22:09:48,057 - DEBUG - Received global request "hostkeys-00@openssh.com"
-2026-05-10 22:09:48,057 - DEBUG - Rejecting "hostkeys-00@openssh.com" global request from server.
-2026-05-10 22:09:48,119 - DEBUG - [chan 0] Max packet out: 32768 bytes
-2026-05-10 22:09:48,119 - DEBUG - Secsh channel 0 opened.
-2026-05-10 22:09:48,124 - DEBUG - [chan 0] Sesch channel 0 request ok
-2026-05-10 22:09:48,130 - INFO - [chan 0] Opened sftp connection (server version 3)
-2026-05-10 22:09:48,130 - DEBUG - [chan 0] normalize(b'.')
-2026-05-10 22:09:48,134 - DEBUG - [chan 0] listdir(b'/home/vp')
-2026-05-10 22:09:48,146 - DEBUG - [chan 0] stat(b'/home/vp/.ICEauthority')
-2026-05-10 22:09:48,150 - DEBUG - [chan 0] stat(b'/home/vp/.Xauthority')
-2026-05-10 22:09:48,150 - DEBUG - [chan 0] stat(b'/home/vp/.bash_history')
-2026-05-10 22:09:48,155 - DEBUG - [chan 0] stat(b'/home/vp/.bash_logout')
-2026-05-10 22:09:48,158 - DEBUG - [chan 0] stat(b'/home/vp/.bashrc')
-2026-05-10 22:09:48,158 - DEBUG - [chan 0] stat(b'/home/vp/.cache')
-2026-05-10 22:09:48,158 - DEBUG - [chan 0] stat(b'/home/vp/.config')
-2026-05-10 22:09:48,165 - DEBUG - [chan 0] stat(b'/home/vp/.copilot')
-2026-05-10 22:09:48,165 - DEBUG - [chan 0] stat(b'/home/vp/.dotnet')
-2026-05-10 22:09:48,173 - DEBUG - [chan 0] stat(b'/home/vp/.fbtermrc')
-2026-05-10 22:09:48,176 - DEBUG - [chan 0] stat(b'/home/vp/.gitconfig')
-2026-05-10 22:09:48,176 - DEBUG - [chan 0] stat(b'/home/vp/.gnupg')
-2026-05-10 22:09:48,183 - DEBUG - [chan 0] stat(b'/home/vp/.lesshst')
-2026-05-10 22:09:48,187 - DEBUG - [chan 0] stat(b'/home/vp/.local')
-2026-05-10 22:09:48,189 - DEBUG - [chan 0] stat(b'/home/vp/.profile')
-2026-05-10 22:09:48,193 - DEBUG - [chan 0] stat(b'/home/vp/.psql_history')
-2026-05-10 22:09:48,197 - DEBUG - [chan 0] stat(b'/home/vp/.ssh')
-2026-05-10 22:09:48,197 - DEBUG - [chan 0] stat(b'/home/vp/.step')
-2026-05-10 22:09:48,197 - DEBUG - [chan 0] stat(b'/home/vp/.sudo_as_admin_successful')
-2026-05-10 22:09:48,205 - DEBUG - [chan 0] stat(b'/home/vp/.vscode-server')
-2026-05-10 22:09:48,207 - DEBUG - [chan 0] stat(b'/home/vp/.wget-hsts')
-2026-05-10 22:09:48,207 - DEBUG - [chan 0] stat(b'/home/vp/.xorgxrdp.10.log')
-2026-05-10 22:09:48,207 - DEBUG - [chan 0] stat(b'/home/vp/.xorgxrdp.10.log.old')
-2026-05-10 22:09:48,207 - DEBUG - [chan 0] stat(b'/home/vp/.xorgxrdp.11.log')
-2026-05-10 22:09:48,207 - DEBUG - [chan 0] stat(b'/home/vp/.xorgxrdp.11.log.old')
-2026-05-10 22:09:48,207 - DEBUG - [chan 0] stat(b'/home/vp/.xsession')
-2026-05-10 22:09:48,225 - DEBUG - [chan 0] stat(b'/home/vp/.xsession-errors')
-2026-05-10 22:09:48,225 - DEBUG - [chan 0] stat(b'/home/vp/Desktop')
-2026-05-10 22:09:48,225 - DEBUG - [chan 0] stat(b'/home/vp/Documents')
-2026-05-10 22:09:48,236 - DEBUG - [chan 0] stat(b'/home/vp/Downloads')
-2026-05-10 22:09:48,236 - DEBUG - [chan 0] stat(b'/home/vp/Music')
-2026-05-10 22:09:48,243 - DEBUG - [chan 0] stat(b'/home/vp/Pictures')
-2026-05-10 22:09:48,246 - DEBUG - [chan 0] stat(b'/home/vp/Public')
-2026-05-10 22:09:48,246 - DEBUG - [chan 0] stat(b'/home/vp/Templates')
-2026-05-10 22:09:48,246 - DEBUG - [chan 0] stat(b'/home/vp/Videos')
-2026-05-10 22:09:48,246 - DEBUG - [chan 0] stat(b'/home/vp/restart_zalominiapp.sh')
-2026-05-10 22:09:48,257 - DEBUG - [chan 0] stat(b'/home/vp/retrocode')
-2026-05-10 22:09:48,257 - DEBUG - [chan 0] stat(b'/home/vp/snap')
-2026-05-10 22:09:48,257 - DEBUG - [chan 0] stat(b'/home/vp/start_zalominiapp.sh')
-2026-05-10 22:09:48,266 - DEBUG - [chan 0] stat(b'/home/vp/stop_zalominiapp.sh')
-2026-05-10 22:09:48,266 - DEBUG - [chan 0] stat(b'/home/vp/thinclient_drives')
-2026-05-10 22:09:48,273 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server')
-2026-05-10 22:09:48,327 - DEBUG - [chan 0] stat(b'/home/vp')
-2026-05-10 22:09:50,195 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server')
-2026-05-10 22:09:50,204 - DEBUG - [chan 0] listdir(b'/home/vp/zalominiapp_server')
-2026-05-10 22:09:50,215 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server/.git')
-2026-05-10 22:09:50,218 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server/.gitignore')
-2026-05-10 22:09:50,220 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server/__pycache__')
-2026-05-10 22:09:50,223 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server/api')
-2026-05-10 22:09:50,226 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server/app.py')
-2026-05-10 22:09:50,228 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server/cms')
-2026-05-10 22:09:50,230 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server/db.py')
-2026-05-10 22:09:50,232 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server/requirements.txt')
-2026-05-10 22:09:50,235 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server/test.py')
-2026-05-10 22:09:50,235 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server/uploads')
-2026-05-10 22:09:50,240 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server/utils.py')
-2026-05-10 22:09:50,240 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server/venv')
-2026-05-10 22:09:50,240 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server/zalominiapp.sql')
-2026-05-10 22:09:50,247 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server/zalominiapp_20260509.sql')
-2026-05-10 22:09:52,837 - DEBUG - [chan 0] open(b'/home/vp/zalominiapp_server/zalominiapp.sql', 'r')
-2026-05-10 22:09:52,869 - DEBUG - [chan 0] open(b'/home/vp/zalominiapp_server/zalominiapp.sql', 'r') -> 00000000
-2026-05-10 22:09:52,887 - DEBUG - [chan 0] close(00000000)
-2026-05-10 22:09:56,649 - DEBUG - EOF in transport thread
-2026-05-10 22:10:13,654 - DEBUG - starting thread (client mode): 0x4f90f150
-2026-05-10 22:10:13,655 - DEBUG - Local version/idstring: SSH-2.0-paramiko_4.0.0
-2026-05-10 22:10:13,670 - DEBUG - Remote version/idstring: SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.16
-2026-05-10 22:10:13,671 - INFO - Connected (version 2.0, client OpenSSH_9.6p1)
-2026-05-10 22:10:13,685 - DEBUG - === Key exchange possibilities ===
-2026-05-10 22:10:13,686 - DEBUG - kex algos: sntrup761x25519-sha512@openssh.com, curve25519-sha256, curve25519-sha256@libssh.org, ecdh-sha2-nistp256, ecdh-sha2-nistp384, ecdh-sha2-nistp521, diffie-hellman-group-exchange-sha256, diffie-hellman-group16-sha512, diffie-hellman-group18-sha512, diffie-hellman-group14-sha256, ext-info-s, kex-strict-s-v00@openssh.com
-2026-05-10 22:10:13,686 - DEBUG - server key: rsa-sha2-512, rsa-sha2-256, ecdsa-sha2-nistp256, ssh-ed25519
-2026-05-10 22:10:13,686 - DEBUG - client encrypt: chacha20-poly1305@openssh.com, aes128-ctr, aes192-ctr, aes256-ctr, aes128-gcm@openssh.com, aes256-gcm@openssh.com
-2026-05-10 22:10:13,686 - DEBUG - server encrypt: chacha20-poly1305@openssh.com, aes128-ctr, aes192-ctr, aes256-ctr, aes128-gcm@openssh.com, aes256-gcm@openssh.com
-2026-05-10 22:10:13,686 - DEBUG - client mac: umac-64-etm@openssh.com, umac-128-etm@openssh.com, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1-etm@openssh.com, umac-64@openssh.com, umac-128@openssh.com, hmac-sha2-256, hmac-sha2-512, hmac-sha1
-2026-05-10 22:10:13,686 - DEBUG - server mac: umac-64-etm@openssh.com, umac-128-etm@openssh.com, hmac-sha2-256-etm@openssh.com, hmac-sha2-512-etm@openssh.com, hmac-sha1-etm@openssh.com, umac-64@openssh.com, umac-128@openssh.com, hmac-sha2-256, hmac-sha2-512, hmac-sha1
-2026-05-10 22:10:13,686 - DEBUG - client compress: none, zlib@openssh.com
-2026-05-10 22:10:13,686 - DEBUG - server compress: none, zlib@openssh.com
-2026-05-10 22:10:13,686 - DEBUG - client lang: <none>
-2026-05-10 22:10:13,686 - DEBUG - server lang: <none>
-2026-05-10 22:10:13,686 - DEBUG - kex follows: False
-2026-05-10 22:10:13,686 - DEBUG - === Key exchange agreements ===
-2026-05-10 22:10:13,686 - DEBUG - Strict kex mode: True
-2026-05-10 22:10:13,686 - DEBUG - Kex: curve25519-sha256@libssh.org
-2026-05-10 22:10:13,686 - DEBUG - HostKey: ssh-ed25519
-2026-05-10 22:10:13,686 - DEBUG - Cipher: aes128-ctr
-2026-05-10 22:10:13,686 - DEBUG - MAC: hmac-sha2-256
-2026-05-10 22:10:13,686 - DEBUG - Compression: none
-2026-05-10 22:10:13,686 - DEBUG - === End of kex handshake ===
-2026-05-10 22:10:13,741 - DEBUG - Resetting outbound seqno after NEWKEYS due to strict mode
-2026-05-10 22:10:13,742 - DEBUG - kex engine KexCurve25519 specified hash_algo <built-in function openssl_sha256>
-2026-05-10 22:10:13,742 - DEBUG - Switch to new keys ...
-2026-05-10 22:10:13,743 - DEBUG - Resetting inbound seqno after NEWKEYS due to strict mode
-2026-05-10 22:10:13,743 - DEBUG - Adding ssh-ed25519 host key for m.tail8b0403.ts.net: b'28973c23d9c9104ab86f88dd9922c131'
-2026-05-10 22:10:13,743 - DEBUG - Got EXT_INFO: {'server-sig-algs': b'ssh-ed25519,ecdsa-sha2-nistp256,ecdsa-sha2-nistp384,ecdsa-sha2-nistp521,sk-ssh-ed25519@openssh.com,sk-ecdsa-sha2-nistp256@openssh.com,rsa-sha2-512,rsa-sha2-256', 'publickey-hostbound@openssh.com': b'0', 'ping@openssh.com': b'0'}
-2026-05-10 22:10:13,791 - DEBUG - userauth is OK
-2026-05-10 22:10:13,828 - INFO - Authentication (password) successful!
-2026-05-10 22:10:13,853 - DEBUG - [chan 0] Max packet in: 32768 bytes
-2026-05-10 22:10:14,153 - DEBUG - Received global request "hostkeys-00@openssh.com"
-2026-05-10 22:10:14,154 - DEBUG - Rejecting "hostkeys-00@openssh.com" global request from server.
-2026-05-10 22:10:14,207 - DEBUG - [chan 0] Max packet out: 32768 bytes
-2026-05-10 22:10:14,207 - DEBUG - Secsh channel 0 opened.
-2026-05-10 22:10:14,209 - DEBUG - [chan 0] Sesch channel 0 request ok
-2026-05-10 22:10:14,212 - INFO - [chan 0] Opened sftp connection (server version 3)
-2026-05-10 22:10:14,212 - DEBUG - [chan 0] normalize(b'.')
-2026-05-10 22:10:14,214 - DEBUG - [chan 0] listdir(b'/home/vp')
-2026-05-10 22:10:14,222 - DEBUG - [chan 0] stat(b'/home/vp/.ICEauthority')
-2026-05-10 22:10:14,224 - DEBUG - [chan 0] stat(b'/home/vp/.Xauthority')
-2026-05-10 22:10:14,226 - DEBUG - [chan 0] stat(b'/home/vp/.bash_history')
-2026-05-10 22:10:14,228 - DEBUG - [chan 0] stat(b'/home/vp/.bash_logout')
-2026-05-10 22:10:14,230 - DEBUG - [chan 0] stat(b'/home/vp/.bashrc')
-2026-05-10 22:10:14,232 - DEBUG - [chan 0] stat(b'/home/vp/.cache')
-2026-05-10 22:10:14,234 - DEBUG - [chan 0] stat(b'/home/vp/.config')
-2026-05-10 22:10:14,235 - DEBUG - [chan 0] stat(b'/home/vp/.copilot')
-2026-05-10 22:10:14,237 - DEBUG - [chan 0] stat(b'/home/vp/.dotnet')
-2026-05-10 22:10:14,239 - DEBUG - [chan 0] stat(b'/home/vp/.fbtermrc')
-2026-05-10 22:10:14,239 - DEBUG - [chan 0] stat(b'/home/vp/.gitconfig')
-2026-05-10 22:10:14,244 - DEBUG - [chan 0] stat(b'/home/vp/.gnupg')
-2026-05-10 22:10:14,244 - DEBUG - [chan 0] stat(b'/home/vp/.lesshst')
-2026-05-10 22:10:14,251 - DEBUG - [chan 0] stat(b'/home/vp/.local')
-2026-05-10 22:10:14,255 - DEBUG - [chan 0] stat(b'/home/vp/.profile')
-2026-05-10 22:10:14,257 - DEBUG - [chan 0] stat(b'/home/vp/.psql_history')
-2026-05-10 22:10:14,257 - DEBUG - [chan 0] stat(b'/home/vp/.ssh')
-2026-05-10 22:10:14,257 - DEBUG - [chan 0] stat(b'/home/vp/.step')
-2026-05-10 22:10:14,257 - DEBUG - [chan 0] stat(b'/home/vp/.sudo_as_admin_successful')
-2026-05-10 22:10:14,265 - DEBUG - [chan 0] stat(b'/home/vp/.vscode-server')
-2026-05-10 22:10:14,267 - DEBUG - [chan 0] stat(b'/home/vp/.wget-hsts')
-2026-05-10 22:10:14,267 - DEBUG - [chan 0] stat(b'/home/vp/.xorgxrdp.10.log')
-2026-05-10 22:10:14,271 - DEBUG - [chan 0] stat(b'/home/vp/.xorgxrdp.10.log.old')
-2026-05-10 22:10:14,273 - DEBUG - [chan 0] stat(b'/home/vp/.xorgxrdp.11.log')
-2026-05-10 22:10:14,275 - DEBUG - [chan 0] stat(b'/home/vp/.xorgxrdp.11.log.old')
-2026-05-10 22:10:14,278 - DEBUG - [chan 0] stat(b'/home/vp/.xsession')
-2026-05-10 22:10:14,280 - DEBUG - [chan 0] stat(b'/home/vp/.xsession-errors')
-2026-05-10 22:10:14,283 - DEBUG - [chan 0] stat(b'/home/vp/Desktop')
-2026-05-10 22:10:14,283 - DEBUG - [chan 0] stat(b'/home/vp/Documents')
-2026-05-10 22:10:14,288 - DEBUG - [chan 0] stat(b'/home/vp/Downloads')
-2026-05-10 22:10:14,290 - DEBUG - [chan 0] stat(b'/home/vp/Music')
-2026-05-10 22:10:14,292 - DEBUG - [chan 0] stat(b'/home/vp/Pictures')
-2026-05-10 22:10:14,294 - DEBUG - [chan 0] stat(b'/home/vp/Public')
-2026-05-10 22:10:14,297 - DEBUG - [chan 0] stat(b'/home/vp/Templates')
-2026-05-10 22:10:14,299 - DEBUG - [chan 0] stat(b'/home/vp/Videos')
-2026-05-10 22:10:14,302 - DEBUG - [chan 0] stat(b'/home/vp/restart_zalominiapp.sh')
-2026-05-10 22:10:14,304 - DEBUG - [chan 0] stat(b'/home/vp/retrocode')
-2026-05-10 22:10:14,306 - DEBUG - [chan 0] stat(b'/home/vp/snap')
-2026-05-10 22:10:14,308 - DEBUG - [chan 0] stat(b'/home/vp/start_zalominiapp.sh')
-2026-05-10 22:10:14,311 - DEBUG - [chan 0] stat(b'/home/vp/stop_zalominiapp.sh')
-2026-05-10 22:10:14,313 - DEBUG - [chan 0] stat(b'/home/vp/thinclient_drives')
-2026-05-10 22:10:14,315 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server')
-2026-05-10 22:10:14,345 - DEBUG - [chan 0] stat(b'/home/vp')
-2026-05-10 22:10:18,744 - DEBUG - EOF in transport thread
+2026-05-10 23:30:31,459 - DEBUG - [chan 0] stat(b'/home/vp/.ICEauthority')
+2026-05-10 23:30:31,463 - DEBUG - [chan 0] stat(b'/home/vp/.Xauthority')
+2026-05-10 23:30:31,466 - DEBUG - [chan 0] stat(b'/home/vp/.bash_history')
+2026-05-10 23:30:31,466 - DEBUG - [chan 0] stat(b'/home/vp/.bash_logout')
+2026-05-10 23:30:31,471 - DEBUG - [chan 0] stat(b'/home/vp/.bashrc')
+2026-05-10 23:30:31,471 - DEBUG - [chan 0] stat(b'/home/vp/.cache')
+2026-05-10 23:30:31,477 - DEBUG - [chan 0] stat(b'/home/vp/.config')
+2026-05-10 23:30:31,477 - DEBUG - [chan 0] stat(b'/home/vp/.copilot')
+2026-05-10 23:30:31,482 - DEBUG - [chan 0] stat(b'/home/vp/.dotnet')
+2026-05-10 23:30:31,482 - DEBUG - [chan 0] stat(b'/home/vp/.fbtermrc')
+2026-05-10 23:30:31,482 - DEBUG - [chan 0] stat(b'/home/vp/.gitconfig')
+2026-05-10 23:30:31,482 - DEBUG - [chan 0] stat(b'/home/vp/.gnupg')
+2026-05-10 23:30:31,482 - DEBUG - [chan 0] stat(b'/home/vp/.lesshst')
+2026-05-10 23:30:31,492 - DEBUG - [chan 0] stat(b'/home/vp/.local')
+2026-05-10 23:30:31,495 - DEBUG - [chan 0] stat(b'/home/vp/.profile')
+2026-05-10 23:30:31,495 - DEBUG - [chan 0] stat(b'/home/vp/.psql_history')
+2026-05-10 23:30:31,495 - DEBUG - [chan 0] stat(b'/home/vp/.ssh')
+2026-05-10 23:30:31,503 - DEBUG - [chan 0] stat(b'/home/vp/.step')
+2026-05-10 23:30:31,503 - DEBUG - [chan 0] stat(b'/home/vp/.sudo_as_admin_successful')
+2026-05-10 23:30:31,508 - DEBUG - [chan 0] stat(b'/home/vp/.vscode-server')
+2026-05-10 23:30:31,508 - DEBUG - [chan 0] stat(b'/home/vp/.wget-hsts')
+2026-05-10 23:30:31,513 - DEBUG - [chan 0] stat(b'/home/vp/.xorgxrdp.10.log')
+2026-05-10 23:30:31,513 - DEBUG - [chan 0] stat(b'/home/vp/.xorgxrdp.10.log.old')
+2026-05-10 23:30:31,513 - DEBUG - [chan 0] stat(b'/home/vp/.xorgxrdp.11.log')
+2026-05-10 23:30:31,513 - DEBUG - [chan 0] stat(b'/home/vp/.xorgxrdp.11.log.old')
+2026-05-10 23:30:31,524 - DEBUG - [chan 0] stat(b'/home/vp/.xsession')
+2026-05-10 23:30:31,524 - DEBUG - [chan 0] stat(b'/home/vp/.xsession-errors')
+2026-05-10 23:30:31,529 - DEBUG - [chan 0] stat(b'/home/vp/Desktop')
+2026-05-10 23:30:31,529 - DEBUG - [chan 0] stat(b'/home/vp/Documents')
+2026-05-10 23:30:31,534 - DEBUG - [chan 0] stat(b'/home/vp/Downloads')
+2026-05-10 23:30:31,534 - DEBUG - [chan 0] stat(b'/home/vp/Music')
+2026-05-10 23:30:31,541 - DEBUG - [chan 0] stat(b'/home/vp/Pictures')
+2026-05-10 23:30:31,541 - DEBUG - [chan 0] stat(b'/home/vp/Public')
+2026-05-10 23:30:31,544 - DEBUG - [chan 0] stat(b'/home/vp/Templates')
+2026-05-10 23:30:31,544 - DEBUG - [chan 0] stat(b'/home/vp/Videos')
+2026-05-10 23:30:31,544 - DEBUG - [chan 0] stat(b'/home/vp/restart_zalominiapp.sh')
+2026-05-10 23:30:31,554 - DEBUG - [chan 0] stat(b'/home/vp/retrocode')
+2026-05-10 23:30:31,556 - DEBUG - [chan 0] stat(b'/home/vp/snap')
+2026-05-10 23:30:31,556 - DEBUG - [chan 0] stat(b'/home/vp/start_zalominiapp.sh')
+2026-05-10 23:30:31,556 - DEBUG - [chan 0] stat(b'/home/vp/stop_zalominiapp.sh')
+2026-05-10 23:30:31,564 - DEBUG - [chan 0] stat(b'/home/vp/thinclient_drives')
+2026-05-10 23:30:31,572 - DEBUG - [chan 0] stat(b'/home/vp/zalominiapp_server')
+2026-05-10 23:30:31,603 - DEBUG - [chan 0] stat(b'/home/vp')
+2026-05-10 23:30:34,556 - DEBUG - EOF in transport thread

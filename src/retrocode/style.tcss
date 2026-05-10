@@ -65,3 +65,16 @@ TextArea > .text-area--selection {
         color: #000000 !important;       /* chữ đen */
     }
 
+FolderDialog Vertical {
+    height: 100%;
+}
+
+.list_container {
+    height: 1fr;   /* chiếm phần còn lại của chiều cao */
+}
+
+.ssh_status {
+    color: yellow;
+    background: blue;
+    padding: 1;
+}
