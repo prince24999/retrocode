@@ -49,24 +49,7 @@ class SSHDialog(ModalScreen):
             self.dismiss(None)
 class PathDialog(ModalScreen):
     """Dialog cho user chọn đường dẫn để tìm project folder"""
-    CSS = """
-    Screen {
-        background: #0000AA;
-    }
 
-
-
-    /* Node khi hover */
-    Tree > .tree--hover {
-        background: #FFFF00 !important;  /* nền vàng */
-        color: #000000 !important;       /* chữ đen */
-    }
-
-    Tree > .tree--highlight {
-        background: #00FF00 !important;  /* nền xanh lá */
-        color: #000000 !important;       /* chữ đen */
-    }
-    """
 
     def compose(self) -> ComposeResult:
         yield Vertical(
@@ -109,7 +92,9 @@ class FolderDialog(ModalScreen):
             self.dismiss(None)
 class RetroCode(App):
     ENABLE_NOTIFICATIONS = True
-    CSS_PATH = None
+    CSS_PATH = "style.tcss"
+    MOUSE_SUPPORT = True
+
     def __init__(self):
         super().__init__()
         self.ssh_client = None
@@ -189,7 +174,6 @@ class RetroCode(App):
             self._handle_tree_node(node)
         # Nếu là thư mục thì không expand ở đây, để dành cho double‑click trong on_mouse_up
 
-
     def on_mouse_up(self, event: MouseUp) -> None:
         # Kiểm tra double‑click
         if getattr(event, "clicks", 1) == 2:
@@ -224,10 +208,9 @@ class RetroCode(App):
 
                 editor = self.query_one("#editor", TextArea)
                 editor.load_text(content)
-                self.notify(f"Loaded: {path}", title="RetroCode")
+                #self.notify(f"Loaded: {path}", title="RetroCode")
         except Exception as e:
             self.notify(f"Error opening {path}: {e}", title="RetroCode")
-
 
     def on_tree_node_expanded(self, event: Tree.NodeExpanded) -> None:
         if event.node.data:
@@ -256,7 +239,6 @@ class RetroCode(App):
         except Exception as e:
             self.notify(f"Error loading local subfolders: {e}", title="RetroCode")
 
-
     async def _load_subfolders(self, node) -> None:
         try:
             if node.children:
@@ -274,10 +256,6 @@ class RetroCode(App):
                     file_node.allow_expand = False   # <-- thêm dòng này
         except Exception as e:
             self.notify(f"Error loading subfolders: {e}", title="RetroCode")
-
-    MOUSE_SUPPORT = True
-    ENABLE_THEME = False   # tắt palette theme 
-    CSS_PATH = None
 
     # 1. Định nghĩa phím tắt (y hệt Turbo C ngày xưa)
     BINDINGS = [
@@ -317,87 +295,21 @@ class RetroCode(App):
         self.notify("Thoát ứng dụng...", title="RetroCode")
         self.exit()
 
-
-
-    # 2. Giao diện (Màu xanh huyền thoại)
-    CSS = """
-    Screen {
-        background: #0000AA; /* nền xanh DOS */
-    }
-    TextArea#editor {
-        background: #0000AA !important;
-        color: #FFFF00 !important;
-    }
-
-
-    TextArea {
-        width: 1fr;
-        height: 100%;
-        background: #0000AA !important;   /* nền xanh DOS */
-        color: #FFFF00 !important;        /* chữ vàng sáng */
-        border: double #AAAAAA;
-        margin: 1 2 1 0;
-    }
-
-    /* Thanh menu trên cùng */
-    Header {
-        background: #AAAAAA; /* xám nhạt như Turbo C */
-        color: #000000 !important;      /* chữ đen */
-        
-    }
-
-    /* Thanh trạng thái dưới cùng */
-    Footer {
-        background: #111111;
-        color: #000000 !important;      /* chữ đen */
-        
-    }
-
-    /* Thanh công cụ hoặc sidebar */
-    TopMenu {
-        height: 3;
-        max-height: 3;
-        background: #000088;
-        color: #FFFFFF;
-        border: double #AAAAAA;
-        align: center middle;
-    }
-
-    TopMenu Button {
-        height: 100%;
-        margin: 0 1;
-        padding: 0 1;
-        text-align: center;
-        background: #000088;
-        border: none;
-    }
-
-    TopMenu Button:hover {
-        background: #0000AA;
-        color: yellow;
-    }
-
-    /* Explorer bên trái */
-    Tree {
-        width: 40;
-        height: 100%;
-        background: #000088;
-        color: #AAAAAA;
-        border: double #FFFFFF;
-        margin: 1 0 1 1;
-    }
-
-    """
-
     def compose(self) -> ComposeResult:
         yield Header(show_clock=True)  
         # Main content
         with Horizontal():
             yield Tree("Project Explorer", id="explorer")
-            yield TextArea("", id="editor", language="python")
-            #yield TextArea.code_editor("", language="python", id="editor")
+            yield TextArea.code_editor(
+                language="python",
+                theme="css",               # Dùng CSS để tự chỉnh màu nền xanh chữ vàng
+                show_line_numbers=True,    # Có số dòng cho nó chuyên nghiệp
+                tab_behavior="indent",     # Chắc chắn phải thụt lề được
+                placeholder="/* Sẵn sàng lập trình cùng RetroCode... */",
+                id="editor",
+                soft_wrap=True, highlight_cursor_line=True
+            )
         yield Footer()
-
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         if event.button.id == "explorer_toggle":
@@ -406,10 +318,6 @@ class RetroCode(App):
         elif event.button.id == "ssh":
             self.notify("SSH menu clicked", title="RetroCode")
         
-    
-
-
-
 def main():
     app = RetroCode()
     app.run()

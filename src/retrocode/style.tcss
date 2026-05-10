@@ -1,0 +1,66 @@
+/* Tổng thể cái Editor */
+TextArea {
+    background: #000088;         /* Màu xanh Blue truyền thống */
+    color: #FFFF00;               /* Chữ trắng xám mặc định */
+    border: double #FFFFFF;        /* Viền trắng cho giống khung cửa sổ cũ */
+}
+
+/* Con trỏ đứng ở đâu thì dòng đó xanh đậm hơn một chút */
+/* Dòng có con trỏ sẽ có nền xanh sáng hơn nền chung một tông */
+TextArea > .text-area--cursor-line {
+    background: #0000BB !important;  /* Màu xanh tươi (Pure Blue) */
+}
+
+/* Nếu bạn muốn kiểu cổ điển hơn (nền xám chữ đen cho dòng hiện tại) */
+/*
+TextArea > .text-area--cursor-line {
+    background: #AAAAAA !important;
+    color: #000000;
+}
+*/
+
+/* Phần số dòng (Gutter) */
+TextArea > .text-area--gutter {
+    background: #000088;
+    color: #55FFFF;              /* Số dòng màu xanh Cyan sáng */
+    border-right: #FFFFFF;
+}
+
+/* Con trỏ đang ở dòng nào thì số dòng đó biến thành màu vàng */
+TextArea > .text-area--cursor-gutter {
+    color: #FFFF00;              /* Màu vàng rực của Turbo C */
+    text-style: bold;
+}
+
+/* Tùy chỉnh màu Syntax (Giả lập Turbo C++) */
+TextArea > .text-area--syntax-keyword { color: #FFFFFF; text-style: bold; } /* Keywords màu trắng */
+TextArea > .text-area--syntax-string { color: #FFFF00; }                    /* String màu vàng */
+TextArea > .text-area--syntax-comment { color: #005d71; text-style: italic; } /* Comment màu xám */
+TextArea > .text-area--syntax-type { color: #FFFFFF; }                      /* Kiểu dữ liệu màu trắng */
+TextArea > .text-area--selection {
+    background: #FFFFFF; /* Màu trắng */
+    color: #000000;      /* Chữ đen */
+}
+
+    /* Explorer bên trái */
+    Tree {
+        width: 40;
+        height: 100%;
+        background: #000088;
+        color: #FFFFFF;
+        border: double #FFFFFF;
+    }
+    Tree > .tree--hover {
+        background: #FFFF00 !important;  /* nền vàng */
+        color: #000000 !important;       /* chữ đen */
+    }
+
+    Tree > .tree--selection {
+        background: #FFFF00 !important;  /* nền vàng */
+        color: #000000 !important;       /* chữ đen */
+    }
+
+    Tree > .tree--highlight {
+        background: #FFFF00 !important;  /* nền xanh lá */
+        color: #000000 !important;       /* chữ đen */
+    }
