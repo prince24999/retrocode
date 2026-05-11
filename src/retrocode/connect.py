@@ -1,5 +1,4 @@
-#connect.py
-
+# src/retrocode/connect.py
 from importlib.resources import path
 import stat, logging
 import paramiko

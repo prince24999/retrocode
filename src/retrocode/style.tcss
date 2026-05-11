@@ -1,8 +1,7 @@
-
 TextArea {
     background: #000000;        
     color: #FFFFFF;               
-    border: double #FFFFFF;        
+    border: double #AAAAAA;        
 }
 
 TextArea > .text-area--cursor-line {
@@ -10,10 +9,9 @@ TextArea > .text-area--cursor-line {
 }
 
 TextArea > .text-area--selection {
-    background: #004400 !important; /* Màu vàng rực cho vùng chọn */
+    background: #a6a6a6 !important; /* Màu vàng rực cho vùng chọn */
     color: #000000 !important;      /* Chữ đen trên nền vàng */
-    opacity: 0.8;
-    text-style: bold;
+    opacity: 0.8; 
 }
 
 /* Thêm hiệu ứng cho con trỏ để dễ tìm thấy nó */
@@ -28,12 +26,10 @@ TextArea > .text-area--gutter {
     border-right: #FFFFFF;
 }
 
-
 TextArea > .text-area--cursor-gutter {
     color: #FFFF00;              
     text-style: bold;
 }
-
 
 TextArea > .text-area--syntax-keyword { color: #FFFFFF; text-style: bold; } 
 TextArea > .text-area--syntax-string { color: #FFFF00; }                    
@@ -41,42 +37,33 @@ TextArea > .text-area--syntax-comment {
     color: #333333; 
     text-style: italic; 
 }
+
 TextArea > .text-area--syntax-type { color: #FFFFFF; }                   
 
+/* Explorer bên trái */
+Tree {
+    width: 35;
+    height: 100%;
+    background: #000000;
+    color: #FFFFFF;
+    border: double #AAAAAA;
+}
 
-    /* Explorer bên trái */
-    Tree {
-        width: 35;
-        height: 100%;
-        background: #000000;
-        color: #FFFFFF;
-        border: double #FFFFFF;
-    }
-    Tree > .tree--hover {
-        background: lime !important;  
-        color: #000000 !important;      
-    }
+Tree > .tree--hover {
+    background: yellow !important;  
+    color: #000000 !important;      
+}
 
-    Tree > .tree--selection {
-        background: lime !important;  
-        color: #000000 !important;   
-    }
+Tree > .tree--selection {
+    background: yellow !important;  
+    color: #000000 !important;   
+}
 
-    Tree > .tree--highlight {
-        background: lime !important; 
-        color: #000000 !important;     
-    }
+Tree > .tree--highlight {
+    background: yellow !important; 
+    color: #000000 !important;     
+}
 
 FolderDialog Vertical {
     height: 100%;
-}
-
-.list_container {
-    height: 1fr;  
-}
-
-.ssh_status {
-    color: yellow;
-    background: blue;
-    padding: 1;
 }

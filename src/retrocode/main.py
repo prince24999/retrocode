@@ -1,4 +1,4 @@
-# main.py
+# src/retrocode/main.py
 from os import path
 import os
 from platform import node
@@ -76,9 +76,9 @@ class SSHDialog(ModalScreen):
         }
 
         Button:hover {
-            background: lime;           /* hiệu ứng hover sáng hơn */
+            background: yellow;           /* hiệu ứng hover sáng hơn */
             color: black;
-            border: heavy lime;
+            border: heavy yellow;
         }
 
         .row {

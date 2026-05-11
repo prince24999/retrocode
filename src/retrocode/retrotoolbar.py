@@ -39,14 +39,14 @@ class ToolbarButton(Static):
             getattr(self.app, method_name)()
 
 
-class RetroToolbar(Horizontal):  # Đổi thành Horizontal để các nút dàn hàng ngang
+class RetroToolbar(Horizontal):
     can_focus = False
     DEFAULT_CSS = """
     RetroToolbar {
         dock: top !important;
         width: 100% !important;
         height: 1 !important;
-        background: black !important; 
+        background: #CCCCCC !important; 
         color: white !important;
         content-align: left top !important; 
         overflow: hidden !important;
@@ -54,30 +54,36 @@ class RetroToolbar(Horizontal):  # Đổi thành Horizontal để các nút dàn
 
     ToolbarButton {
         /* Khóa chặt độ rộng, ví dụ mỗi nút 12 cột */
-        width: 12 !important; 
+        width: 11 !important; 
         height: 1 !important;
         color: white !important;
+        margin-left: 1 !important;
     }
 
     /* Chỉ dùng những cái Textual có: hover và focus */
     ToolbarButton:hover, ToolbarButton:focus {
-        background: lime !important;
+        background: yellow !important;
         color: black !important;
 
     }
 
     #hamburger {
-        width: 5 !important;
-        background: #0000AA !important;
-        color: white !important;
+        width: 4 !important;
+        background: #CCCCCC !important; 
+        color: black !important;
 
     }
-    
+    #hamburger:hover, #hamburger:focus {
+        background: yellow !important;
+        color: black !important;
+
+    }
     """
 
     def compose(self):
         # Dùng class mới thay vì Static thuần túy
         yield HamburgerIcon(id="hamburger")
+        yield ToolbarButton("SSH", "^F1", "ssh")
         yield ToolbarButton("Help", "F1", "ask_ai")
         yield ToolbarButton("Save", "F2", "save")
         yield ToolbarButton("Open", "F3", "open")
