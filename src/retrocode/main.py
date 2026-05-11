@@ -4,7 +4,9 @@ import os
 from platform import node
 import posixpath
 from textual.app import App, ComposeResult
+from textual.binding import Binding
 from textual.screen import ModalScreen
+from textual.widgets.text_area import Selection
 from textual.widgets import (
     Header,
     Footer,
@@ -20,6 +22,9 @@ from textual.containers import Container, Vertical, Horizontal
 from textual.screen import ModalScreen
 from retrocode.connect import connect_ssh, is_folder
 from textual.events import MouseEvent, MouseUp
+import pyperclip
+
+from src.retrocode.retrotoolbar import RetroToolbar
 
 
 def clear_editor(app: App) -> None:
@@ -368,9 +373,83 @@ class RetroCode(App):
         ("f1", "ask_ai", "Help(AI)"),
         ("f2", "save", "Save"),
         ("f3", "open", "Open(Show/Hide)"),
-        ("f4", "terminal", "Terminal"),  # đổi F4 thành Terminal
+        ("f4", "terminal", "Terminal"),
+        ("f5", "copy", "Copy"),
+        Binding("f7", "retro_paste", "Paste", priority=True, show=True),
         ("f10", "quit", "Quit"),
     ]
+
+    def on_key(self, event) -> None:
+        # Giữ nguyên để đánh chặn F7
+        if event.key == "f7":
+            self.action_retro_paste()
+            event.stop()
+            event.prevent_default()
+
+    def on_text_area_changed(self, event: TextArea.Changed) -> None:
+        # event.control chính là cái TextArea đang gửi thông báo
+        event.control.scroll_cursor_visible()
+
+    # Mẹo để Footer luôn hiện phím tắt của App
+    def on_mount(self):
+        self.query_one("#editor").focus()
+
+    TextArea.BINDINGS.append(
+        Binding("f7", "retro_paste", "Paste", priority=True, show=True)
+    )
+
+    def action_retro_paste(self) -> None:
+        try:
+            editor = self.query_one("#editor", TextArea)
+            pasted_text = pyperclip.paste()
+
+            if pasted_text:
+                # 1. Nếu đang có bôi đen cái gì đó, xóa nó đi trước để tránh loạn vị trí
+                if not editor.selection.is_empty:
+                    editor.delete(editor.selection.start, editor.selection.end)
+
+                # 2. Lưu vị trí "vàng" - nơi bắt đầu dán
+                start_pos = editor.cursor_location
+
+                # 3. Chèn văn bản
+                editor.insert(pasted_text)
+
+                # 4. Lấy vị trí kết thúc sau khi chèn
+                end_pos = editor.cursor_location
+
+                # 5. Thực hiện bôi đen đoạn vừa dán
+                from textual.widgets.text_area import Selection
+
+                editor.selection = Selection(start_pos, end_pos)
+
+                # 6. Ép editor cuộn màn hình đến đoạn vừa dán nếu nó dài
+                editor.scroll_cursor_visible()
+
+                # self.notify("Đã Paste & Highlight", title="RetroCode")
+            else:
+                self.notify("Clipboard trống!", severity="warning")
+        except Exception as e:
+            self.notify(f"Lỗi: {str(e)}", severity="error")
+
+    # Khi tiêu điểm thay đổi, ép Footer quét lại toàn bộ Bindings
+    def on_descendant_focus(self) -> None:
+        try:
+            self.query_one(Footer).refresh()
+        except:
+            pass
+
+    def action_copy(self) -> None:
+        editor = self.query_one("#editor", TextArea)
+        if not editor.selection.is_empty:
+            copied_text = editor.selected_text
+
+            # Ghi trực tiếp vào clipboard hệ thống
+            pyperclip.copy(copied_text)
+
+            # Vẫn giữ notify để biết là đã chạy
+            self.notify(f"Copied: {copied_text[:20]}...", title="RetroCode")
+        else:
+            self.notify("Hãy bôi đen văn bản trước!", severity="warning")
 
     def action_ssh(self) -> None:
         """Ctrl+F1 hoặc click nút SSH"""
@@ -430,24 +509,28 @@ class RetroCode(App):
         self.exit()
 
     def compose(self) -> ComposeResult:
-        yield RetroHeader(show_clock=True)
+        with Vertical():
+            # yield RetroHeader(show_clock=True)
+            yield RetroToolbar()
 
-        # yield Header(show_clock=True)
-        # Main content
-        with Horizontal():
-            yield Tree("Project Explorer", id="explorer")
-            yield TextArea.code_editor(
-                language="python",
-                theme="css",  # Dùng CSS để tự chỉnh màu nền xanh chữ vàng
-                show_line_numbers=True,  # Có số dòng cho nó chuyên nghiệp
-                tab_behavior="indent",  # Chắc chắn phải thụt lề được
-                placeholder="/* Sẵn sàng lập trình cùng RetroCode... */",
-                id="editor",
-                soft_wrap=True,
-                highlight_cursor_line=True,
-            )
-
-            yield Footer()
+            # Main content
+            with Horizontal():
+                yield Tree("Project Explorer", id="explorer")
+                c_editor = TextArea.code_editor(
+                    language="python",
+                    theme="css",  # Dùng CSS để tự chỉnh màu nền xanh chữ vàng
+                    show_line_numbers=True,  # Có số dòng cho nó chuyên nghiệp
+                    tab_behavior="indent",  # Chắc chắn phải thụt lề được
+                    placeholder="/* Sẵn sàng lập trình cùng RetroCode... */",
+                    id="editor",
+                    soft_wrap=True,
+                    highlight_cursor_line=True,
+                )
+                c_editor._bindings.bind("f7", "retro_paste", description="Paste")
+                setattr(c_editor, "action_retro_paste", self.action_retro_paste)
+                yield c_editor
+                # Ép phím F7 vào thẳng bộ nhớ của Editor để Footer nhận diện được
+            # yield Footer()
 
     def update_ssh_status(self, connected: bool, creds=None):
         self.ssh_creds = creds if connected and creds else None
