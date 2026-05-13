@@ -15,4 +15,4 @@ dependencies = [
 [project.scripts]
 # Dòng này cực kỳ quan trọng:
 # Nó tạo ra lệnh 'retro' để gọi hàm 'main' trong file 'main.py'
-retrocode = "src.retrocode.main:main"
+retrocode = "retrocode.main:main"
