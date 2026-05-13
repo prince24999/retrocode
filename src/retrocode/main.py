@@ -44,18 +44,18 @@ class RetroHeader(Header):
 class SSHDialog(ModalScreen):
     CSS = """
         SSHDialog {
-            align: center middle;      /* căn giữa modal theo cả hai chiều */
+            align: center middle;      
         }
 
         Vertical {
-            width: 60%;                /* chiều ngang */
-            height: auto;              /* tự co theo nội dung */
-            max-height: 24;            /* giới hạn chiều cao nếu cần */
+            width: 60%;               
+            height: auto;              
+            max-height: 24;            
             border: double white;
             background: #0000AA;
             color: #AAAAAA;
             padding: 2;
-            align: center middle;      /* căn giữa nội dung bên trong */
+            align: center middle;      
         }
 
         Input {
@@ -65,18 +65,18 @@ class SSHDialog(ModalScreen):
             color: #AAAAAA;
         }
         Button {
-            background: green;          /* nền xanh lá */
-            color: black;               /* chữ đen hoặc trắng tùy bạn */
+            background: green;          
+            color: black;               
             border: heavy green;
-            text-style: bold;           /* chữ đậm */
-            padding: 0 1;               /* khoảng cách trong nút */
-            height: 3;                  /* chiều cao cố định */
-            align: center middle;       /* căn giữa chữ */
-            margin-left: 2;              /* khoảng cách giữa các nút */
+            text-style: bold;          
+            padding: 0 1;               
+            height: 3;                
+            align: center middle;     
+            margin-left: 2;              
         }
 
-        Button:hover {
-            background: yellow;           /* hiệu ứng hover sáng hơn */
+        Button:hover,  Button:focus {
+            background: yellow;           
             color: black;
             border: heavy yellow;
         }
