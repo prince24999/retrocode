@@ -100,7 +100,7 @@ class SSHDialog(ModalScreen):
             Input(placeholder="Password", password=True, value="0236", id="password"),
             Horizontal(
                 Button("Connect", id="connect"),
-                Button("Disconnect/Open Current Dir", id="disconnect"),
+                Button("Disconnect", id="disconnect"),
                 Button("Cancel", id="cancel"),
             ),
         )
