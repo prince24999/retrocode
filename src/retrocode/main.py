@@ -25,6 +25,12 @@ from textual.events import MouseEvent, MouseUp
 import pyperclip
 
 from src.retrocode.retrotoolbar import RetroToolbar
+from tree_sitter import Language
+
+Language.build_library(
+    "build/my-languages.so", ["venv/lib/python3.13/site-packages/tree_sitter_python"]
+)
+PYTHON = Language("build/my-languages.so", "python")
 
 
 def clear_editor(app: App) -> None:
@@ -517,7 +523,7 @@ class RetroCode(App):
             with Horizontal():
                 yield Tree("Project Explorer", id="explorer")
                 c_editor = TextArea.code_editor(
-                    language="python",
+                    language=PYTHON,
                     theme="css",  # Dùng CSS để tự chỉnh màu nền xanh chữ vàng
                     show_line_numbers=True,  # Có số dòng cho nó chuyên nghiệp
                     tab_behavior="indent",  # Chắc chắn phải thụt lề được
