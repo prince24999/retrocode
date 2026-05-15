@@ -20,13 +20,22 @@ from textual.widgets import (
 )
 from textual.containers import Container, Vertical, Horizontal
 from textual.screen import ModalScreen
-from retrocode.connect import connect_ssh, is_folder
+from retrocode.connect import (
+    connect_ssh,
+    remote_pwd,
+    remote_listdir,
+    remote_read_file,
+    remote_write_file,
+)
 from textual.events import MouseEvent, MouseUp
 import pyperclip
 
+from pygments.styles import get_style_by_name
+from pygments.token import Token
+from rich.style import Style
+from textual._text_area_theme import TextAreaTheme
+
 from src.retrocode.retrotoolbar import RetroToolbar
-from textual.widgets import TextArea
-from tree_sitter_python import language as python_lang
 
 
 def clear_editor(app: App) -> None:
@@ -36,6 +45,80 @@ def clear_editor(app: App) -> None:
         editor.load_text("")  # nạp chuỗi rỗng
     except Exception as e:
         app.notify(f"Error clearing editor: {e}", title="RetroCode")
+
+
+def create_pygments_text_area_theme(
+    style_name: str = "monokai", theme_name: str = "pygments_monokai"
+) -> TextAreaTheme:
+    pyg_style = get_style_by_name(style_name)
+
+    def style_for_token(token) -> Style | None:
+        token_style = pyg_style.style_for_token(token)
+        if not token_style:
+            return None
+        return Style(
+            color=f"#{token_style['color']}" if token_style.get("color") else None,
+            bgcolor=(
+                f"#{token_style['bgcolor']}" if token_style.get("bgcolor") else None
+            ),
+            bold=token_style.get("bold"),
+            italic=token_style.get("italic"),
+            underline=token_style.get("underline"),
+            strike=token_style.get("strike"),
+        )
+
+    def style(token, fallback: Style | None = None) -> Style:
+        return style_for_token(token) or fallback or Style()
+
+    syntax_styles = {
+        "comment": style(Token.Comment, Style(color="#75715E")),
+        "string": style(Token.Literal.String, Style(color="#E6DB74")),
+        "string.documentation": style(Token.Literal.String.Doc, Style(color="#E6DB74")),
+        "keyword": style(Token.Keyword, Style(color="#F92672")),
+        "keyword.operator": style(Token.Operator, Style(color="#F92672")),
+        "conditional": style(Token.Keyword, Style(color="#F92672")),
+        "repeat": style(Token.Keyword, Style(color="#F92672")),
+        "exception": style(Token.Keyword, Style(color="#F92672")),
+        "include": style(Token.Keyword, Style(color="#F92672")),
+        "keyword.function": style(Token.Keyword, Style(color="#F92672")),
+        "keyword.return": style(Token.Keyword, Style(color="#F92672")),
+        "number": style(Token.Literal.Number, Style(color="#AE81FF")),
+        "float": style(Token.Literal.Number.Float, Style(color="#AE81FF")),
+        "class": style(Token.Name.Class, Style(color="#A6E22E")),
+        "type": style(Token.Name.Builtin, Style(color="#A6E22E")),
+        "type.class": style(Token.Name.Class, Style(color="#A6E22E")),
+        "type.builtin": style(Token.Name.Builtin, Style(color="#F92672")),
+        "variable.builtin": style(Token.Name.Builtin, Style(color="#F8F8F2")),
+        "function": style(Token.Name.Function, Style(color="#A6E22E")),
+        "function.call": style(Token.Name.Function, Style(color="#A6E22E")),
+        "method": style(Token.Name.Function, Style(color="#A6E22E")),
+        "method.call": style(Token.Name.Function, Style(color="#A6E22E")),
+        "boolean": style(Token.Keyword.Constant, Style(color="#66D9EF", italic=True)),
+        "constant.builtin": style(
+            Token.Name.Constant, Style(color="#66D9EF", italic=True)
+        ),
+        "regex.operator": style(Token.Operator, Style(color="#F92672")),
+        "tag": style(Token.Name.Tag, Style(color="#F92672")),
+        "punctuation.bracket": style(Token.Punctuation, Style(color="#F8F8F2")),
+        "punctuation.delimiter": style(Token.Punctuation, Style(color="#F8F8F2")),
+        "punctuation.special": style(Token.Punctuation, Style(color="#F8F8F2")),
+    }
+
+    base_style = style(Token.Text, Style(color="#f8f8f2", bgcolor="#272822"))
+    if base_style.bgcolor is None:
+        base_style = base_style + Style(bgcolor="#272822")
+
+    return TextAreaTheme(
+        name=theme_name,
+        base_style=base_style,
+        gutter_style=Style(color="#90908a", bgcolor=base_style.bgcolor),
+        cursor_style=Style(color=base_style.color, bgcolor="#f8f8f0"),
+        cursor_line_style=Style(bgcolor="#3e3d32"),
+        cursor_line_gutter_style=Style(color="#c2c2bf", bgcolor="#3e3d32", bold=True),
+        bracket_matching_style=Style(bgcolor="#838889", bold=True),
+        selection_style=Style(bgcolor="#65686a"),
+        syntax_styles={k: v for k, v in syntax_styles.items() if v is not None},
+    )
 
 
 class RetroHeader(Header):
@@ -131,7 +214,7 @@ class FolderDialog(ModalScreen):
             # Phần header/status cố định
             Container(
                 Static(
-                    f"SSH Status: {'Connected' if getattr(self.app, 'ssh_client', None) else 'Disconnected'}",
+                    f"SSH Status: {'Connected' if getattr(self.app, 'remote_connected', False) else 'Disconnected'}",
                     classes="ssh_status",
                 ),
                 Static("Chọn folder project", classes="title"),
@@ -146,6 +229,10 @@ class FolderDialog(ModalScreen):
                     else Static("No project folders found in the current directory.")
                 ),
                 classes="list_container",
+            ),
+            Horizontal(
+                Button("Select Folder", id="select", disabled=not self.folders),
+                Button("Cancel", id="cancel"),
             ),
         )
 
@@ -170,8 +257,11 @@ class RetroCode(App):
 
     def __init__(self):
         super().__init__()
-        self.ssh_client = None
-        self.sftp = None
+        self.remote_connected = False
+        self.remote_host = None
+        self.remote_user = None
+        self.remote_pwd = None
+        self.ssh_creds = None
         self.current_path = None
         self.current_file = None
 
@@ -183,19 +273,17 @@ class RetroCode(App):
     async def _startup(self) -> None:
         result = await self.push_screen_wait(SSHDialog())
         if not result:
-
             return
 
         if result["action"] == "disconnect":
-            if self.ssh_client:
-                try:
-                    self.ssh_client.close()
-                    self.ssh_client = None
-                    self.sftp = None
-                    self.update_ssh_status(False)
-                    self.notify("Đã ngắt kết nối SSH.", title="RetroCode")
-                except Exception as e:
-                    self.notify(f"Lỗi khi ngắt SSH: {e}", title="RetroCode")
+            if self.remote_connected:
+                self.remote_connected = False
+                self.remote_host = None
+                self.remote_user = None
+                self.remote_pwd = None
+                self.ssh_creds = None
+                self.update_ssh_status(False)
+                self.notify("Đã ngắt kết nối SSH.", title="RetroCode")
             local_path = os.getcwd()
             self.notify(f"Mở thư mục hiện hành: {local_path}", title="RetroCode")
             await self.populate_explorer(local_path)
@@ -205,39 +293,45 @@ class RetroCode(App):
             return
 
         if result["action"] == "connect":
-            # Ngắt kết nối hiện tại trước khi connect mới
-            if self.ssh_client:
-                try:
-                    self.ssh_client.close()
-                    self.ssh_client = None
-                    self.sftp = None
-                    self.notify("Đã ngắt kết nối SSH cũ.", title="RetroCode")
-                except Exception as e:
-                    self.notify(f"Lỗi khi ngắt SSH cũ: {e}", title="RetroCode")
+            if self.remote_connected:
+                self.remote_connected = False
+                self.remote_host = None
+                self.remote_user = None
+                self.remote_pwd = None
+                self.ssh_creds = None
+                self.notify("Đã ngắt kết nối SSH cũ.", title="RetroCode")
 
             creds = result
             self.notify("Connecting to SSH...", title="RetroCode")
-            self.ssh_client = connect_ssh(creds["host"], creds["user"], creds["pwd"])
-            if not self.ssh_client:
-                self.notify("Kết nối SSH thất bại!", title="RetroCode")
+            connected = connect_ssh(creds["host"], creds["user"], creds["pwd"])
+            if not connected:
+                self.notify(
+                    "Kết nối SSH thất bại! Hãy cài sshpass nếu dùng mật khẩu.",
+                    title="RetroCode",
+                )
                 self.update_ssh_status(False)
                 return
 
+            self.remote_connected = True
+            self.remote_host = creds["host"]
+            self.remote_user = creds["user"]
+            self.remote_pwd = creds["pwd"]
+            self.ssh_creds = creds
             self.notify(
                 f"SSH tới {creds['user']}@{creds['host']} thành công!",
                 title="RetroCode",
             )
             self.update_ssh_status(True, creds)
-            self.ssh_creds = creds
             clear_editor(self)
             self.current_file = None
 
             try:
-                self.sftp = self.ssh_client.open_sftp()
-                self.current_path = self.sftp.normalize(".")
+                self.current_path = remote_pwd(
+                    self.remote_host, self.remote_user, self.remote_pwd
+                )
                 await self.populate_explorer(self.current_path)
             except Exception as e:
-                self.notify(f"Error accessing SFTP: {e}", title="RetroCode")
+                self.notify(f"Error accessing remote shell: {e}", title="RetroCode")
 
     async def populate_explorer(self, path: str) -> None:
         try:
@@ -251,11 +345,16 @@ class RetroCode(App):
             root.allow_expand = True
 
             # Duyệt nội dung thư mục
-            if self.sftp:
-                items = self.sftp.listdir(path)
-                for item in sorted(items):
+            if self.remote_connected:
+                items = remote_listdir(
+                    self.remote_host,
+                    self.remote_user,
+                    self.remote_pwd,
+                    path,
+                )
+                for item, is_dir in sorted(items, key=lambda x: x[0]):
                     item_path = posixpath.join(path, item)
-                    if is_folder(self.sftp, item_path):
+                    if is_dir:
                         sub_node = root.add(item, data=item_path)
                         sub_node.allow_expand = True
                     else:
@@ -306,19 +405,20 @@ class RetroCode(App):
                 else:
                     node.expand()
             else:
-                # Nếu đang dùng SFTP
-                if self.sftp:
-                    with self.sftp.open(path, "r") as file:
-                        content = file.read().decode("utf-8")
+                if self.remote_connected:
+                    content = remote_read_file(
+                        self.remote_host,
+                        self.remote_user,
+                        self.remote_pwd,
+                        path,
+                    )
                 else:
-                    # Nếu đang duyệt local filesystem
                     with open(path, "r", encoding="utf-8") as file:
                         content = file.read()
 
                 editor = self.query_one("#editor", TextArea)
                 editor.load_text(content)
 
-                # 👉 cập nhật file hiện tại cho cả hai nhánh
                 self.current_file = path
 
         except Exception as e:
@@ -326,9 +426,8 @@ class RetroCode(App):
 
     def on_tree_node_expanded(self, event: Tree.NodeExpanded) -> None:
         if event.node.data:
-            if self.sftp:
-                if is_folder(self.sftp, event.node.data):
-                    self.run_worker(self._load_subfolders(event.node))
+            if self.remote_connected:
+                self.run_worker(self._load_remote_subfolders(event.node))
             else:
                 if os.path.isdir(event.node.data):
                     self.run_worker(self._load_local_subfolders(event.node))
@@ -351,23 +450,27 @@ class RetroCode(App):
         except Exception as e:
             self.notify(f"Error loading local subfolders: {e}", title="RetroCode")
 
-    async def _load_subfolders(self, node) -> None:
+    async def _load_remote_subfolders(self, node) -> None:
         try:
             if node.children:
                 return
             path = node.data
-            items = self.sftp.listdir(path)
-
-            for item in sorted(items):
+            items = remote_listdir(
+                self.remote_host,
+                self.remote_user,
+                self.remote_pwd,
+                path,
+            )
+            for item, is_dir in sorted(items, key=lambda x: x[0]):
                 item_path = posixpath.join(path, item)
-                if is_folder(self.sftp, item_path):
-                    sub_node = node.add(f"{item}", data=item_path)
+                if is_dir:
+                    sub_node = node.add(item, data=item_path)
                     sub_node.allow_expand = True
                 else:
-                    file_node = node.add(f"{item}", data=item_path)
-                    file_node.allow_expand = False  # <-- thêm dòng này
+                    file_node = node.add(item, data=item_path)
+                    file_node.allow_expand = False
         except Exception as e:
-            self.notify(f"Error loading subfolders: {e}", title="RetroCode")
+            self.notify(f"Error loading remote subfolders: {e}", title="RetroCode")
 
     # 1. Định nghĩa phím tắt (y hệt Turbo C ngày xưa)
     BINDINGS = [
@@ -474,12 +577,15 @@ class RetroCode(App):
 
         content = editor.text
         try:
-            if self.sftp:
-                # Lưu qua SFTP
-                with self.sftp.open(self.current_file, "w") as file:
-                    file.write(content.encode("utf-8"))
+            if self.remote_connected:
+                remote_write_file(
+                    self.remote_host,
+                    self.remote_user,
+                    self.remote_pwd,
+                    self.current_file,
+                    content,
+                )
             else:
-                # Lưu file local
                 with open(self.current_file, "w", encoding="utf-8") as file:
                     file.write(content)
 
@@ -499,14 +605,13 @@ class RetroCode(App):
 
     def action_quit(self) -> None:
         """F10 hoặc click Quit"""
-        if self.ssh_client:
-            try:
-                self.ssh_client.close()
-                self.ssh_client = None
-                self.sftp = None
-                self.notify("Đã ngắt kết nối SSH cũ.", title="RetroCode")
-            except Exception as e:
-                self.notify(f"Lỗi khi ngắt SSH cũ: {e}", title="RetroCode")
+        if self.remote_connected:
+            self.remote_connected = False
+            self.remote_host = None
+            self.remote_user = None
+            self.remote_pwd = None
+            self.ssh_creds = None
+            self.notify("Đã ngắt kết nối SSH cũ.", title="RetroCode")
         self.notify("Thoát ứng dụng...", title="RetroCode")
         self.exit()
 
@@ -519,8 +624,8 @@ class RetroCode(App):
             with Horizontal():
                 yield Tree("Project Explorer", id="explorer")
                 c_editor = TextArea.code_editor(
-                    language="python",
-                    theme="css",  # Dùng CSS để tự chỉnh màu nền xanh chữ vàng
+                    language=None,
+                    theme="monokai",
                     show_line_numbers=True,  # Có số dòng cho nó chuyên nghiệp
                     tab_behavior="indent",  # Chắc chắn phải thụt lề được
                     placeholder="/* Sẵn sàng lập trình cùng RetroCode... */",
@@ -528,7 +633,10 @@ class RetroCode(App):
                     soft_wrap=True,
                     highlight_cursor_line=True,
                 )
-                c_editor.register_language(python_lang)
+
+                pygments_theme = create_pygments_text_area_theme()
+                c_editor.register_theme(pygments_theme)
+                c_editor.theme = pygments_theme.name
                 c_editor._bindings.bind("f7", "retro_paste", description="Paste")
                 setattr(c_editor, "action_retro_paste", self.action_retro_paste)
                 yield c_editor
