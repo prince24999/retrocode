@@ -5,7 +5,7 @@ mdurl==0.1.2
 platformdirs==4.9.6
 Pygments==2.20.0
 pyperclip==1.11.0
--e git+https://github.com/prince24999/retrocode.git@9205b383772353ecb2919bf19fe6d0bfb25110ae#egg=retrocode
+-e git+https://github.com/prince24999/retrocode.git@54319baeadd82285fc0e140e0dc7a79631e804f8#egg=retrocode
 rich==15.0.0
 textual==8.2.6
 typing_extensions==4.15.0

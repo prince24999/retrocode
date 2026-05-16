@@ -10,7 +10,6 @@ from textual.widgets.text_area import Selection
 from textual.widgets import (
     Header,
     Footer,
-    TextArea,
     Input,
     Button,
     Static,
@@ -32,93 +31,19 @@ import pyperclip
 
 from pygments.styles import get_style_by_name
 from pygments.token import Token
-from rich.style import Style
-from textual._text_area_theme import TextAreaTheme
 
+
+from retrocode.regextextarea import RegexTextArea, make_regex_theme
 from retrocode.retrotoolbar import RetroToolbar
 
 
 def clear_editor(app: App) -> None:
     """Xóa nội dung trong Code Editor"""
     try:
-        editor = app.query_one("#editor", TextArea)
+        editor = app.query_one("#editor", RegexTextArea)
         editor.load_text("")  # nạp chuỗi rỗng
     except Exception as e:
         app.notify(f"Error clearing editor: {e}", title="RetroCode")
-
-
-def create_pygments_text_area_theme(
-    style_name: str = "monokai", theme_name: str = "pygments_monokai"
-) -> TextAreaTheme:
-    pyg_style = get_style_by_name(style_name)
-
-    def style_for_token(token) -> Style | None:
-        token_style = pyg_style.style_for_token(token)
-        if not token_style:
-            return None
-        return Style(
-            color=f"#{token_style['color']}" if token_style.get("color") else None,
-            bgcolor=(
-                f"#{token_style['bgcolor']}" if token_style.get("bgcolor") else None
-            ),
-            bold=token_style.get("bold"),
-            italic=token_style.get("italic"),
-            underline=token_style.get("underline"),
-            strike=token_style.get("strike"),
-        )
-
-    def style(token, fallback: Style | None = None) -> Style:
-        return style_for_token(token) or fallback or Style()
-
-    syntax_styles = {
-        "comment": style(Token.Comment, Style(color="#75715E")),
-        "string": style(Token.Literal.String, Style(color="#E6DB74")),
-        "string.documentation": style(Token.Literal.String.Doc, Style(color="#E6DB74")),
-        "keyword": style(Token.Keyword, Style(color="#F92672")),
-        "keyword.operator": style(Token.Operator, Style(color="#F92672")),
-        "conditional": style(Token.Keyword, Style(color="#F92672")),
-        "repeat": style(Token.Keyword, Style(color="#F92672")),
-        "exception": style(Token.Keyword, Style(color="#F92672")),
-        "include": style(Token.Keyword, Style(color="#F92672")),
-        "keyword.function": style(Token.Keyword, Style(color="#F92672")),
-        "keyword.return": style(Token.Keyword, Style(color="#F92672")),
-        "number": style(Token.Literal.Number, Style(color="#AE81FF")),
-        "float": style(Token.Literal.Number.Float, Style(color="#AE81FF")),
-        "class": style(Token.Name.Class, Style(color="#A6E22E")),
-        "type": style(Token.Name.Builtin, Style(color="#A6E22E")),
-        "type.class": style(Token.Name.Class, Style(color="#A6E22E")),
-        "type.builtin": style(Token.Name.Builtin, Style(color="#F92672")),
-        "variable.builtin": style(Token.Name.Builtin, Style(color="#F8F8F2")),
-        "function": style(Token.Name.Function, Style(color="#A6E22E")),
-        "function.call": style(Token.Name.Function, Style(color="#A6E22E")),
-        "method": style(Token.Name.Function, Style(color="#A6E22E")),
-        "method.call": style(Token.Name.Function, Style(color="#A6E22E")),
-        "boolean": style(Token.Keyword.Constant, Style(color="#66D9EF", italic=True)),
-        "constant.builtin": style(
-            Token.Name.Constant, Style(color="#66D9EF", italic=True)
-        ),
-        "regex.operator": style(Token.Operator, Style(color="#F92672")),
-        "tag": style(Token.Name.Tag, Style(color="#F92672")),
-        "punctuation.bracket": style(Token.Punctuation, Style(color="#F8F8F2")),
-        "punctuation.delimiter": style(Token.Punctuation, Style(color="#F8F8F2")),
-        "punctuation.special": style(Token.Punctuation, Style(color="#F8F8F2")),
-    }
-
-    base_style = style(Token.Text, Style(color="#f8f8f2", bgcolor="#272822"))
-    if base_style.bgcolor is None:
-        base_style = base_style + Style(bgcolor="#272822")
-
-    return TextAreaTheme(
-        name=theme_name,
-        base_style=base_style,
-        gutter_style=Style(color="#90908a", bgcolor=base_style.bgcolor),
-        cursor_style=Style(color=base_style.color, bgcolor="#f8f8f0"),
-        cursor_line_style=Style(bgcolor="#3e3d32"),
-        cursor_line_gutter_style=Style(color="#c2c2bf", bgcolor="#3e3d32", bold=True),
-        bracket_matching_style=Style(bgcolor="#838889", bold=True),
-        selection_style=Style(bgcolor="#65686a"),
-        syntax_styles={k: v for k, v in syntax_styles.items() if v is not None},
-    )
 
 
 class RetroHeader(Header):
@@ -416,7 +341,8 @@ class RetroCode(App):
                     with open(path, "r", encoding="utf-8") as file:
                         content = file.read()
 
-                editor = self.query_one("#editor", TextArea)
+                editor = self.query_one("#editor", RegexTextArea)
+
                 editor.load_text(content)
 
                 self.current_file = path
@@ -491,21 +417,21 @@ class RetroCode(App):
             event.stop()
             event.prevent_default()
 
-    def on_text_area_changed(self, event: TextArea.Changed) -> None:
-        # event.control chính là cái TextArea đang gửi thông báo
+    def on_text_area_changed(self, event: RegexTextArea.Changed) -> None:
+        # event.control chính là cái RegexTextArea đang gửi thông báo
         event.control.scroll_cursor_visible()
 
     # Mẹo để Footer luôn hiện phím tắt của App
     def on_mount(self):
         self.query_one("#editor").focus()
 
-    TextArea.BINDINGS.append(
+    RegexTextArea.BINDINGS.append(
         Binding("f7", "retro_paste", "Paste", priority=True, show=True)
     )
 
     def action_retro_paste(self) -> None:
         try:
-            editor = self.query_one("#editor", TextArea)
+            editor = self.query_one("#editor", RegexTextArea)
             pasted_text = pyperclip.paste()
 
             if pasted_text:
@@ -544,7 +470,7 @@ class RetroCode(App):
             pass
 
     def action_copy(self) -> None:
-        editor = self.query_one("#editor", TextArea)
+        editor = self.query_one("#editor", RegexTextArea)
         if not editor.selection.is_empty:
             copied_text = editor.selected_text
 
@@ -568,7 +494,7 @@ class RetroCode(App):
 
     def action_save(self) -> None:
         """F2 hoặc click Save"""
-        editor = self.query_one("#editor", TextArea)
+        editor = self.query_one("#editor", RegexTextArea)
 
         # Nếu chưa mở file nào
         if not self.current_file:
@@ -623,8 +549,8 @@ class RetroCode(App):
             # Main content
             with Horizontal():
                 yield Tree("Project Explorer", id="explorer")
-                c_editor = TextArea.code_editor(
-                    language=None,
+                c_editor = RegexTextArea.code_editor(
+                    language="python",
                     theme="monokai",
                     show_line_numbers=True,  # Có số dòng cho nó chuyên nghiệp
                     tab_behavior="indent",  # Chắc chắn phải thụt lề được
@@ -633,10 +559,9 @@ class RetroCode(App):
                     soft_wrap=True,
                     highlight_cursor_line=True,
                 )
-
-                pygments_theme = create_pygments_text_area_theme()
-                c_editor.register_theme(pygments_theme)
-                c_editor.theme = pygments_theme.name
+                regex_theme = make_regex_theme()
+                c_editor.register_theme(regex_theme)
+                c_editor.theme = regex_theme.name
                 c_editor._bindings.bind("f7", "retro_paste", description="Paste")
                 setattr(c_editor, "action_retro_paste", self.action_retro_paste)
                 yield c_editor

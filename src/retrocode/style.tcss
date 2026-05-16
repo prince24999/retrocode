@@ -15,10 +15,12 @@ TextArea > .text-area--selection {
 }
 
 /* Thêm hiệu ứng cho con trỏ để dễ tìm thấy nó */
-TextArea > .text-area--cursor {
-    background: #FF0000; /* Con trỏ màu hồng tím (Magenta) */
-    color: #FFFFFF;
+TextArea .text-area--cursor {
+    background: transparent;   /* bỏ nền block */
+    border-bottom: tall #FF0000;  /* vẽ gạch dưới ký tự */
+    color: #FF0000;         /* màu caret */
 }
+
 
 TextArea > .text-area--gutter {
     background: #000000;
