@@ -35,7 +35,7 @@ from pygments.token import Token
 from rich.style import Style
 from textual._text_area_theme import TextAreaTheme
 
-from src.retrocode.retrotoolbar import RetroToolbar
+from retrocode.retrotoolbar import RetroToolbar
 
 
 def clear_editor(app: App) -> None:
