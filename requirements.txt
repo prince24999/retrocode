@@ -1,3 +1,4 @@
+# Đóng băng các thư viện phụ trợ (nếu muốn khóa cứng version)
 linkify-it-py==2.1.0
 markdown-it-py==4.2.0
 mdit-py-plugins==0.6.1
@@ -5,8 +6,9 @@ mdurl==0.1.2
 platformdirs==4.9.6
 Pygments==2.20.0
 pyperclip==1.11.0
--e git+https://github.com/prince24999/retrocode.git@54319baeadd82285fc0e140e0dc7a79631e804f8#egg=retrocode
 rich==15.0.0
-textual==8.2.6
 typing_extensions==4.15.0
 uc-micro-py==2.0.0
+
+# THAY VÌ LINK GIT, hãy gọi thẳng gói local:
+-e .

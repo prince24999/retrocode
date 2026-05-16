@@ -6,9 +6,12 @@ build-backend = "setuptools.build_meta"
 name = "retrocode"
 version = "0.1.0"
 dependencies = [
-    "textual",
     "pygments",
     "pyperclip",
+    # Luôn luôn cài đặt bản Textual cốt lõi cho mọi thiết bị (bao gồm Termux)
+    "textual",
+    # CHỈ cài đặt thêm gói syntax có chứa tree-sitter nếu KHÔNG PHẢI là Android
+    "textual[syntax]; sys_platform != 'linux' or 'android' not in os_name"
 ]
 
 [project.scripts]
