@@ -17,22 +17,22 @@ class RegexTextArea(TextArea):
         for row, line in enumerate(self.document.lines):
 
             # --- Comments ---
-            m = re.search(r"#.*$", line)
-            if m:
-                start, end = m.span()
-                highlights[row].append((start, end, "comment"))
-                continue  # nguyên dòng là comment, bỏ qua các regex khác
+            # m = re.search(r"#.*$", line)
+            # if m:
+            #     start, end = m.span()
+            #     highlights[row].append((start, end, "comment"))
+            #     continue  # nguyên dòng là comment, bỏ qua các regex khác
 
             # --- Strings (single/double/triple) ---
-            for m in re.finditer(
-                r"(\"\"\".*?\"\"\"|\'\'\'.*?\'\'\'|\".*?\"|\'.*?\')", line
-            ):
-                start, end = m.span()
-                highlights[row].append((start, end, "string"))
+            # for m in re.finditer(
+            #     r"(\"\"\".*?\"\"\"|\'\'\'.*?\'\'\'|\".*?\"|\'.*?\')", line
+            # ):
+            #     start, end = m.span()
+            #     highlights[row].append((start, end, "string"))
 
             # --- Keywords ---
             for m in re.finditer(
-                r"\b(False|None|True|and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield)\b",
+                r"\b(self|False|None|True|and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield)\b",
                 line,
             ):
                 start, end = m.span()
@@ -66,6 +66,13 @@ class RegexTextArea(TextArea):
                 start, end = m.span()
                 highlights[row].append((start, end, "number"))
 
+            # --- Words ending with '.' ---
+            for m in re.finditer(r"\b\w+\.", line):
+                start, end = m.span()
+                highlights[row].append(
+                    (start, end, "attribute")
+                )  # bạn đặt tên style tùy ý
+
     def _render_cursor(self, line: str, style: Style) -> Segment:
         """Vẽ con trỏ dạng gạch dưới thay vì block."""
         return Segment("_", Style(color="red", bold=True))
@@ -84,10 +91,13 @@ def make_regex_theme() -> TextAreaTheme:
         cursor_line_style=Style(bgcolor="#222222"),
         selection_style=Style(bgcolor="#444444"),
         syntax_styles={
-            "comment": Style(color="#620000", italic=True),
+            "comment": Style(color="#6D6D6D", italic=True),
             "string": Style(color="#ffff00"),
-            "keyword": Style(color="#129c00", bold=True),
             "constant": Style(color="#0039B4", italic=True),
+            "keyword": Style(color="#c25100", bold=True),
             "number": Style(color="#ff00ff"),
+            "function": Style(color="#ffff00", bold=True),
+            "class": Style(color="#ffff00", bold=True),
+            "attribute": Style(color="#00ffff", bold=True),
         },
     )
