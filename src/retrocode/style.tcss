@@ -1,6 +1,6 @@
 TextArea {
-    background: #000000;        
-    color: #FFFFFF;               
+    background: #003cff;        
+    color: #ffff00;               
     border: double #AAAAAA;        
 }
 
@@ -33,36 +33,29 @@ TextArea > .text-area--cursor-gutter {
     text-style: bold;
 }
 
-TextArea > .text-area--syntax-keyword { color: #FFFFFF; text-style: bold; } 
-TextArea > .text-area--syntax-string { color: #FFFF00; }                    
-TextArea > .text-area--syntax-comment { 
-    color: #333333; 
-    text-style: italic; 
-}
-
-TextArea > .text-area--syntax-type { color: #FFFFFF; }                   
+                 
 
 /* Explorer bên trái */
 Tree {
     width: 35;
     height: 100%;
-    background: #000000;
+    background: #0000aa;
     color: #FFFFFF;
     border: double #AAAAAA;
 }
 
 Tree > .tree--hover {
     background: yellow !important;  
-    color: #000000 !important;      
+    color: #0000aa !important;      
 }
 
 Tree > .tree--selection {
-    background: yellow !important;  
+    background: #FFFF00 !important;  
     color: #000000 !important;   
 }
 
 Tree > .tree--highlight {
-    background: yellow !important; 
+    background: #FFFF00 !important; 
     color: #000000 !important;     
 }
 
