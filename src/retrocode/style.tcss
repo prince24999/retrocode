@@ -38,7 +38,7 @@ TextArea > .text-area--cursor-gutter {
 
 /* Explorer bên trái */
 Tree {
-    height: 80%;
+    height: 90%;
     background: #0000aa;
     color: #FFFFFF;
     border: double #AAAAAA;
@@ -71,4 +71,22 @@ FolderDialog Vertical {
 
 #editor {
     width: 70%;   /* phần editor bên phải */
+}
+
+#upfolder {
+    height: auto !important;          /* tự co theo chữ */
+    min-height: 1 !important;         /* đảm bảo không quá thấp */
+    margin: 0 !important;
+    padding: 0 1 !important;          /* thêm chút khoảng ngang */
+    width: 100% !important;           /* chỉ vừa khít chữ */
+    align: center middle  !important;  /* căn giữa chữ */
+    background: #AAAAAA  !important;
+    color: #000000  !important;
+    border: heavy #AAAAAA  !important;
+    text-style: bold  !important;
+}
+
+#upfolder:hover {
+    background: yellow;
+    color: #0000AA;
 }
