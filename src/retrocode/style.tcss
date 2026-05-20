@@ -74,7 +74,7 @@ FolderDialog Vertical {
 }
 
 #upfolder {
-    height: auto !important;          /* tự co theo chữ */
+    max-height: 1 !important;          /* tự co theo chữ */
     min-height: 1 !important;         /* đảm bảo không quá thấp */
     margin: 0 !important;
     padding: 0 1 !important;          /* thêm chút khoảng ngang */
