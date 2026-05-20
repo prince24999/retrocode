@@ -211,7 +211,8 @@ class RetroCode(App):
                 self.notify("Đã ngắt kết nối SSH.", title="RetroCode")
             local_path = os.getcwd()
             self.notify(f"Mở thư mục hiện hành: {local_path}", title="RetroCode")
-            await self.populate_explorer(local_path)
+            self.current_path = local_path
+            await self.populate_explorer(local_path)            
             self.update_ssh_status(False)
             clear_editor(self)
             self.current_file = None
