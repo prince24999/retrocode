@@ -549,7 +549,7 @@ class RetroCode(App):
 
             # Main content
             with Horizontal():
-                with Vertical():
+                with Vertical(id="explorer_panel"):
                     btn = Button("⬆ Up One Lv Folder", id="upfolder")
                     btn.styles.height = 3
                     btn.styles.dock = "top"
