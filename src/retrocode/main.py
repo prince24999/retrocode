@@ -505,7 +505,7 @@ class RetroCode(App):
         content = editor.text
         try:
             if self.remote_connected:
-                remote_write_file             remote_write_file(
+                remote_write_file(
                     self.remote_host,
                     self.remote_user,
                     self.remote_pwd,
