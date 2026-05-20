@@ -1,7 +1,8 @@
 TextArea {
     background: #003cff;        
     color: #ffff00;               
-    border: double #AAAAAA;        
+    border: none; 
+           
 }
 
 TextArea > .text-area--cursor-line {
@@ -38,7 +39,7 @@ TextArea > .text-area--cursor-gutter {
 /* Explorer bên trái */
 Tree {
     width: 35;
-    height: 100%;
+    height: 80%;
     background: #0000aa;
     color: #FFFFFF;
     border: double #AAAAAA;

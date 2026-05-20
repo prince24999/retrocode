@@ -548,16 +548,24 @@ class RetroCode(App):
 
             # Main content
             with Horizontal():
-                yield Tree("Project Explorer", id="explorer")
+                with Vertical():
+                    btn = Button("⬆ Up One Lv Folder", id="upfolder")
+                    btn.styles.height = 3
+                    btn.styles.dock = "top"
+                    yield btn
+                    tree = Tree("Project Explorer", id="explorer")
+                    tree.styles.height = "1fr"
+                    yield tree
+                    
                 c_editor = RegexTextArea.code_editor(
                     language="python",
                     theme="monokai",
-                    show_line_numbers=True,  # Có số dòng cho nó chuyên nghiệp
+                    show_line_numbers=False,  # Có số dòng cho nó chuyên nghiệp
                     tab_behavior="indent",  # Chắc chắn phải thụt lề được
                     placeholder="/* Sẵn sàng lập trình cùng RetroCode... */",
                     id="editor",
                     soft_wrap=True,
-                    highlight_cursor_line=True,
+                    highlight_cursor_line=False,
                 )
                 regex_theme = make_regex_theme()
                 c_editor.register_theme(regex_theme)
@@ -584,7 +592,13 @@ class RetroCode(App):
             tree.display = not tree.display  # toggle show/hide
         elif event.button.id == "ssh":
             self.notify("SSH menu clicked", title="RetroCode")
-
+        elif event.button.id == "upfolder":
+            if self.current_path:
+                self.notify("Up 1 LV", title="RetroCode")
+                parent_path = os.path.dirname(self.current_path)
+                self.run_worker(self.populate_explorer(parent_path))
+                self.current_path = parent_path
+                self.notify("Up One Lv Folder", title="RetroCode")
 
 def main():
     app = RetroCode()
