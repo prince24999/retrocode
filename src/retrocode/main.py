@@ -522,9 +522,10 @@ class RetroCode(App):
 
     def action_open(self) -> None:
         """F3 hoặc click Explorer"""
+        panel = self.queryone("#explorerpanel")
+        panel.display = not panel.display
         tree = self.query_one("#explorer", Tree)
         tree.display = not tree.display
-        # self.notify("Toggled Project Explorer", title="RetroCode")
 
     def action_terminal(self) -> None:
         """F4 hoặc click Terminal"""
