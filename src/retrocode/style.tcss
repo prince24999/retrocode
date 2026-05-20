@@ -66,7 +66,7 @@ FolderDialog Vertical {
 
 #explorer_panel {
     width: 30%;   /* panel bên trái */
-    border-right: double #AAAAAA;
+    border-right: none;
 }
 
 #editor {
@@ -85,3 +85,5 @@ FolderDialog Vertical {
     background: yellow;
     color: #0000AA;
 }
+
+
