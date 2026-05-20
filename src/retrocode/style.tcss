@@ -52,6 +52,7 @@ Tree > .tree--hover {
 
 Tree > .tree--selection {
     background: #FFFF00 !important;  
+
     color: #000000 !important;   
 }
 
@@ -63,3 +64,24 @@ Tree > .tree--highlight {
 FolderDialog Vertical {
     height: 100%;
 }
+Horizontal {
+    height: 100%;
+}
+
+Vertical {
+    height: 100%;
+}
+
+#explorer_panel {
+    width: 35%;   /* panel bên trái */
+    border-right: double #AAAAAA;
+}
+
+#editor {
+    width: 65%;   /* phần editor bên phải */
+}
+
+
+
+
+
