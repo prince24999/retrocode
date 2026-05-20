@@ -592,15 +592,13 @@ class RetroCode(App):
             tree = self.query_one("#explorer", Tree)
             tree.display = not tree.display  # toggle show/hide
         elif event.button.id == "ssh":
-            #self.notify("SSH menu clicked", title="RetroCode")
+            self.notify("SSH menu clicked", title="RetroCode")
         elif event.button.id == "upfolder":
-            #self.notify("qq", title="RetroCode")
             if self.current_path:
-                self.notify("Up 1 LV", title="RetroCode")
                 parent_path = os.path.dirname(self.current_path)
                 self.run_worker(self.populate_explorer(parent_path))
                 self.current_path = parent_path
-                #self.notify("Up One Lv Folder", title="RetroCode")
+                
 
 def main():
     app = RetroCode()
