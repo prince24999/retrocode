@@ -36,6 +36,14 @@ from pygments.token import Token
 from retrocode.regextextarea import RegexTextArea, make_regex_theme
 from retrocode.retrotoolbar import RetroToolbar
 
+class ClickableLabel(Static):
+    def on_click(self, event):
+        self.app.notify("Up One Lv Folder clicked!", title="RetroCode")
+        # xử lý logic lên thư mục cha ở đây
+        if self.current_path:
+                parent_path = os.path.dirname(self.current_path)
+                self.run_worker(self.populate_explorer(parent_path))
+                self.current_path = parent_path
 
 def clear_editor(app: App) -> None:
     """Xóa nội dung trong Code Editor"""
@@ -561,7 +569,7 @@ class RetroCode(App):
                     btn = Button("⬆ Up One Lv Folder", id="upfolder")
                     btn.styles.height = 3
                     btn.styles.dock = "top"
-                    yield btn
+                    yield ClickableLabel("⬆ Up One Lv Folder", id="upfolder")
                     tree = Tree("Project Explorer", id="explorer")
                     tree.styles.height = "1fr"
                     yield tree
