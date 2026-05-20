@@ -38,7 +38,6 @@ TextArea > .text-area--cursor-gutter {
 
 /* Explorer bên trái */
 Tree {
-    width: 35;
     height: 80%;
     background: #0000aa;
     color: #FFFFFF;
@@ -66,15 +65,10 @@ FolderDialog Vertical {
 }
 
 #explorer_panel {
-    width: 35%;   /* panel bên trái */
+    width: 30%;   /* panel bên trái */
     border-right: double #AAAAAA;
 }
 
 #editor {
-    width: 65%;   /* phần editor bên phải */
+    width: 70%;   /* phần editor bên phải */
 }
-
-
-
-
-
