@@ -522,7 +522,7 @@ class RetroCode(App):
 
     def action_open(self) -> None:
         """F3 hoặc click Explorer"""
-        panel = self.queryone("#explorerpanel")
+        panel = self.query_one("#explorerpanel")
         panel.display = not panel.display
         tree = self.query_one("#explorer", Tree)
         tree.display = not tree.display
