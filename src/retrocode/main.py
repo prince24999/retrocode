@@ -40,10 +40,10 @@ class ClickableLabel(Static):
     def on_click(self, event):
         self.app.notify("Up One Lv Folder clicked!", title="RetroCode")
         # xử lý logic lên thư mục cha ở đây
-        if self.current_path:
-                parent_path = os.path.dirname(self.current_path)
-                self.run_worker(self.populate_explorer(parent_path))
-                self.current_path = parent_path
+        if self.app.current_path:
+                parent_path = os.path.dirname(self.app.current_path)
+                self.app.run_worker(self.app.populate_explorer(parent_path))
+                self.app.current_path = parent_path
 
 def clear_editor(app: App) -> None:
     """Xóa nội dung trong Code Editor"""

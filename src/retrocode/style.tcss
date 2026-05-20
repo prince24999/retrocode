@@ -75,8 +75,8 @@ FolderDialog Vertical {
 
 #upfolder {
     height: auto;
-    padding: 0 1;
-    background: #0000AA;
+    padding-top: 1;
+    background: #000000;
     color: #FFFF00;
     text-style: bold;
     border: none;
