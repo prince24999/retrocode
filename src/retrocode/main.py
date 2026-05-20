@@ -593,6 +593,7 @@ class RetroCode(App):
         elif event.button.id == "ssh":
             self.notify("SSH menu clicked", title="RetroCode")
         elif event.button.id == "upfolder":
+            self.notify("qq", title="RetroCode")
             if self.current_path:
                 self.notify("Up 1 LV", title="RetroCode")
                 parent_path = os.path.dirname(self.current_path)
