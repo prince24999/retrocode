@@ -505,7 +505,7 @@ class RetroCode(App):
         content = editor.text
         try:
             if self.remote_connected:
-                remote_write_file(
+                remote_write_file             remote_write_file(
                     self.remote_host,
                     self.remote_user,
                     self.remote_pwd,
@@ -523,9 +523,16 @@ class RetroCode(App):
     def action_open(self) -> None:
         """F3 hoặc click Explorer"""
         panel = self.query_one("#explorer_panel")
-        panel.display = not panel.display
-        tree = self.query_one("#explorer", Tree)
-        tree.display = not tree.display
+        editor = self.query_one("#editor")
+    
+        if panel.display:
+            panel.display = False
+            editor.styles.width = "100%"   # giãn full width
+            editor.styles.margin_left = 0  # sát mép trái
+        else:
+            panel.display = True
+            editor.styles.width = "70%"    # khôi phục width cũ
+            editor.styles.margin_left = None
 
     def action_terminal(self) -> None:
         """F4 hoặc click Terminal"""
