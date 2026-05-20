@@ -64,13 +64,6 @@ Tree > .tree--highlight {
 FolderDialog Vertical {
     height: 100%;
 }
-Horizontal {
-    height: 100%;
-}
-
-Vertical {
-    height: 100%;
-}
 
 #explorer_panel {
     width: 35%;   /* panel bên trái */
