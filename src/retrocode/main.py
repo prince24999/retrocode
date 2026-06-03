@@ -286,7 +286,12 @@ class RetroCode(App):
                     self.remote_pwd,
                     path,
                 )
-                for item, is_dir in sorted(items, key=lambda x: x[0]):
+                # Limit initial display to 300 items for faster UI response
+                for item, is_dir in sorted(items, key=lambda x: x[0])[:300]:
+                    # Clean item name to remove any null bytes
+                    item = item.replace("\0", "").strip()
+                    if not item:
+                        continue
                     item_path = posixpath.join(path, item)
                     if is_dir:
                         sub_node = root.add(item, data=item_path)
@@ -333,12 +338,8 @@ class RetroCode(App):
 
         path = node.data
         try:
-            if node.allow_expand:
-                if node.is_expanded:
-                    node.collapse()
-                else:
-                    node.expand()
-            else:
+            # CHỈ XỬ LÝ NẾU LÀ FILE (allow_expand == False)
+            if not node.allow_expand:
                 if self.remote_connected:
                     content = remote_read_file(
                         self.remote_host,
@@ -351,9 +352,7 @@ class RetroCode(App):
                         content = file.read()
 
                 editor = self.query_one("#editor", RegexTextArea)
-
                 editor.load_text(content)
-
                 self.current_file = path
 
         except Exception as e:
@@ -390,13 +389,20 @@ class RetroCode(App):
             if node.children:
                 return
             path = node.data
+            
+            # CẬP NHẬT PATH HIỆN HÀNH CỦA APP TẠI ĐÂY
+            self.current_path = path 
+            
             items = remote_listdir(
                 self.remote_host,
                 self.remote_user,
                 self.remote_pwd,
                 path,
             )
-            for item, is_dir in sorted(items, key=lambda x: x[0]):
+            for item, is_dir in sorted(items, key=lambda x: x[0])[:500]:
+                item = item.replace("\0", "").strip()
+                if not item:
+                    continue
                 item_path = posixpath.join(path, item)
                 if is_dir:
                     sub_node = node.add(item, data=item_path)
