@@ -28,11 +28,8 @@ from retrocode.connect import (
 )
 from textual.events import MouseEvent, MouseUp
 import pyperclip
-
 from pygments.styles import get_style_by_name
 from pygments.token import Token
-
-
 from retrocode.regextextarea import RegexTextArea, make_regex_theme
 from retrocode.retrotoolbar import RetroToolbar
 
