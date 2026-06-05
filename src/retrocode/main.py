@@ -544,7 +544,7 @@ class RetroCode(App):
                 c_editor = RegexTextArea.code_editor(
                     language="python",
                     theme="monokai",
-                    show_line_numbers=True,  
+                    show_line_numbers=False,  
                     tab_behavior="indent",
                     placeholder="/* RetroCode... */",
                     id="editor",
