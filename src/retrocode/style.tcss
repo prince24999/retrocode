@@ -1,5 +1,13 @@
+# src/retrocode/style.tcss
 TextArea {
-    background: #003cff;        
+    background: #102054;        
+    color: #ffff00;               
+    border: none; 
+           
+}
+
+#editor {
+    background: #102054;        
     color: #ffff00;               
     border: none; 
            
@@ -24,7 +32,7 @@ TextArea .text-area--cursor {
 
 
 TextArea > .text-area--gutter {
-    background: #000000;
+    background: #ff0000;
     color: #55FFFF;              
     border-right: #FFFFFF;
 }
@@ -34,14 +42,12 @@ TextArea > .text-area--cursor-gutter {
     text-style: bold;
 }
 
-                 
-
 /* Explorer bên trái */
 Tree {
     height: 90%;
-    background: #0000aa;
+    background: #000000;
     color: #FFFFFF;
-    border: double #AAAAAA;
+    border-right: solid #AAAAAA;
 }
 
 Tree > .tree--hover {

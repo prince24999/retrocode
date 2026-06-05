@@ -544,12 +544,12 @@ class RetroCode(App):
                 c_editor = RegexTextArea.code_editor(
                     language="python",
                     theme="monokai",
-                    show_line_numbers=False,  
+                    show_line_numbers=True,  
                     tab_behavior="indent",
                     placeholder="/* RetroCode... */",
                     id="editor",
                     soft_wrap=True,
-                    highlight_cursor_line=False,
+                    highlight_cursor_line=True,
                 )
                 regex_theme = make_regex_theme()
                 c_editor.register_theme(regex_theme)

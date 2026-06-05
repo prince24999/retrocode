@@ -1,8 +1,8 @@
+# src/retrocode/regextextarea.py
 import re
 from rich.style import Style
 from textual._text_area_theme import TextAreaTheme
 from textual.widgets import TextArea
-
 
 class RegexTextArea(TextArea):
     """TextArea highlight bằng regex, giữ nguyên core Textual nên scroll/focus cực mượt."""
@@ -119,27 +119,29 @@ class RegexTextArea(TextArea):
 
 
 def make_regex_theme() -> TextAreaTheme:
-    """Trả lại cấu hình theme chính thức cho Textual quản lý màu sắc nhịp nhàng."""
     return TextAreaTheme(
         name="regex_theme",
-        base_style=Style(color="#ffff00", bgcolor="#0000aa"),
-        gutter_style=Style(color="#808080"),
-        # --- CẤU HÌNH CON TRỎ CHUỘT DẠNG GẠCH CHÂN TẠI ĐÂY ---
-        cursor_style=Style(
-            color="#FFFF00",  # Giữ con trỏ màu vàng
-            underline=True,  # Tạo nét gạch chân dưới ký tự
-            blink2=True,  # Hiệu ứng nhấp nháy cho chuẩn Retro
-        ),
-        cursor_line_style=Style(bgcolor="#303030"),
-        selection_style=Style(bgcolor="#303030"),
+        # Nền xanh chuẩn Turbo C, chữ mặc định trắng ngà (Light Gray) cực kỳ Retro
+        base_style=Style(color="#EEEEEE", bgcolor="#0000AA"),
+        
+        # Thanh số dòng nền đen, chữ xanh Cyan sáng (đúng bài giao diện TUI)
+        gutter_style=Style(color="#00FFFF", bgcolor="#0000AA"),
+        
+        # Con trỏ gạch chân màu vàng rực nhấp nháy
+        cursor_style=Style(color="#FFFF55", reverse=True, blink2=True),
+        
+        # Khi bôi đen (Selection): Nghịch đảo màu thành nền trắng/xám chữ đen
+        selection_style=Style(color="#000000", bgcolor="#AAAAAA"),
+        
+        # Dòng hiện tại highlight bằng màu xanh sáng hơn một tông
+        cursor_line_style=Style(bgcolor="#000080"),
+        
         syntax_styles={
-            "comment": Style(color="#959595", italic=True),
-            "string": Style(color="#b9ffc9"),
-            "keyword": Style(color="#59d141", bold=True),
-            "attribute": Style(color="#CFCF33", bold=True),
-            "constant": Style(color="#9d00ff", bold=True),
-            "number": Style(color="#b90000"),
-            "function": Style(color="#ff8000", bold=True),
-            "class": Style(color="#ff8000", bold=True),
+            "keyword": Style(color="#FFFF55", bold=True),   # Từ khóa màu Vàng Rực (Yellow)
+            "string": Style(color="#55FFFF"),               # Chuỗi màu Xanh Cyan
+            "comment": Style(color="#747474", italic=True), # Comment màu Xám Đậm
+            "number": Style(color="#850066"),               # Số màu Đỏ Sáng (Light Red)
+            "function": Style(color="#FF7300", bold=True),  # Hàm màu Trắng Tinh
+            "class": Style(color="#FF7300", bold=True),     # Class màu Trắng Tinh
         },
     )
