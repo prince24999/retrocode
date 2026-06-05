@@ -65,12 +65,12 @@ FolderDialog Vertical {
 }
 
 #explorer_panel {
-    width: 30%;   /* panel bên trái */
+    width: 40%;   /* panel bên trái */
     border-right: none;
 }
 
 #editor {
-    width: 70%;   /* phần editor bên phải */
+    width: 60%;   /* phần editor bên phải */
 }
 
 #upfolder {

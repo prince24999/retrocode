@@ -15,6 +15,30 @@ SSH_OPTIONS = [
     "ConnectTimeout=10",
 ]
 
+def check_is_sudoer(host: str, user: str, pwd: Optional[str] = None) -> bool:
+    """Check if the user has sudo privileges"""
+    try:
+        # Run sudo -n true. If it succeeds, the user is a sudoer without password. If it fails, we can check groups.
+        cmd = "sudo -n true"
+        result = _run_ssh(host, user, pwd, cmd)
+        
+        # If exit code = 0, the user is a sudoer without needing a password (NOPASSWD)
+        if result.returncode == 0:
+            return True
+            
+        # If the above command fails, try checking by examining the user's groups
+        cmd_group = "groups"
+        result_group = _run_ssh(host, user, pwd, cmd_group)
+        groups_output = result_group.stdout.lower()
+        
+        # In common Linux distributions like Ubuntu/Debian, the privileged group is 'sudo'
+        # On CentOS/RHEL/Fedora, this group is named 'wheel'
+        if "sudo" in groups_output or "wheel" in groups_output:
+            return True
+            
+    except Exception:
+        pass
+    return False
 
 def _ssh_command(host: str, user: str, pwd: Optional[str] = None) -> List[str]:
     if pwd and shutil.which("sshpass"):
@@ -88,12 +112,12 @@ def _parse_ls_f(raw: str) -> List[Tuple[str, bool]]:
         if not line or line in (".", "..", "./", "../"):
             continue
             
-        # Nếu cuối dòng có dấu / -> đó là thư mục
+        # if EOL has / -> is Directory
         if line.endswith("/"):
-            name = line[:-1] # cắt bỏ dấu /
+            name = line[:-1] 
             is_dir = True
         else:
-            # Có thể có các ký tự đặc biệt khác của ls -F như *, @, |, ký tự thường thì giữ nguyên
+            # if there are special characters from ls -F like *, @, |, regular characters then keep as is
             if line.endswith(("*", "@", "|", "=")):
                 name = line[:-1]
             else:
@@ -108,52 +132,51 @@ def _parse_ls_f(raw: str) -> List[Tuple[str, bool]]:
 def remote_listdir(
     host: str, user: str, pwd: Optional[str], path: str = "."
 ) -> List[Tuple[str, bool]]:
-    """Duyệt file từ xa có in kèm log debug ra console/stderr để bắt lỗi"""
+
     import sys
     
-    # Ép đường dẫn sạch sẽ
+        # Clean the path to remove any null bytes and leading/trailing whitespace
     path_clean = path.strip().replace("\0", "")
     quoted = shlex.quote(path_clean)
     
-    # log thử xem Textual đang truyền cái gì vào đây
-    print(f"\n[DEBUG RetroCode] Đang gọi listdir cho path gốc: '{path}' -> sau khi quote: {quoted}", file=sys.stderr)
+
+    print(f"\n[DEBUG RetroCode] Call remote_listdir for path: '{path}' -> AFTER quoting: {quoted}", file=sys.stderr)
     
-    # Chuỗi lệnh kiểm tra: In ra đường dẫn hiện tại của shell TRƯỚC và SAU khi cd để xem có bị lỗi không
-    cmd = f"echo '--- TRƯỚC CD:'; pwd; cd {quoted} 2>&1 && echo '--- SAU CD:' && pwd && ls -1AF 2>&1"
+    
+    cmd = f"echo '--- BEFORE CD:'; pwd; cd {quoted} 2>&1 && echo '--- AFTER CD:' && pwd && ls -1AF 2>&1"
     
     try:
         result = _run_ssh(host, user, pwd, cmd)
         
-        # In toàn bộ kết quả thô từ server trả về ra terminal chạy app để anh nhìn thấy
-        print(f"[DEBUG RetroCode] Kết quả thô từ server:\n{result.stdout}", file=sys.stderr)
+        
+        print(f"[DEBUG RetroCode] Raw result from server:\n{result.stdout}", file=sys.stderr)
         
         if result.returncode == 0 and result.stdout.strip():
-            # Parse nội dung (chỉ lấy phần sau khi đã cd thành công)
+            # Parse content between the markers --- BEFORE CD: and --- AFTER CD:
             lines = result.stdout.strip().split("\n")
             
-            # Tìm xem vị trí danh sách file thực sự bắt đầu từ đâu
+            # Find the section of output that comes AFTER the CD command to ensure we are parsing the correct directory listing, especially if there are errors or unexpected output BEFORE it
             start_parsing = False
             raw_file_lines = []
             for line in lines:
-                if "--- SAU CD:" in line:
+                if "--- AFTER CD:" in line:
                     start_parsing = True
                     continue
                 if start_parsing:
-                    # Bỏ qua dòng hiển thị pwd của câu lệnh echo pwd phía trên
+                    
                     if line.startswith("/") or not line.strip():
                         continue
-                    raw_file_lines = [] if "--- TRƯỚC CD:" in line else raw_file_lines
+                    raw_file_lines = [] if "--- BEFORE CD:" in line else raw_file_lines
                     raw_file_lines.append(line)
             
-            # Nếu không tìm thấy dấu mốc, chứng tỏ câu lệnh cd thất bại hoặc bị văng cấu hình
             if not start_parsing:
-                print(f"[DEBUG RetroCode] CẢNH BÁO: Không tìm thấy mốc 'SAU CD'. Lệnh cd có thể đã lỗi!", file=sys.stderr)
-                raw_file_lines = lines # fallback dùng tạm toàn bộ
+                print(f"[DEBUG RetroCode] WARNING: Nonexist 'AFTER CD'. cd syntax could fail!", file=sys.stderr)
+                raw_file_lines = lines # fallback: try to parse everything if we can't find the markers
                 
             items = _parse_ls_f("\n".join(raw_file_lines))
             return sorted(items, key=lambda x: x[0])
     except subprocess.SubprocessError as e:
-        print(f"[DEBUG RetroCode] Lỗi Subprocess: {e}", file=sys.stderr)
+        print(f"[DEBUG RetroCode] Error Subprocess: {e}", file=sys.stderr)
     
     return []
 
