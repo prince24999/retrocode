@@ -16,7 +16,6 @@ from textual.widgets import (
     ListItem,
     Tree,
 )
-
 from textual.containers import Container, Vertical, Horizontal
 from retrocode.connect import (
     connect_ssh,
