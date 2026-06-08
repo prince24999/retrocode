@@ -3,7 +3,7 @@ import re
 from rich.style import Style
 from textual._text_area_theme import TextAreaTheme
 from textual.widgets import TextArea
-
+# test -----------------
 class RegexTextArea(TextArea):
     """TextArea highlight bằng regex, giữ nguyên core Textual nên scroll/focus cực mượt."""
 
