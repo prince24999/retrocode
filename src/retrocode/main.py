@@ -1,3 +1,5 @@
+# RetroCode - A terminal-based code editor with SSH capabilities
+# src/retrocode/main.py
 from os import path
 import os
 from platform import node
