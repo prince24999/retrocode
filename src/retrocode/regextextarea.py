@@ -122,7 +122,7 @@ def make_regex_theme() -> TextAreaTheme:
     return TextAreaTheme(
         name="regex_theme",
         # Nền xanh chuẩn Turbo C, chữ mặc định trắng ngà (Light Gray) cực kỳ Retro
-        base_style=Style(color="#EEEEEE", bgcolor="#0000AA"),
+        base_style=Style(color="#FFFFFF", bgcolor="#0000AA"),
         
         # Thanh số dòng nền đen, chữ xanh Cyan sáng (đúng bài giao diện TUI)
         gutter_style=Style(color="#00FFFF", bgcolor="#0000AA"),
