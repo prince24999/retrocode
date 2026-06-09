@@ -7,6 +7,7 @@ from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.screen import ModalScreen
 from textual.widgets.text_area import Selection
+
 from textual.widgets import (
     Header,
     Footer,
