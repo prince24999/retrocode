@@ -138,7 +138,7 @@ def make_regex_theme() -> TextAreaTheme:
         
         syntax_styles={
             "keyword": Style(color="#FFFF55", bold=True),   # Từ khóa màu Vàng Rực (Yellow)
-            "string": Style(color="#55FFFF"),               # Chuỗi màu Xanh Cyan
+            "string": Style(color="#00FF00"),               # Chuỗi màu Xanh Cyan
             "comment": Style(color="#747474", italic=True), # Comment màu Xám Đậm
             "number": Style(color="#850066"),               # Số màu Đỏ Sáng (Light Red)
             "function": Style(color="#FF7300", bold=True),  # Hàm màu Trắng Tinh
