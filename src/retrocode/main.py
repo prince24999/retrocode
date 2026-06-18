@@ -476,7 +476,8 @@ class RetroCode(App):
     def action_retro_paste(self) -> None:
         try:
             editor = self.query_one("#editor", RegexTextArea)
-            pasted_text = pyperclip.paste()
+            # Thay vì gọi trực tiếp pyperclip, ta dùng hàm an toàn mới tạo
+            pasted_text = safe_paste()
 
             if pasted_text:
                 if not editor.selection.is_empty:
@@ -492,24 +493,39 @@ class RetroCode(App):
 
                 self.notify("Pasted & Highlight", title="RetroCode")
             else:
-                self.notify("Clipboard is empty", severity="warning")
+                # Nếu không lấy được text (hoặc do SSH chặn clipboard)
+                self.notify(
+                    "Không thể Paste! Bộ nhớ rỗng hoặc môi trường SSH thiếu X11/xauth.", 
+                    severity="warning",
+                    title="RetroCode"
+                )
         except Exception as e:
             self.notify(f"Error: {str(e)}", severity="error")
+
+    def action_copy(self) -> None:
+        editor = self.query_one("#editor", RegexTextArea)
+        if not editor.selection.is_empty:
+            copied_text = editor.selected_text
+            
+            # Thay thế bằng safe_copy
+            success = safe_copy(copied_text)
+            
+            if success:
+                self.notify(f"Copied: {copied_text[:20]}...", title="RetroCode")
+            else:
+                self.notify(
+                    "Không thể Copy! Vui lòng kiểm tra cấu hình xauth/X11 Forwarding.", 
+                    severity="error", 
+                    title="RetroCode"
+                )
+        else:
+            self.notify("Select text first!", severity="warning")    
 
     def on_descendant_focus(self) -> None:
         try:
             self.query_one(Footer).refresh()
         except:
             pass
-
-    def action_copy(self) -> None:
-        editor = self.query_one("#editor", RegexTextArea)
-        if not editor.selection.is_empty:
-            copied_text = editor.selected_text
-            pyperclip.copy(copied_text)
-            self.notify(f"Copied: {copied_text[:20]}...", title="RetroCode")
-        else:
-            self.notify("Select text first!", severity="warning")
 
     def action_ssh(self) -> None:
         self.run_worker(self._startup)
