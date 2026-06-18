@@ -59,6 +59,42 @@ def clear_editor(app: App) -> None:
     except Exception as e:
         app.notify(f"Error clearing editor: {e}", title="RetroCode")
 
+# =====================================================================
+# ĐẶT HAI HÀM HELPER Ở ĐÂY (NGOÀI CLASS) ĐỂ CÁC METHOD BÊN TRONG ĐỀU GỌI ĐƯỢC
+# =====================================================================
+def safe_copy(text: str) -> bool:
+    """Sao chép an toàn, tự nhận diện Termux hoặc Fallback nếu thiếu X11/Wayland"""
+    # 1. Nếu đang chạy local trực tiếp trên Termux
+    if "TERMUX_VERSION" in os.environ and shutil.which("termux-clipboard-set"):
+        try:
+            subprocess.run(["termux-clipboard-set"], input=text, text=True, check=True)
+            return True
+        except Exception:
+            pass
+            
+    # 2. Chạy trên Linux thông thường (hoặc qua SSH có X11)
+    try:
+        pyperclip.copy(text)
+        return True
+    except (pyperclip.PyperclipException, FileNotFoundError):
+        return False
+
+def safe_paste() -> str:
+    """Dán an toàn, tự nhận diện Termux hoặc Fallback"""
+    # 1. Nếu đang chạy local trực tiếp trên Termux
+    if "TERMUX_VERSION" in os.environ and shutil.which("termux-clipboard-get"):
+        try:
+            result = subprocess.run(["termux-clipboard-get"], capture_output=True, text=True, check=True)
+            return result.stdout
+        except Exception:
+            pass
+
+    # 2. Chạy trên Linux thông thường (hoặc qua SSH có X11)
+    try:
+        return pyperclip.paste()
+    except (pyperclip.PyperclipException, FileNotFoundError):
+        return ""
+# =====================================================================
 
 class RetroHeader(Header):
     def format_title(self) -> str:
@@ -437,41 +473,6 @@ class RetroCode(App):
     RegexTextArea.BINDINGS.append(
         Binding("f7", "retro_paste", "Paste", priority=True, show=True)
     )
-
-    # Safe copy / paste
-
-    def safe_copy(text: str) -> bool:
-        #"""Sao chép an toàn, tự nhận diện Termux hoặc Fallback nếu thiếu X11/Wayland"""
-        # 1. Nếu đang chạy local trực tiếp trên Termux
-        if "TERMUX_VERSION" in os.environ and shutil.which("termux-clipboard-set"):
-            try:
-                subprocess.run(["termux-clipboard-set"], input=text, text=True, check=True)
-                return True
-            except Exception:
-                pass
-                
-        # 2. Chạy trên Linux thông thường (hoặc qua SSH có X11)
-        try:
-            pyperclip.copy(text)
-            return True
-        except (pyperclip.PyperclipException, FileNotFoundError):
-            return False
-
-    def safe_paste() -> str:
-        """Dán an toàn, tự nhận diện Termux hoặc Fallback"""
-        # 1. Nếu đang chạy local trực tiếp trên Termux
-        if "TERMUX_VERSION" in os.environ and shutil.which("termux-clipboard-get"):
-            try:
-                result = subprocess.run(["termux-clipboard-get"], capture_output=True, text=True, check=True)
-                return result.stdout
-            except Exception:
-                pass
-
-        # 2. Chạy trên Linux thông thường (hoặc qua SSH có X11)
-        try:
-            return pyperclip.paste()
-        except (pyperclip.PyperclipException, FileNotFoundError):
-            return ""
 
     def action_retro_paste(self) -> None:
         try:
