@@ -9,6 +9,7 @@ from textual.screen import ModalScreen
 from textual.widgets.text_area import Selection
 import shutil
 import subprocess
+
 from textual.widgets import (
     Header,
     Footer,
