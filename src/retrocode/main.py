@@ -31,6 +31,7 @@ from textual.events import MouseEvent, MouseUp
 import pyperclip
 from retrocode.regextextarea import RegexTextArea, make_regex_theme
 from retrocode.retrotoolbar import RetroToolbar
+from retrocode.small_button import SmallButton
 
 class ClickableLabel(Static):
     def on_click(self, event):
@@ -102,77 +103,109 @@ class RetroHeader(Header):
 
 class SSHDialog(ModalScreen):
     CSS = """
-        SSHDialog {
-            align: center middle;      
-        }
+    SSHDialog {
+        align: center middle;      
+    }
 
-        Vertical {
-            width: 60%;               
-            height: auto;              
-            max-height: 24;            
-            border: double white;
-            background: #0000AA;
-            color: #AAAAAA;
-            padding: 2;
-            align: center middle;      
-        }
+    SSHDialog > Vertical {
+        width: 40;  /* Cố định bề rộng hợp lý cho form */
+        height: 20;              
+        border: double white;
+        background: #0000AA;
+        color: #AAAAAA;
+        padding: 1 2;
+        align: center middle;      
+    }
 
-        Input {
-            margin: 1;
-            border: tall white;
-            background: #0000AA;
-            color: #AAAAAA;
-        }
-        Button {
-            background: green;          
-            color: black;               
-            border: heavy green;
-            text-style: bold;          
-            padding: 0 1;               
-            height: 3;                
-            align: center middle;     
-            margin-left: 2;              
-        }
+    .title {
+        text-align: center;
+        text-style: bold;
+        margin-bottom: 1;
+    }
 
-        Button:hover,  Button:focus {
-            background: yellow;           
-            color: black;
-            border: heavy yellow;
-        }
+    Input {
+        margin: 0 0 1 0;
+        border: tall white;
+        background: #0000AA;
+        color: #AAAAAA;
+    }
 
-        .row {
-            width: 100%;
-        }
-        .half {
-            width: 50%;
-            padding-right: 1;
-            padding-left: 1;
-        }
-        """
+    /* Chia đều 50% cho User và Password trên cùng một hàng */
+    .half {
+        width: 50fr;
+    }
+
+    /* Hàng chứa các nút bấm */
+    .actions-row {
+        height: auto;
+        align: center middle;
+        margin-top: 1;
+    }
+
+    Button {
+        background: green;          
+        color: black;              
+        border: heavy green;
+        text-style: bold;          
+        padding: 0 1;              
+        height: 3;                
+        margin: 0 1;              
+    }
+
+    Button:hover, Button:focus {
+        background: yellow;           
+        color: black;
+        border: heavy yellow;
+    }
+    """
 
     def compose(self) -> ComposeResult:
         yield Vertical(
             Static("SSH Connection", classes="title"),
+            SmallButton("Disconnect Current", id="disconnect"),  
             Input(placeholder="Host", value="m.tail8b0403.ts.net", id="host"),
-            Input(placeholder="User", value="vp", id="user"),
-            Input(placeholder="Password", password=True, value="0236", id="password"),
+            
             Horizontal(
-                Button("Connect", id="connect"),
-                Button("Disconnect", id="disconnect"),
-                Button("Cancel", id="cancel"),
-            ),
+                Input(placeholder="User", value="vp", id="user", classes="half"),
+                Input(placeholder="Password", password=True, value="0236", id="password", classes="half"),
+                classes="row"
+            ),      
+            SmallButton("Connect", id="connect"),
+            SmallButton("Cancel", id="cancel"),   
+            # Horizontal(
+                
+            #     classes="actions-row"
+            # )
         )
 
-    def on_button_pressed(self, event: Button.Pressed) -> None:
-        if event.button.id == "connect":
+    # --- QUẢN LÝ TẬP TRUNG TẤT CẢ SỰ KIỆN TRÊN SMALLBUTTON ---
+    def on_small_button_pressed(self, event: SmallButton.Pressed) -> None:
+        button_id = event.button.id
+        
+        if button_id == "connect":
             host = self.query_one("#host", Input).value
             user = self.query_one("#user", Input).value
             pwd = self.query_one("#password", Input).value
             self.dismiss({"action": "connect", "host": host, "user": user, "pwd": pwd})
-        elif event.button.id == "disconnect":
+
+        if button_id == "disconnect":
             self.dismiss({"action": "disconnect"})
-        else:
+        if button_id == "cancel":
             self.dismiss(None)
+
+            
+       
+
+    # def on_button_pressed(self, event: Button.Pressed) -> None:
+    #     if event.button.id == "connect":
+    #         host = self.query_one("#host", Input).value
+    #         user = self.query_one("#user", Input).value
+    #         pwd = self.query_one("#password", Input).value
+    #         self.dismiss({"action": "connect", "host": host, "user": user, "pwd": pwd})
+    #     # elif event.button.id == "disconnect":
+    #     #     self.dismiss({"action": "disconnect"})
+    #     else:
+    #         self.dismiss(None)
 
 
 class FolderDialog(ModalScreen):
