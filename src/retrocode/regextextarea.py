@@ -27,7 +27,7 @@ class RegexTextArea(TextArea):
         self._drag_selecting = False
         self._drag_start_location = None
 
-   def on_mouse_down(self, event: MouseDown) -> None:
+    def on_mouse_down(self, event: MouseDown) -> None:
         """Bắt sự kiện click chuột xuống để đặt điểm đầu bôi đen"""
         # SỬA LỖI: Truyền event.offset (hoặc tuple (event.x, event.y)) vào hàm
         target_location = self.get_target_document_location(event.offset)
