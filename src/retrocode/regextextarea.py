@@ -27,10 +27,10 @@ class RegexTextArea(TextArea):
         self._drag_selecting = False
         self._drag_start_location = None
 
-    def on_mouse_down(self, event: MouseDown) -> None:
+   def on_mouse_down(self, event: MouseDown) -> None:
         """Bắt sự kiện click chuột xuống để đặt điểm đầu bôi đen"""
-        # Trích xuất tọa độ dòng, cột thực tế từ điểm click chuột
-        target_location = self.get_target_document_location(event.x, event.y)
+        # SỬA LỖI: Truyền event.offset (hoặc tuple (event.x, event.y)) vào hàm
+        target_location = self.get_target_document_location(event.offset)
         
         self.cursor_location = target_location
         self._drag_selecting = True
@@ -43,7 +43,8 @@ class RegexTextArea(TextArea):
     def on_mouse_move(self, event: MouseMove) -> None:
         """Bắt sự kiện rê chuột (Drag) để cập nhật vùng chọn liên tục"""
         if self._drag_selecting and self._drag_start_location is not None:
-            current_location = self.get_target_document_location(event.x, event.y)
+            # SỬA LỖI: Truyền event.offset vào hàm thay vì x, y tách rời
+            current_location = self.get_target_document_location(event.offset)
             
             # Liên tục cập nhật vùng bôi đen từ điểm bắt đầu đến điểm hiện tại
             self.selection = Selection(self._drag_start_location, current_location)
