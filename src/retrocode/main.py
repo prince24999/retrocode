@@ -288,11 +288,24 @@ class RetroCode(App):
                 self.is_sudoer = False
                 self.update_ssh_status(False)
                 self.notify("Disconnected from SSH.", title="RetroCode")
-            local_path = os.getcwd()
-            self.notify(f"Opening current directory: {local_path}", title="RetroCode")
+            #local_path = os.getcwd()
+            #self.notify(f"Opening current directory: {local_path}", title="RetroCode")
+            #self.current_path = local_path
+            #await self.populate_explorer(local_path)            
+            #self.update_ssh_status(False)
+            
+            # Trường hợp 1: Thử lấy root / của Local
+            try:
+                local_path = "/"
+                os.listdir(local_path) # Test xem có quyền đọc thư mục này không
+            except Exception:
+                # Trường hợp 2: Fallback về thư mục hiện tại (home/pwd) của user nếu lỗi
+                local_path = os.getcwd()
+
+            self.notify(f"Opening local directory: {local_path}", title="RetroCode")
             self.current_path = local_path
-            await self.populate_explorer(local_path)            
-            self.update_ssh_status(False)
+            await self.populate_explorer(local_path)
+            
             clear_editor(self)
             self.current_file = None
             return
@@ -336,8 +349,22 @@ class RetroCode(App):
             clear_editor(self)
             self.current_file = None
 
+            #try:
+            #    self.current_path = "/"
+            #    await self.populate_explorer(self.current_path)
+            #except Exception as e:
+            #    self.notify(f"Error accessing remote shell: {e}", title="RetroCode")
+            
             try:
-                self.current_path = "/"
+                # Trường hợp 1: Thử nạp thư mục root / của server trước
+                try:
+                    self.current_path = "/"
+                    # Thử listdir xem có lỗi không
+                    remote_listdir(self.remote_host, self.remote_user, self.remote_pwd, self.current_path)
+                except Exception:
+                    # Trường hợp 2: Nếu bị chặn/lỗi quyền, lấy thư mục Home (pwd) của User SSH
+                    self.current_path = remote_pwd(self.remote_host, self.remote_user, self.remote_pwd)
+                
                 await self.populate_explorer(self.current_path)
             except Exception as e:
                 self.notify(f"Error accessing remote shell: {e}", title="RetroCode")
@@ -624,7 +651,7 @@ class RetroCode(App):
             yield RetroToolbar()
             with Horizontal():
                 with Vertical(id="explorer_panel"):
-                    yield ClickableLabel("⬆ Up One Lv Folder", id="upfolder")
+                    #yield ClickableLabel("⬆ Up One Lv Folder", id="upfolder")
                     tree = Tree("Project Explorer", id="explorer")
                     tree.styles.height = "1fr"
                     yield tree
