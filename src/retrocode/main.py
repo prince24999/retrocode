@@ -37,23 +37,20 @@ class ClickableLabel(Static):
     def on_click(self, event):
         self.app.notify("Up One Level Folder clicked!", title="RetroCode")
         
-        try:
-            if self.app.current_path and self.app.current_path != "/":
-                # Determine path module based on connection type
-                if self.app.remote_connected:
-                    import posixpath as path_mod
-                else:
-                    import os.path as path_mod
+        if self.app.current_path and self.app.current_path != "/":
+            # Determine path module based on connection type
+            if self.app.remote_connected:
+                import posixpath as path_mod
+            else:
+                import os.path as path_mod
 
-                parent_path = path_mod.dirname(self.app.current_path)
-                if not parent_path or parent_path == "":
-                    parent_path = "/"
-                    
-                #self.app.run_worker(self.app.populate_explorer(parent_path))
-                self.app.run_worker(lambda: self.app.populate_explorer(parent_path))
-                self.app.current_path = parent_path
-        except Exception as e:
-            self.app.notify(f"Error moving up folder: {e}", severity="error", title="RetroCode")
+            parent_path = path_mod.dirname(self.app.current_path)
+            if not parent_path or parent_path == "":
+                parent_path = "/"
+                
+            #self.app.run_worker(self.app.populate_explorer(parent_path))
+            self.app.run_worker(lambda: self.app.populate_explorer(parent_path))
+            self.app.current_path = parent_path
             
 def clear_editor(app: App) -> None:
     try:
@@ -112,7 +109,7 @@ class SSHDialog(ModalScreen):
 
     SSHDialog > Vertical {
         width: 40;  /* Cố định bề rộng hợp lý cho form */
-        height: 20;               
+        height: 20;              
         border: double white;
         background: #0000AA;
         color: #AAAAAA;
@@ -163,7 +160,7 @@ class SSHDialog(ModalScreen):
     """
 
     def compose(self) -> ComposeResult:
-        return Vertical(
+        yield Vertical(
             Static("SSH Connection", classes="title"),
             SmallButton("Disconnect Current", id="disconnect"),  
             Input(placeholder="Host", value="m.tail8b0403.ts.net", id="host"),
@@ -175,8 +172,13 @@ class SSHDialog(ModalScreen):
             ),      
             SmallButton("Connect", id="connect"),
             SmallButton("Cancel", id="cancel"),   
+            # Horizontal(
+                
+            #     classes="actions-row"
+            # )
         )
 
+    # --- QUẢN LÝ TẬP TRUNG TẤT CẢ SỰ KIỆN TRÊN SMALLBUTTON ---
     def on_small_button_pressed(self, event: SmallButton.Pressed) -> None:
         button_id = event.button.id
         
@@ -191,6 +193,20 @@ class SSHDialog(ModalScreen):
         if button_id == "cancel":
             self.dismiss(None)
 
+            
+       
+
+    # def on_button_pressed(self, event: Button.Pressed) -> None:
+    #     if event.button.id == "connect":
+    #         host = self.query_one("#host", Input).value
+    #         user = self.query_one("#user", Input).value
+    #         pwd = self.query_one("#password", Input).value
+    #         self.dismiss({"action": "connect", "host": host, "user": user, "pwd": pwd})
+    #     # elif event.button.id == "disconnect":
+    #     #     self.dismiss({"action": "disconnect"})
+    #     else:
+    #         self.dismiss(None)
+
 
 class FolderDialog(ModalScreen):
     def __init__(self, folders: list[str]):
@@ -198,7 +214,7 @@ class FolderDialog(ModalScreen):
         self.folders = folders
 
     def compose(self) -> ComposeResult:
-        return Vertical(
+        yield Vertical(
             Container(
                 Static(
                     f"SSH Status: {'Connected' if getattr(self.app, 'remote_connected', False) else 'Disconnected'}",
@@ -441,6 +457,7 @@ class RetroCode(App):
             if node.children:
                 return
             path = node.data
+            #self.current_path = path 
             
             items = remote_listdir(
                 self.remote_host,
@@ -492,6 +509,7 @@ class RetroCode(App):
     def action_retro_paste(self) -> None:
         try:
             editor = self.query_one("#editor", RegexTextArea)
+            # Thay vì gọi trực tiếp pyperclip, ta dùng hàm an toàn mới tạo
             pasted_text = safe_paste()
 
             if pasted_text:
@@ -508,6 +526,7 @@ class RetroCode(App):
 
                 self.notify("Pasted & Highlight", title="RetroCode")
             else:
+                # Nếu không lấy được text (hoặc do SSH chặn clipboard)
                 self.notify(
                     "Không thể Paste! Bộ nhớ rỗng hoặc môi trường SSH thiếu X11/xauth.", 
                     severity="warning",
@@ -520,6 +539,8 @@ class RetroCode(App):
         editor = self.query_one("#editor", RegexTextArea)
         if not editor.selection.is_empty:
             copied_text = editor.selected_text
+            
+            # Thay thế bằng safe_copy
             success = safe_copy(copied_text)
             
             if success:
@@ -640,21 +661,18 @@ class RetroCode(App):
         elif event.button.id == "ssh":
             self.notify("SSH menu clicked", title="RetroCode")
         elif event.button.id == "upfolder":
-            try:
-                if self.current_path and self.current_path != "/":
-                    if self.remote_connected:
-                        import posixpath as path_mod
-                    else:
-                        import os.path as path_mod
+            if self.current_path and self.current_path != "/":
+                if self.remote_connected:
+                    import posixpath as path_mod
+                else:
+                    import os.path as path_mod
 
-                    parent_path = path_mod.dirname(self.current_path)
-                    if not parent_path or parent_path == "":
-                        parent_path = "/"
-                        
-                    self.run_worker(self.populate_explorer(parent_path))
-                    self.current_path = parent_path
-            except Exception as e:
-                self.notify(f"Error moving up folder: {e}", severity="error", title="RetroCode")
+                parent_path = path_mod.dirname(self.current_path)
+                if not parent_path or parent_path == "":
+                    parent_path = "/"
+                    
+                self.run_worker(self.populate_explorer(parent_path))
+                self.current_path = parent_path
                 
 def main():
     app = RetroCode()
