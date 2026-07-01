@@ -49,8 +49,8 @@ class ClickableLabel(Static):
                 if not parent_path or parent_path == "":
                     parent_path = "/"
                     
-                # BỎ lambda:, truyền trực tiếp coroutine trả về từ hàm async vào run_worker
-                self.app.run_worker(self.app.populate_explorer(parent_path))
+                #self.app.run_worker(self.app.populate_explorer(parent_path))
+                self.app.run_worker(lambda: self.app.populate_explorer(parent_path))
                 self.app.current_path = parent_path
         except Exception as e:
             self.app.notify(f"Error moving up folder: {e}", severity="error", title="RetroCode")
@@ -637,7 +637,6 @@ class RetroCode(App):
                     if not parent_path or parent_path == "":
                         parent_path = "/"
                         
-                    # Truyền thẳng coroutine vào run_worker
                     self.run_worker(self.populate_explorer(parent_path))
                     self.current_path = parent_path
             except Exception as e:
