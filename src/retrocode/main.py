@@ -598,7 +598,7 @@ class RetroCode(App):
         self.exit()
 
     def compose(self) -> ComposeResult:
-        return Vertical(
+        yield Vertical(
             RetroHeader(show_clock=True),
             RetroToolbar(),
             Horizontal(
