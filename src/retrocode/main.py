@@ -598,18 +598,32 @@ class RetroCode(App):
         self.exit()
 
     def compose(self) -> ComposeResult:
-        yield Vertical(
-            RetroHeader(show_clock=True),
-            RetroToolbar(),
-            Horizontal(
-                Vertical(
-                    ClickableLabel("⬆ Up One Lv Folder", id="upfolder"),
-                    Tree("Project Explorer", id="explorer"),
-                    id="explorer_panel"
-                ),
-                id="main_content"
-            )
-        )
+        with Vertical():
+            yield RetroHeader(show_clock=True) 
+            yield RetroToolbar()
+            with Horizontal():
+                with Vertical(id="explorer_panel"):
+                    yield ClickableLabel("⬆ Up One Lv Folder", id="upfolder")
+                    tree = Tree("Project Explorer", id="explorer")
+                    tree.styles.height = "1fr"
+                    yield tree
+                    
+                c_editor = RegexTextArea.code_editor(
+                    language="python",
+                    theme="monokai",
+                    show_line_numbers=False,  
+                    tab_behavior="indent",
+                    placeholder="/* RetroCode... */",
+                    id="editor",
+                    soft_wrap=True,
+                    highlight_cursor_line=True,
+                )
+                regex_theme = make_regex_theme()
+                c_editor.register_theme(regex_theme)
+                c_editor.theme = regex_theme.name
+                c_editor._bindings.bind("f7", "retro_paste", description="Paste")
+                setattr(c_editor, "action_retro_paste", self.action_retro_paste)
+                yield c_editor
 
     def update_ssh_status(self, connected: bool, creds=None):
         self.ssh_creds = creds if connected and creds else None
