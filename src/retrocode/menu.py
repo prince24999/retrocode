@@ -88,10 +88,7 @@ class HamburgerMenu(ModalScreen):
             id="main_menu"
         )
 
-    def on_option_list_option_selected(self, event: OptionList.OptionSelected)
-
-
--> None:
+    def on_option_list_option_selected(self, event: OptionList.OptionSelected) -> None:
         option = event.option.prompt
 
         if option == "Quit":
