@@ -2,6 +2,7 @@
 from textual.widgets import Static
 from textual.containers import Horizontal
 from rich.text import Text
+from retrocode.menu import HamburgerMenu
 
 
 class HamburgerIcon(Static):
@@ -11,7 +12,7 @@ class HamburgerIcon(Static):
         return " ☰ "
 
     def on_click(self) -> None:
-        self.app.notify("Menu sổ xuống đang phát triển!", title="RetroCode")
+        self.app.push_screen(HamburgerMenu())
 
 
 class ToolbarButton(Static):
@@ -90,8 +91,3 @@ class RetroToolbar(Horizontal):
         yield ToolbarButton("Copy", "F5", "copy")
         yield ToolbarButton("Paste", "F7", "retro_paste")
         yield ToolbarButton("Quit", "F10", "quit")
-
-    def on_click(self, event) -> None:
-        # Nếu bấm vào cái hamburger
-        if event.control.id == "hamburger":
-            self.app.notify("Menu sổ xuống đang phát triển!", title="RetroCode")
