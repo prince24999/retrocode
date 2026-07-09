@@ -5,14 +5,15 @@ from textual.app import ComposeResult
 from textual.events import Key, Click
 from retrocode.small_button import SmallButton
 
+
 class InputDialog(ModalScreen):
     """Input dialog for creating new files/folders using SmallButton."""
-    
+
     CSS = """
     InputDialog {
         align: center middle;
     }
-    
+
     InputDialog > Vertical {
         width: 50;
         height: 11;
@@ -20,13 +21,13 @@ class InputDialog(ModalScreen):
         background: $surface;
         padding: 1 2;
     }
-    
+
     #dialog_title {
         text-align: center;
         text-style: bold;
         margin-bottom: 1;
     }
-    
+
     #name_input {
         margin-bottom: 1;
     }
@@ -43,11 +44,11 @@ class InputDialog(ModalScreen):
     }
 
     """
-    
+
     def __init__(self, title: str = "Enter Name"):
         super().__init__()
         self.title = title
-    
+
     def compose(self) -> ComposeResult:
         with Vertical():
             yield Static(self.title, id="dialog_title")
@@ -66,7 +67,7 @@ class InputDialog(ModalScreen):
             self.dismiss(val)
         elif button_id == "cancel_btn":
             self.dismiss(None)
-            
+
     def on_key(self, event: Key) -> None:
         if event.key == "enter":
             val = self.query_one("#name_input", Input).value
@@ -74,9 +75,10 @@ class InputDialog(ModalScreen):
         elif event.key == "escape":
             self.dismiss(None)
 
+
 class HamburgerMenu(ModalScreen):
     """Menu chính."""
-    
+
     def compose(self):
         yield OptionList(
             "Switch Local/SSH",
@@ -86,16 +88,19 @@ class HamburgerMenu(ModalScreen):
             id="main_menu"
         )
 
-    def on_option_list_option_selected(self, event: OptionList.OptionSelected) -> None:
+    def on_option_list_option_selected(self, event: OptionList.OptionSelected)
+
+
+-> None:
         option = event.option.prompt
-        
+
         if option == "Quit":
             self.app.exit()
-            
+
         elif option in ["New Folder", "New File"]:
             # DÙNG RUN_WORKER ĐỂ TRÁNH LỖI NOACTIVEWORKER
             self.run_worker(self.show_input_dialog(option))
-                
+
         elif option == "Switch Local/SSH":
             self.app.notify("Đang chuyển đổi...", title="RetroCode")
             self.dismiss()
@@ -104,13 +109,13 @@ class HamburgerMenu(ModalScreen):
         """Hàm helper để chạy trong worker."""
         # Bây giờ lệnh await này đã chạy bên trong một worker hợp lệ
         result = await self.app.push_screen_wait(InputDialog(f"{option} Name"))
-        
+
         if result:
             self.app.notify(f"Đã tạo {option}: {result}", title="RetroCode")
-            self.dismiss() # Đóng menu sau khi xong
+            self.dismiss()  # Đóng menu sau khi xong
 
     # --- TÍNH NĂNG MỚI ĐÃ ĐƯỢC THÊM LẠI ---
-    
+
     def on_key(self, event: Key) -> None:
         """Đóng menu khi nhấn ESC."""
         if event.key == "escape":
@@ -122,3 +127,5 @@ class HamburgerMenu(ModalScreen):
         option_list = self.query_one("#main_menu", OptionList)
         if not option_list.region.contains(event.x, event.y):
             self.dismiss()
+
+
