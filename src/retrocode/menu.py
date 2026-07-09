@@ -5,7 +5,6 @@ from textual.app import ComposeResult
 from textual.events import Key, Click
 from retrocode.small_button import SmallButton
 
-
 class InputDialog(ModalScreen):
     """Input dialog for creating new files/folders using SmallButton."""
 
