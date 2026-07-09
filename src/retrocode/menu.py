@@ -1,29 +1,77 @@
 from textual.screen import ModalScreen
-from textual.widgets import OptionList, Input, Button, Static
+from textual.widgets import OptionList, Input, Static
 from textual.containers import Vertical, Horizontal
 from textual.app import ComposeResult
 from textual.events import Key, Click
+from retrocode.small_button import SmallButton
 
 class InputDialog(ModalScreen):
-    """Dialog nhập tên (New Folder/New File)."""
+    """Input dialog for creating new files/folders using SmallButton."""
     
-    def __init__(self, title: str):
+    CSS = """
+    InputDialog {
+        align: center middle;
+    }
+    
+    InputDialog > Vertical {
+        width: 50;
+        height: 11;
+        border: solid green;
+        background: $surface;
+        padding: 1 2;
+    }
+    
+    #dialog_title {
+        text-align: center;
+        text-style: bold;
+        margin-bottom: 1;
+    }
+    
+    #name_input {
+        margin-bottom: 1;
+    }
+
+    #ok_btn {
+        width: 50%;
+        height: auto;
+        margin: 0;
+    }
+    #cancel_btn {
+        width: 50%;
+        height: auto;
+        margin-left: 1;
+    }
+
+    """
+    
+    def __init__(self, title: str = "Enter Name"):
         super().__init__()
         self.title = title
-
+    
     def compose(self) -> ComposeResult:
         with Vertical():
             yield Static(self.title, id="dialog_title")
-            yield Input(placeholder="Nhập tên...", id="name_input")
-            with Horizontal():
-                yield Button("OK", id="ok_btn", variant="primary")
-                yield Button("Cancel", id="cancel_btn")
+            yield Input(placeholder="Enter name...", id="name_input")
+            yield Horizontal(
+                # Thay thế Button chuẩn bằng SmallButton
+                SmallButton("OK", variant="primary", id="ok_btn"),
+                SmallButton("Cancel", variant="default", id="cancel_btn")
+            )
 
-    def on_button_pressed(self, event: Button.Pressed) -> None:
-        if event.button.id == "ok_btn":
+    # Xử lý sự kiện từ SmallButton
+    def on_small_button_pressed(self, event: SmallButton.Pressed) -> None:
+        button_id = event.button.id
+        if button_id == "ok_btn":
             val = self.query_one("#name_input", Input).value
             self.dismiss(val)
-        else:
+        elif button_id == "cancel_btn":
+            self.dismiss(None)
+            
+    def on_key(self, event: Key) -> None:
+        if event.key == "enter":
+            val = self.query_one("#name_input", Input).value
+            self.dismiss(val)
+        elif event.key == "escape":
             self.dismiss(None)
 
 class HamburgerMenu(ModalScreen):

@@ -7,11 +7,12 @@ from textual.binding import Binding
 from textual.events import MouseUp
 from textual.widgets import (
     Footer,
-    Button,
+    Tree
 )
+
 from textual.containers import Horizontal, Vertical
 from textual.widgets.text_area import Selection
-
+from retrocode.small_button import SmallButton
 from retrocode.connect import (
     connect_ssh,
     remote_pwd,
@@ -471,10 +472,10 @@ class RetroCode(App):
         except Exception:
             pass
 
-    def on_button_pressed(self, event: Button.Pressed) -> None:
+    def on_small_button_pressed(self, event: SmallButton.Pressed) -> None:
         """Handle button press events."""
         if event.button.id == "explorer_toggle":
-            from textual.widgets import Tree
+            
             tree = self.query_one("#explorer", Tree)
             tree.display = not tree.display  
         elif event.button.id == "ssh":
@@ -492,3 +493,4 @@ class RetroCode(App):
                     
                 self.run_worker(self.populate_explorer(parent_path))
                 self.current_path = parent_path
+
