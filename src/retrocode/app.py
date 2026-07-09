@@ -1,3 +1,4 @@
+# src/retrocode/app.py
 """Main RetroCode application class."""
 import os
 import posixpath
@@ -5,7 +6,6 @@ from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.events import MouseUp
 from textual.widgets import (
-    Header,
     Footer,
     Button,
 )
@@ -25,11 +25,14 @@ from retrocode.regextextarea import RegexTextArea, make_regex_theme
 from retrocode.retrotoolbar import RetroToolbar
 from retrocode.components import RetroHeader, ClickableLabel
 from retrocode.utils import clear_editor, safe_copy, safe_paste
-
+from retrocode.menu import HamburgerMenu
 
 class RetroCode(App):
     """Main RetroCode application."""
     
+    def action_toggle_menu(self) -> None:
+        self.push_screen(HamburgerMenu())
+
     ENABLE_NOTIFICATIONS = True
     CSS_PATH = "style.tcss"
     MOUSE_SUPPORT = True

@@ -1,3 +1,4 @@
+# src/retrocode/main.py
 """RetroCode main entry point."""
 from retrocode.app import RetroCode
 

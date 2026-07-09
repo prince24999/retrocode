@@ -12,7 +12,7 @@ class HamburgerIcon(Static):
         return " ☰ "
 
     def on_click(self) -> None:
-        self.app.push_screen(HamburgerMenu())
+        self.app.action_toggle_menu()
 
 
 class ToolbarButton(Static):
