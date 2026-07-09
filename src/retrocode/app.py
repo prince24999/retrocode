@@ -21,10 +21,10 @@ from retrocode.connect import (
     remote_write_file,
     check_is_sudoer,
 )
-from retrocode.dialogs import SSHDialog, FolderDialog
+from retrocode.dialogs import SSHDialog
 from retrocode.regextextarea import RegexTextArea, make_regex_theme
 from retrocode.retrotoolbar import RetroToolbar
-from retrocode.components import RetroHeader, ClickableLabel
+from retrocode.components import RetroHeader
 from retrocode.utils import clear_editor, safe_copy, safe_paste
 from retrocode.menu import HamburgerMenu
 
@@ -52,7 +52,7 @@ class RetroCode(App):
 
     def on_ready(self) -> None:
         """Handle ready event."""
-        from textual.widgets import Tree
+        
         tree = self.query_one("#explorer", Tree)
         tree.focus()
         self.run_worker(self._startup)
@@ -143,7 +143,7 @@ class RetroCode(App):
                 
     async def populate_explorer(self, path: str) -> None:
         """Populate the file explorer with items from the given path."""
-        from textual.widgets import Tree
+        
         try:
             tree = self.query_one("#explorer", Tree)
             tree.clear()
@@ -188,7 +188,7 @@ class RetroCode(App):
 
     def on_tree_node_selected(self, event) -> None:
         """Handle tree node selection."""
-        from textual.widgets import Tree
+        
         node = event.node
         if not node.allow_expand:
             self._handle_tree_node(node)
@@ -196,7 +196,7 @@ class RetroCode(App):
 
     def on_mouse_up(self, event: MouseUp) -> None:
         """Handle mouse up event."""
-        from textual.widgets import Tree
+        
         if getattr(event, "clicks", 1) == 2:
             tree = self.query_one("#explorer", Tree)
             node = tree.cursor_node
@@ -441,7 +441,7 @@ class RetroCode(App):
             yield RetroToolbar()
             with Horizontal():
                 with Vertical(id="explorer_panel"):
-                    from textual.widgets import Tree
+                    
                     tree = Tree("Project Explorer", id="explorer")
                     tree.styles.height = "1fr"
                     yield tree

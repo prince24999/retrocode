@@ -2,7 +2,6 @@
 from textual.widgets import Static
 from textual.containers import Horizontal
 from rich.text import Text
-from retrocode.menu import HamburgerMenu
 
 
 class HamburgerIcon(Static):

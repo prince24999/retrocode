@@ -5,9 +5,7 @@ from textual.geometry import Size
 from textual.reactive import reactive
 from textual.content import Content, ContentText
 from rich.cells import cell_len
-from rich.console import RenderableType
 from typing_extensions import Self
-import rich.repr
 
 
 class SmallButton(Widget, can_focus=True):
