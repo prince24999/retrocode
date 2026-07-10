@@ -233,7 +233,7 @@ class RetroCode(App):
         # Lấy node đang chọn
         
         selected_node = tree.cursor_node.data if tree.cursor_node else None
-        self.notify(f"{selected_node})", title="Selected after refresh", timeout=5)
+        self.notify(f"{selected_node}", title="Selected after refresh", timeout=5)
         # Refresh lại explorer
         target_path = path or self._get_explorer_root_path()
         if target_path:
@@ -259,7 +259,7 @@ class RetroCode(App):
                     if await find_and_select(child):
                         return True
                 return False
-            find_and_select(tree.root)
+            await find_and_select(tree.root)
 
 
 
