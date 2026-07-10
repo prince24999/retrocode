@@ -233,10 +233,10 @@ class RetroCode(App):
         selected_data = tree.cursor_node.data if tree.cursor_node else None
 
         # Luôn giữ root là "/"
-        
-        await self.populate_explorer(config.BASE_DIR)
+        root_path = config.BASE_DIR
+        await self.populate_explorer(root_path)
 
-        # Khôi phục trạng thái expand
+        # Khôi phục expand
         def restore_expanded(node):
             if node.data in expanded_nodes:
                 node.expand()
@@ -244,7 +244,7 @@ class RetroCode(App):
                 restore_expanded(child)
         restore_expanded(tree.root)
 
-        # Khôi phục node được chọn
+        # Khôi phục node được chọn sau khi Tree render xong
         if selected_data:
             def find_node_by_data(node, data):
                 if node.data == data:
@@ -257,9 +257,11 @@ class RetroCode(App):
 
             new_node = find_node_by_data(tree.root, selected_data)
             if new_node:
+                # Đợi Tree render xong rồi mới chọn node
                 self.call_later(lambda: tree.select_node(new_node))
                 self.call_later(lambda: tree.scroll_to_node(new_node))
                 self.call_later(lambda: tree.focus())
+
 
     def on_tree_node_selected(self, event) -> None:
         """Handle tree node selection without changing the explorer root."""
