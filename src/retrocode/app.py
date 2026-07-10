@@ -219,31 +219,31 @@ class RetroCode(App):
 
     async def refresh_and_restore_explorer(self, path: str | None = None) -> None:
         tree = self.query_one("#explorer", Tree)
-
-        # Lưu node đang chọn (theo data, không phải reference)
         selected_data = tree.cursor_node.data if tree.cursor_node else None
 
         target_path = path or self._get_explorer_root_path()
         if target_path:
             await self.populate_explorer(target_path)
 
-        # Sau khi populate, tìm lại node mới theo data
         if selected_data:
-            def find_node_by_data(node, data):
+            def expand_and_find(node, data):
+                # Expand cha nếu cần
+                if node.allow_expand and not node.is_expanded:
+                    node.expand()
                 if node.data == data:
                     return node
                 for child in node.children:
-                    found = find_node_by_data(child, data)
+                    found = expand_and_find(child, data)
                     if found:
                         return found
                 return None
 
-            new_node = find_node_by_data(tree.root, selected_data)
+            new_node = expand_and_find(tree.root, selected_data)
             if new_node:
-                # Chọn node mới đúng cách
                 self.call_later(lambda: tree.select_node(new_node))
                 self.call_later(lambda: tree.scroll_to_node(new_node))
                 self.call_later(lambda: tree.focus())
+
 
 
 
