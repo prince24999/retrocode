@@ -229,7 +229,7 @@ class RetroCode(App):
                 path_mod = posixpath if self.remote_connected else os.path
                 self.current_path = path_mod.dirname(node.data)
                 self.current_view_path = self.current_path
-                config.CURRENT_DIR = self.current_view_path
+                config.CURRENT_DIR = self.current_path
         
 
     def on_mouse_up(self, event: MouseUp) -> None:
