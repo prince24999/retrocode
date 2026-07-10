@@ -1,6 +1,6 @@
 # src/retrocode/app.py
 """Main RetroCode application class."""
-
+import asyncio
 import os
 import posixpath
 
@@ -248,14 +248,15 @@ class RetroCode(App):
         restore_expanded(tree.root)
 
         if selected_node:
-            def find_and_select(node):
+            async def find_and_select(node):
                 if node.data == selected_node:
-                    tree.select_node(node)       # chọn node đúng cách
-                    tree.scroll_to_node(node)    # cuộn tới node
-                    tree.focus()                 # đảm bảo tree nhận focus
+                    await asyncio.sleep(0)  # đợi render hoàn tất
+                    tree.select_node(node)
+                    tree.scroll_to_node(node)
+                    tree.focus()
                     return True
                 for child in node.children:
-                    if find_and_select(child):
+                    if await find_and_select(child):
                         return True
                 return False
             find_and_select(tree.root)
