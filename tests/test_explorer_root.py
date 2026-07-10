@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from retrocode import config
 from retrocode.app import RetroCode
 
 
@@ -38,13 +39,36 @@ class DummyTree:
 class ExplorerRootTests(unittest.TestCase):
     def test_refresh_explorer_uses_stored_root_path(self):
         app = RetroCode()
-        app.explorer_root_path = "/initial/root"
+        config.CURRENT_DIR = "/initial/root"
         app.remote_connected = False
 
         tree = DummyTree()
         with patch.object(app, "query_one", return_value=tree), patch("retrocode.app.os.listdir", return_value=["child"]):
             asyncio.run(app.refresh_explorer())
 
+        self.assertEqual(tree.root.label, "/initial/root")
+        self.assertEqual(tree.root.data, "/initial/root")
+
+    def test_selecting_node_does_not_change_current_dir_config(self):
+        app = RetroCode()
+        config.CURRENT_DIR = "/initial/root"
+        app.remote_connected = False
+
+        node = DummyNode("child", "/initial/root/child")
+        app.on_tree_node_selected(type("Event", (), {"node": node})())
+
+        self.assertEqual(config.CURRENT_DIR, "/initial/root")
+
+    def test_refresh_does_not_override_root_config(self):
+        app = RetroCode()
+        config.CURRENT_DIR = "/initial/root"
+        app.remote_connected = False
+
+        tree = DummyTree()
+        with patch.object(app, "query_one", return_value=tree), patch("retrocode.app.os.listdir", return_value=["child"]):
+            asyncio.run(app.populate_explorer("/initial/root/child"))
+
+        self.assertEqual(config.CURRENT_DIR, "/initial/root")
         self.assertEqual(tree.root.label, "/initial/root")
         self.assertEqual(tree.root.data, "/initial/root")
 

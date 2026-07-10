@@ -50,7 +50,6 @@ class RetroCode(App):
         self.current_path = None
         self.current_file = None
         self.is_sudoer = False
-        self.explorer_root_path = None
 
     def on_ready(self) -> None:
         """Handle ready event."""
@@ -85,6 +84,8 @@ class RetroCode(App):
                 local_path = os.getcwd()
 
             self.notify(f"Opening local directory: {local_path}", title="RetroCode")
+            if not config.CURRENT_DIR:
+                config.CURRENT_DIR = local_path
             self.current_path = local_path
             await self.populate_explorer(local_path)
             
@@ -143,35 +144,39 @@ class RetroCode(App):
             except Exception as e:
                 self.notify(f"Error accessing remote shell: {e}", title="RetroCode")
                 
+    def _get_explorer_root_path(self) -> str:
+        """Return the fixed root path for the explorer from config.CURRENT_DIR."""
+        return config.CURRENT_DIR or self.current_path or os.getcwd()
+
     async def populate_explorer(self, path: str) -> None:
         """Populate the file explorer while keeping the original root node intact."""
         
         try:
-            if self.explorer_root_path is None:
-                self.explorer_root_path = path
+            root_path = self._get_explorer_root_path()
+            listing_path = path or root_path
 
             tree = self.query_one("#explorer", Tree)
             tree.clear()
 
             root = tree.root
-            root.label = str(self.explorer_root_path)
-            root.data = self.explorer_root_path
+            root.label = str(root_path)
+            root.data = root_path
             root.allow_expand = True
 
-            self.current_path = path
+            self.current_path = listing_path
 
             if self.remote_connected:
                 items = remote_listdir(
                     self.remote_host,
                     self.remote_user,
                     self.remote_pwd,
-                    path,
+                    listing_path,
                 )
                 for item, is_dir in sorted(items, key=lambda x: x[0])[:300]:
                     item = item.replace("\0", "").strip()
                     if not item:
                         continue
-                    item_path = posixpath.join(path, item)
+                    item_path = posixpath.join(listing_path, item)
                     if is_dir:
                         sub_node = root.add(item, data=item_path)
                         sub_node.allow_expand = True
@@ -179,9 +184,9 @@ class RetroCode(App):
                         file_node = root.add(item, data=item_path)
                         file_node.allow_expand = False
             else:
-                items = os.listdir(path)
+                items = os.listdir(listing_path)
                 for item in sorted(items):
-                    item_path = os.path.join(path, item)
+                    item_path = os.path.join(listing_path, item)
                     if os.path.isdir(item_path):
                         sub_node = root.add(item, data=item_path)
                         sub_node.allow_expand = True
@@ -195,7 +200,7 @@ class RetroCode(App):
 
     async def refresh_explorer(self, path: str | None = None) -> None:
         """Refresh the explorer contents without changing the root path."""
-        target_path = path or self.current_path or self.explorer_root_path
+        target_path = path or self.current_path or self._get_explorer_root_path()
         if target_path:
             await self.populate_explorer(target_path)
 
@@ -204,15 +209,11 @@ class RetroCode(App):
         
         node = event.node
         if node.data:
-            # CẬP NHẬT TRỰC TIẾP TỪ NODE ĐANG ĐƯỢC CHỌN
-            config.CURRENT_DIR = node.data
-        
-            # Nếu node là file, hãy lấy thư mục cha của nó
+            self.current_path = node.data
+            
             if not node.allow_expand:
                 path_mod = posixpath if self.remote_connected else os.path
-                config.CURRENT_DIR = path_mod.dirname(node.data)
-                self._handle_tree_node(node)
-            
+                self.current_path = path_mod.dirname(node.data)
         
 
     def on_mouse_up(self, event: MouseUp) -> None:
