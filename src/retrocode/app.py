@@ -3,7 +3,7 @@
 
 import os
 import posixpath
-from rich.tree import node
+
 from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.events import MouseUp
