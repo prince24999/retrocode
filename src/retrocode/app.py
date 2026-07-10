@@ -50,6 +50,7 @@ class RetroCode(App):
         self.current_path = None
         self.current_file = None
         self.is_sudoer = False
+        self.explorer_root_path = None
 
     def on_ready(self) -> None:
         """Handle ready event."""
@@ -143,16 +144,21 @@ class RetroCode(App):
                 self.notify(f"Error accessing remote shell: {e}", title="RetroCode")
                 
     async def populate_explorer(self, path: str) -> None:
-        """Populate the file explorer with items from the given path."""
+        """Populate the file explorer while keeping the original root node intact."""
         
         try:
+            if self.explorer_root_path is None:
+                self.explorer_root_path = path
+
             tree = self.query_one("#explorer", Tree)
             tree.clear()
 
             root = tree.root
-            root.label = f"{path}"
-            root.data = path
+            root.label = str(self.explorer_root_path)
+            root.data = self.explorer_root_path
             root.allow_expand = True
+
+            self.current_path = path
 
             if self.remote_connected:
                 items = remote_listdir(
@@ -186,6 +192,12 @@ class RetroCode(App):
             root.expand()
         except Exception as e:
             self.notify(f"Error loading explorer: {e}", title="RetroCode")
+
+    async def refresh_explorer(self, path: str | None = None) -> None:
+        """Refresh the explorer contents without changing the root path."""
+        target_path = path or self.current_path or self.explorer_root_path
+        if target_path:
+            await self.populate_explorer(target_path)
 
     def on_tree_node_selected(self, event) -> None:
         """Handle tree node selection."""
