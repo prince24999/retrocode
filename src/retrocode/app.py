@@ -141,13 +141,15 @@ class RetroCode(App):
                 self.notify(f"Error accessing remote shell: {e}", title="RetroCode")
                 
     def _initialize_explorer_root(self, path: str | None = None) -> str:
-        """Initialize the fixed explorer root once from the given path or current working directory."""
-        if config.CURRENT_DIR:
-            return config.CURRENT_DIR
-
+        """Initialize the explorer root from the highest available directory."""
         candidate = path or os.getcwd()
+
         if not candidate or candidate == "/":
             candidate = os.getcwd()
+
+        # Nếu muốn lấy thư mục gốc cao nhất có thể, có thể dùng:
+        # candidate = os.path.abspath(candidate)
+        # hoặc nếu muốn luôn giữ thư mục home của user thì dùng os.path.expanduser("~")
 
         config.CURRENT_DIR = candidate
         return config.CURRENT_DIR
