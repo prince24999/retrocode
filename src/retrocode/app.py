@@ -217,36 +217,49 @@ class RetroCode(App):
         if target_path:
             await self.populate_explorer(target_path)
 
-    async def refresh_and_restore_explorer(self, path: str | None = None) -> None:
+    async def refresh_and_restore_explorer(self) -> None:
+        """Refresh explorer while preserving expanded and selected nodes."""
         tree = self.query_one("#explorer", Tree)
+
+        # Lưu trạng thái expand và node được chọn
+        expanded_nodes = []
+        def collect_expanded(node):
+            if node.is_expanded and node.data:
+                expanded_nodes.append(node.data)
+            for child in node.children:
+                collect_expanded(child)
+        collect_expanded(tree.root)
+
         selected_data = tree.cursor_node.data if tree.cursor_node else None
 
-        target_path = path or self._get_explorer_root_path()
-        if target_path:
-            await self.populate_explorer(target_path)
+        # Luôn giữ root là "/"
+        
+        await self.populate_explorer()
 
+        # Khôi phục trạng thái expand
+        def restore_expanded(node):
+            if node.data in expanded_nodes:
+                node.expand()
+            for child in node.children:
+                restore_expanded(child)
+        restore_expanded(tree.root)
+
+        # Khôi phục node được chọn
         if selected_data:
-            def expand_and_find(node, data):
-                # Expand cha nếu cần
-                if node.allow_expand and not node.is_expanded:
-                    node.expand()
+            def find_node_by_data(node, data):
                 if node.data == data:
                     return node
                 for child in node.children:
-                    found = expand_and_find(child, data)
+                    found = find_node_by_data(child, data)
                     if found:
                         return found
                 return None
 
-            new_node = expand_and_find(tree.root, selected_data)
+            new_node = find_node_by_data(tree.root, selected_data)
             if new_node:
                 self.call_later(lambda: tree.select_node(new_node))
                 self.call_later(lambda: tree.scroll_to_node(new_node))
                 self.call_later(lambda: tree.focus())
-
-
-
-
 
     def on_tree_node_selected(self, event) -> None:
         """Handle tree node selection without changing the explorer root."""
