@@ -1,5 +1,6 @@
 # src/retrocode/app.py
 """Main RetroCode application class."""
+from importlib.resources import path
 import os
 import posixpath
 from textual.app import App, ComposeResult
@@ -142,17 +143,17 @@ class RetroCode(App):
                 
     def _initialize_explorer_root(self, path: str | None = None) -> str:
         """Initialize the explorer root from the highest available directory."""
-        candidate = path or os.getcwd()
-
-        if not candidate or candidate == "/":
-            candidate = os.getcwd()
-
-        # Nếu muốn lấy thư mục gốc cao nhất có thể, có thể dùng:
-        # candidate = os.path.abspath(candidate)
-        # hoặc nếu muốn luôn giữ thư mục home của user thì dùng os.path.expanduser("~")
+        if path:
+            candidate = os.path.abspath(path)
+        else:
+            # Nếu muốn luôn lấy root "/" thì:
+            candidate = "/"
+            # Nếu muốn luôn lấy thư mục home của user thì:
+            # candidate = os.path.expanduser("~")
 
         config.CURRENT_DIR = candidate
         return config.CURRENT_DIR
+
 
     def _get_explorer_root_path(self) -> str:
         """Return the fixed root path for the explorer from config.CURRENT_DIR."""
