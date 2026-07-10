@@ -233,7 +233,7 @@ class RetroCode(App):
         selected_data = tree.cursor_node.data if tree.cursor_node else None
 
         # Luôn giữ root là "/"
-        root_path = config.BASE_DIR
+        root_path = config.CURRENT_DIR
         await self.populate_explorer(root_path)
 
         # Khôi phục expand
