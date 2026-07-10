@@ -211,10 +211,25 @@ class RetroCode(App):
             self.notify(f"Error loading explorer: {e}", title="RetroCode")
 
     async def refresh_explorer(self, path: str | None = None) -> None:
-        """Refresh the explorer contents without changing the root path."""
-        target_path = self._get_explorer_root_path()
+        """Refresh the explorer contents while preserving expanded and selected nodes."""
+        tree = self.query_one("#explorer", Tree)
+        expanded_nodes = [n.data for n in tree.nodes if n.is_expanded]
+        selected_node = tree.cursor_node.data if tree.cursor_node else None
+
+        target_path = path or self._get_explorer_root_path()
         if target_path:
             await self.populate_explorer(target_path)
+
+        # Restore state
+        tree = self.query_one("#explorer", Tree)
+        for node in tree.nodes:
+            if node.data in expanded_nodes:
+                node.expand()
+        if selected_node:
+            for node in tree.nodes:
+                if node.data == selected_node:
+                    tree.cursor_node = node
+                    break
 
     def on_tree_node_selected(self, event) -> None:
         """Handle tree node selection without changing the explorer root."""
