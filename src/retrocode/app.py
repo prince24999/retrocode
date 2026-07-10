@@ -234,7 +234,7 @@ class RetroCode(App):
 
         # Luôn giữ root là "/"
         
-        await self.populate_explorer()
+        await self.populate_explorer(config.BASE_DIR)
 
         # Khôi phục trạng thái expand
         def restore_expanded(node):
