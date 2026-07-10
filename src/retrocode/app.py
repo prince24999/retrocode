@@ -231,8 +231,9 @@ class RetroCode(App):
         collect_expanded(tree.root)
 
         # Lấy node đang chọn
+        
         selected_node = tree.cursor_node.data if tree.cursor_node else None
-
+        self.notify(f"{selected_node})", title="Selected after refresh", timeout=5)
         # Refresh lại explorer
         target_path = path or self._get_explorer_root_path()
         if target_path:
@@ -275,6 +276,8 @@ class RetroCode(App):
                 self.current_path = path_mod.dirname(node.data)
                 self.current_view_path = self.current_path
                 config.CURRENT_DIR = self.current_path
+
+            self.notify(f"{config.CURRENT_DIR}", title="Selected on Click", timeout=5)
         
 
     def on_mouse_up(self, event: MouseUp) -> None:
