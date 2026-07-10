@@ -73,6 +73,15 @@ class ExplorerRootTests(unittest.TestCase):
         self.assertEqual(tree.root.label, "/initial/root")
         self.assertEqual(tree.root.data, "/initial/root")
 
+    def test_initialize_explorer_root_uses_current_working_directory(self):
+        app = RetroCode()
+        config.CURRENT_DIR = ""
+        with patch("retrocode.app.os.getcwd", return_value="/home/vp"):
+            root = app._initialize_explorer_root("/")
+
+        self.assertEqual(root, "/home/vp")
+        self.assertEqual(config.CURRENT_DIR, "/home/vp")
+
 
 if __name__ == "__main__":
     unittest.main()

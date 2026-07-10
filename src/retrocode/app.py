@@ -76,20 +76,12 @@ class RetroCode(App):
                 self.update_ssh_status(False)
                 self.notify("Disconnected from SSH.", title="RetroCode")
             
-            # Try to get root / directory first
-            try:
-                local_path = "/"
-                os.listdir(local_path)  # Test if we have read permissions
-            except Exception:
-                # Fallback to current working directory
-                local_path = os.getcwd()
-
-            self.notify(f"Opening local directory: {local_path}", title="RetroCode")
-            if not config.CURRENT_DIR:
-                config.CURRENT_DIR = local_path
-            self.current_path = local_path
-            self.current_view_path = local_path
-            await self.populate_explorer(local_path)
+            default_path = os.getcwd()
+            self.notify(f"Opening local directory: {default_path}", title="RetroCode")
+            self._initialize_explorer_root(default_path)
+            self.current_path = default_path
+            self.current_view_path = default_path
+            await self.populate_explorer(default_path)
             
             clear_editor(self)
             self.current_file = None
@@ -142,18 +134,27 @@ class RetroCode(App):
                     # Fallback to user's home directory
                     self.current_path = remote_pwd(self.remote_host, self.remote_user, self.remote_pwd)
                 
-                if not config.CURRENT_DIR:
-                    config.CURRENT_DIR = self.current_path
+                self._initialize_explorer_root(self.current_path)
                 self.current_view_path = self.current_path
                 await self.populate_explorer(self.current_path)
             except Exception as e:
                 self.notify(f"Error accessing remote shell: {e}", title="RetroCode")
                 
-    def _get_explorer_root_path(self) -> str:
-        """Return the fixed root path for the explorer from config.CURRENT_DIR."""
+    def _initialize_explorer_root(self, path: str | None = None) -> str:
+        """Initialize the fixed explorer root once from the given path or current working directory."""
         if config.CURRENT_DIR:
             return config.CURRENT_DIR
-        return os.getcwd()
+
+        candidate = path or os.getcwd()
+        if not candidate or candidate == "/":
+            candidate = os.getcwd()
+
+        config.CURRENT_DIR = candidate
+        return config.CURRENT_DIR
+
+    def _get_explorer_root_path(self) -> str:
+        """Return the fixed root path for the explorer from config.CURRENT_DIR."""
+        return self._initialize_explorer_root()
 
     async def populate_explorer(self, path: str) -> None:
         """Populate the file explorer while keeping the original root node intact."""
@@ -208,7 +209,7 @@ class RetroCode(App):
 
     async def refresh_explorer(self, path: str | None = None) -> None:
         """Refresh the explorer contents without changing the root path."""
-        target_path = path or self.current_view_path or self.current_path or self._get_explorer_root_path()
+        target_path = self._get_explorer_root_path()
         if target_path:
             await self.populate_explorer(target_path)
 
@@ -219,11 +220,13 @@ class RetroCode(App):
         if node.data:
             self.current_path = node.data
             self.current_view_path = node.data
+            config.CURRENT_DIR = self.current_view_path
             
             if not node.allow_expand:
                 path_mod = posixpath if self.remote_connected else os.path
                 self.current_path = path_mod.dirname(node.data)
                 self.current_view_path = self.current_path
+                config.CURRENT_DIR = self.current_view_path
         
 
     def on_mouse_up(self, event: MouseUp) -> None:
