@@ -248,20 +248,23 @@ class RetroCode(App):
         restore_expanded(tree.root)
 
         if selected_node:
-            async def find_and_select(node):
-                if node.data == selected_node:
-                    await asyncio.sleep(0)  # đợi render hoàn tất
-                    tree.focus()
-                    tree.scroll_to_node(node)
-                    tree.select_node(node)
+            tree.scroll_to_node(selected_node)
+            tree.select_node(selected_node)
+            selected_node.expand()  
+            # async def find_and_select(node):
+            #     if node.data == selected_node:
+            #         await asyncio.sleep(0)  # đợi render hoàn tất
+            #         tree.focus()
+            #         tree.scroll_to_node(node)
+            #         tree.select_node(node)
+            #         node.expand()  
                     
-                    
-                    return True
-                for child in node.children:
-                    if await find_and_select(child):
-                        return True
-                return False
-            await find_and_select(tree.root)
+            #         return True
+            #     for child in node.children:
+            #         if await find_and_select(child):
+            #             return True
+            #     return False
+            # await find_and_select(tree.root)
 
 
 
