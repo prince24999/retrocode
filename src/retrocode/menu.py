@@ -121,7 +121,7 @@ class HamburgerMenu(ModalScreen):
             
             if status == 0:
                 self.app.notify(f"Đã tạo tại {base_path}")
-                await self.app.refresh_explorer(base_path)
+                await self.app.refresh_and_restore_explorer(base_path)
             else:
                 self.app.notify("Lỗi tạo file!", severity="error")
         

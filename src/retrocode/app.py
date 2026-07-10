@@ -211,25 +211,52 @@ class RetroCode(App):
             self.notify(f"Error loading explorer: {e}", title="RetroCode")
 
     async def refresh_explorer(self, path: str | None = None) -> None:
+        """Refresh the explorer contents without changing the root path."""
+        target_path = self._get_explorer_root_path()
+        if target_path:
+            await self.populate_explorer(target_path)
+
+    async def refresh_and_restore_explorer(self, path: str | None = None) -> None:
         """Refresh the explorer contents while preserving expanded and selected nodes."""
         tree = self.query_one("#explorer", Tree)
-        expanded_nodes = [n.data for n in tree.nodes if n.is_expanded]
+
+        # Lấy danh sách node đang expand
+        expanded_nodes = []
+        def collect_expanded(node):
+            if node.is_expanded and node.data:
+                expanded_nodes.append(node.data)
+            for child in node.children:
+                collect_expanded(child)
+        collect_expanded(tree.root)
+
+        # Lấy node đang chọn
         selected_node = tree.cursor_node.data if tree.cursor_node else None
 
+        # Refresh lại explorer
         target_path = path or self._get_explorer_root_path()
         if target_path:
             await self.populate_explorer(target_path)
 
-        # Restore state
-        tree = self.query_one("#explorer", Tree)
-        for node in tree.nodes:
+        # Khôi phục trạng thái
+        def restore_expanded(node):
             if node.data in expanded_nodes:
                 node.expand()
+            for child in node.children:
+                restore_expanded(child)
+        restore_expanded(tree.root)
+
         if selected_node:
-            for node in tree.nodes:
+            def find_and_select(node):
                 if node.data == selected_node:
                     tree.cursor_node = node
-                    break
+                    return True
+                for child in node.children:
+                    if find_and_select(child):
+                        return True
+                return False
+            find_and_select(tree.root)
+
+
 
     def on_tree_node_selected(self, event) -> None:
         """Handle tree node selection without changing the explorer root."""
