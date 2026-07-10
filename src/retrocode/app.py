@@ -251,8 +251,8 @@ class RetroCode(App):
             async def find_and_select(node):
                 if node.data == selected_node:
                     await asyncio.sleep(0)  # đợi render hoàn tất
-                    tree.select_node(node)
-                    tree.scroll_to_node(node)
+                    tree.select_node(node.data)
+                    tree.scroll_to_node(node.data)
                     tree.focus()
                     return True
                 for child in node.children:
