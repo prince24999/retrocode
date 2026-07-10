@@ -3,6 +3,8 @@ from textual.widgets import OptionList, Input, Static
 from textual.containers import Vertical, Horizontal
 from textual.app import ComposeResult
 from textual.events import Key, Click
+from retrocode import config
+from retrocode.command_factory import CommandFactory
 from retrocode.small_button import SmallButton
 
 
@@ -103,13 +105,27 @@ class HamburgerMenu(ModalScreen):
             self.dismiss()
 
     async def show_input_dialog(self, option: str):
-        """Hàm helper để chạy trong worker."""
-        # Bây giờ lệnh await này đã chạy bên trong một worker hợp lệ
+        # Lấy từ config.CURRENT_DIR (nơi bạn vừa click vào)
+        base_path = config.CURRENT_DIR or os.getcwd() 
+        self.app.notify(f"Đang tạo {option} tại {base_path}", title="RetroCode")
         result = await self.app.push_screen_wait(InputDialog(f"{option} Name"))
-
+        
         if result:
-            self.app.notify(f"Đã tạo {option}: {result}", title="RetroCode")
-            self.dismiss()  # Đóng menu sau khi xong
+            import posixpath, os
+            path_mod = posixpath if self.app.remote_connected else os.path
+            target_path = path_mod.join(base_path, result)
+            
+            action = "mkdir" if option == "New Folder" else "touch"
+            status = CommandFactory.run_action(action, target_path, self.app)
+            
+            if status == 0:
+                self.app.notify(f"Đã tạo tại {base_path}")
+                # Refresh lại ĐÚNG thư mục gốc trong config.CURRENT_DIR
+                await self.app.populate_explorer(base_path) 
+            else:
+                self.app.notify("Lỗi tạo file!", severity="error")
+        
+        self.dismiss()
 
     # --- TÍNH NĂNG MỚI ĐÃ ĐƯỢC THÊM LẠI ---
 

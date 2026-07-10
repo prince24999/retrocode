@@ -27,6 +27,7 @@ from retrocode.retrotoolbar import RetroToolbar
 from retrocode.components import RetroHeader
 from retrocode.utils import clear_editor, safe_copy, safe_paste
 from retrocode.menu import HamburgerMenu
+from retrocode import config
 
 class RetroCode(App):
     """Main RetroCode application."""
@@ -190,8 +191,16 @@ class RetroCode(App):
         """Handle tree node selection."""
         
         node = event.node
-        if not node.allow_expand:
-            self._handle_tree_node(node)
+        if node.data:
+            # CẬP NHẬT TRỰC TIẾP TỪ NODE ĐANG ĐƯỢC CHỌN
+            config.CURRENT_DIR = node.data
+        
+            # Nếu node là file, hãy lấy thư mục cha của nó
+            if not node.allow_expand:
+                path_mod = posixpath if self.remote_connected else os.path
+                config.CURRENT_DIR = path_mod.dirname(node.data)
+                self._handle_tree_node(node)
+            
         
 
     def on_mouse_up(self, event: MouseUp) -> None:
