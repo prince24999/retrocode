@@ -41,6 +41,7 @@ class ExplorerRootTests(unittest.TestCase):
         app = RetroCode()
         config.CURRENT_DIR = "/initial/root"
         app.remote_connected = False
+        app.current_view_path = "/initial/root"
 
         tree = DummyTree()
         with patch.object(app, "query_one", return_value=tree), patch("retrocode.app.os.listdir", return_value=["child"]):

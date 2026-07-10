@@ -105,8 +105,8 @@ class HamburgerMenu(ModalScreen):
             self.dismiss()
 
     async def show_input_dialog(self, option: str):
-        # Lấy từ config.CURRENT_DIR (nơi bạn vừa click vào)
-        base_path = config.CURRENT_DIR or os.getcwd() 
+        # Dùng root cố định của explorer, không dùng đường dẫn đang chọn.
+        base_path = config.CURRENT_DIR or os.getcwd()
         self.app.notify(f"Đang tạo {option} tại {base_path}", title="RetroCode")
         result = await self.app.push_screen_wait(InputDialog(f"{option} Name"))
         

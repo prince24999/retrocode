@@ -50,6 +50,7 @@ class RetroCode(App):
         self.current_path = None
         self.current_file = None
         self.is_sudoer = False
+        self.current_view_path = None
 
     def on_ready(self) -> None:
         """Handle ready event."""
@@ -87,6 +88,7 @@ class RetroCode(App):
             if not config.CURRENT_DIR:
                 config.CURRENT_DIR = local_path
             self.current_path = local_path
+            self.current_view_path = local_path
             await self.populate_explorer(local_path)
             
             clear_editor(self)
@@ -140,13 +142,18 @@ class RetroCode(App):
                     # Fallback to user's home directory
                     self.current_path = remote_pwd(self.remote_host, self.remote_user, self.remote_pwd)
                 
+                if not config.CURRENT_DIR:
+                    config.CURRENT_DIR = self.current_path
+                self.current_view_path = self.current_path
                 await self.populate_explorer(self.current_path)
             except Exception as e:
                 self.notify(f"Error accessing remote shell: {e}", title="RetroCode")
                 
     def _get_explorer_root_path(self) -> str:
         """Return the fixed root path for the explorer from config.CURRENT_DIR."""
-        return config.CURRENT_DIR or self.current_path or os.getcwd()
+        if config.CURRENT_DIR:
+            return config.CURRENT_DIR
+        return os.getcwd()
 
     async def populate_explorer(self, path: str) -> None:
         """Populate the file explorer while keeping the original root node intact."""
@@ -164,6 +171,7 @@ class RetroCode(App):
             root.allow_expand = True
 
             self.current_path = listing_path
+            self.current_view_path = listing_path
 
             if self.remote_connected:
                 items = remote_listdir(
@@ -200,20 +208,22 @@ class RetroCode(App):
 
     async def refresh_explorer(self, path: str | None = None) -> None:
         """Refresh the explorer contents without changing the root path."""
-        target_path = path or self.current_path or self._get_explorer_root_path()
+        target_path = path or self.current_view_path or self.current_path or self._get_explorer_root_path()
         if target_path:
             await self.populate_explorer(target_path)
 
     def on_tree_node_selected(self, event) -> None:
-        """Handle tree node selection."""
+        """Handle tree node selection without changing the explorer root."""
         
         node = event.node
         if node.data:
             self.current_path = node.data
+            self.current_view_path = node.data
             
             if not node.allow_expand:
                 path_mod = posixpath if self.remote_connected else os.path
                 self.current_path = path_mod.dirname(node.data)
+                self.current_view_path = self.current_path
         
 
     def on_mouse_up(self, event: MouseUp) -> None:
