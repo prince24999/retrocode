@@ -4,6 +4,7 @@ import asyncio
 import os
 import posixpath
 
+from rich import tree
 from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.events import MouseUp
@@ -258,6 +259,8 @@ class RetroCode(App):
             new_node = find_node_by_data(tree.root, selected_data)
             if new_node:
                 # Đợi Tree render xong rồi mới chọn node
+                self.call_later(lambda: tree.move_cursor_to_line(new_node.line))
+                self.call_later(lambda: tree.action_select_cursor())
                 self.call_later(lambda: tree.select_node(new_node))
                 self.call_later(lambda: tree.scroll_to_node(new_node))
                 self.call_later(lambda: tree.focus())
