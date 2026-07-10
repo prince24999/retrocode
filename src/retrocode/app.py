@@ -218,53 +218,33 @@ class RetroCode(App):
             await self.populate_explorer(target_path)
 
     async def refresh_and_restore_explorer(self, path: str | None = None) -> None:
-        """Refresh the explorer contents while preserving expanded and selected nodes."""
         tree = self.query_one("#explorer", Tree)
 
-        # Lấy danh sách node đang expand
-        expanded_nodes = []
-        def collect_expanded(node):
-            if node.is_expanded and node.data:
-                expanded_nodes.append(node.data)
-            for child in node.children:
-                collect_expanded(child)
-        collect_expanded(tree.root)
+        # Lưu node đang chọn (theo data, không phải reference)
+        selected_data = tree.cursor_node.data if tree.cursor_node else None
 
-        # Lấy node đang chọn
-        
-        selected_node = tree.cursor_node.data if tree.cursor_node else None
-        self.notify(f"{selected_node}", title="Selected after refresh", timeout=5)
-        # Refresh lại explorer
         target_path = path or self._get_explorer_root_path()
         if target_path:
             await self.populate_explorer(target_path)
 
-        # Khôi phục trạng thái
-        def restore_expanded(node):
-            if node.data in expanded_nodes:
-                node.expand()
-            for child in node.children:
-                restore_expanded(child)
-        restore_expanded(tree.root)
+        # Sau khi populate, tìm lại node mới theo data
+        if selected_data:
+            def find_node_by_data(node, data):
+                if node.data == data:
+                    return node
+                for child in node.children:
+                    found = find_node_by_data(child, data)
+                    if found:
+                        return found
+                return None
 
-        if selected_node:
-            tree.scroll_to_node(selected_node)
-            tree.select_node(selected_node)
-            selected_node.expand()  
-            # async def find_and_select(node):
-            #     if node.data == selected_node:
-            #         await asyncio.sleep(0)  # đợi render hoàn tất
-            #         tree.focus()
-            #         tree.scroll_to_node(node)
-            #         tree.select_node(node)
-            #         node.expand()  
-                    
-            #         return True
-            #     for child in node.children:
-            #         if await find_and_select(child):
-            #             return True
-            #     return False
-            # await find_and_select(tree.root)
+            new_node = find_node_by_data(tree.root, selected_data)
+            if new_node:
+                # Chọn node mới đúng cách
+                self.call_later(lambda: tree.select_node(new_node))
+                self.call_later(lambda: tree.scroll_to_node(new_node))
+                self.call_later(lambda: tree.focus())
+
 
 
 
