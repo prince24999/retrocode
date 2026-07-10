@@ -220,7 +220,7 @@ class RetroCode(App):
     async def refresh_and_restore_explorer(self) -> None:
         """Refresh explorer while preserving expanded and selected nodes."""
         tree = self.query_one("#explorer", Tree)
-
+        tree.unselect()
         # Lưu trạng thái expand và node được chọn
         expanded_nodes = []
         def collect_expanded(node):
