@@ -77,7 +77,7 @@ class RetroCode(App):
                 self.update_ssh_status(False)
                 self.notify("Disconnected from SSH.", title="RetroCode")
             
-            default_path = os.getcwd()
+            default_path = "/"
             self.notify(f"Opening local directory: {default_path}", title="RetroCode")
             self._initialize_explorer_root(default_path)
             self.current_path = default_path
