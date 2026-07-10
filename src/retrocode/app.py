@@ -1,8 +1,9 @@
 # src/retrocode/app.py
 """Main RetroCode application class."""
-from importlib.resources import path
+
 import os
 import posixpath
+from rich.tree import node
 from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.events import MouseUp
@@ -249,6 +250,8 @@ class RetroCode(App):
             def find_and_select(node):
                 if node.data == selected_node:
                     tree.cursor_node = node
+                    tree.focus()  # đảm bảo tree nhận focus
+                    tree.scroll_to_node(node)  # cuộn tới node được chọn
                     return True
                 for child in node.children:
                     if find_and_select(child):
