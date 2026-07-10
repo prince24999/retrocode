@@ -249,9 +249,9 @@ class RetroCode(App):
         if selected_node:
             def find_and_select(node):
                 if node.data == selected_node:
-                    tree.cursor_node = node
-                    tree.focus()  # đảm bảo tree nhận focus
-                    tree.scroll_to_node(node)  # cuộn tới node được chọn
+                    tree.select_node(node)       # chọn node đúng cách
+                    tree.scroll_to_node(node)    # cuộn tới node
+                    tree.focus()                 # đảm bảo tree nhận focus
                     return True
                 for child in node.children:
                     if find_and_select(child):
