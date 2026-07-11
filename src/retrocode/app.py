@@ -15,6 +15,7 @@ from textual.widgets.tree import TreeNode
 
 from textual.containers import Horizontal, Vertical
 from textual.widgets.text_area import Selection
+from retrocode.command_factory import CommandFactory
 from retrocode.small_button import SmallButton
 from retrocode.connect import (
     connect_ssh,
@@ -29,12 +30,39 @@ from retrocode.regextextarea import RegexTextArea, make_regex_theme
 from retrocode.retrotoolbar import RetroToolbar
 from retrocode.components import RetroHeader
 from retrocode.utils import clear_editor, safe_copy, safe_paste
-from retrocode.menu import HamburgerMenu
+from retrocode.menu import HamburgerMenu, InputDialog
 from retrocode import config
 
 class RetroCode(App):
     """Main RetroCode application."""
-    
+    async def show_input_dialog(self, option: str):
+        """
+        Mở InputDialog bằng push_screen_wait trên main loop.
+        Gọi từ HamburgerMenu bằng asyncio.create_task(self.app.show_input_dialog(...))
+        """
+        base_path = config.CURRENT_DIR
+        self.notify(f"Đang tạo {option} tại {base_path}", title="RetroCode")
+
+        try:
+            result = await self.push_screen_wait(InputDialog(f"{option} Name"))
+            if not result:
+                return
+
+            path_mod = posixpath if getattr(self, "remote_connected", False) else os.path
+            target_path = path_mod.join(base_path, result)
+
+            action = "mkdir" if option == "New Folder" else "touch"
+            status = CommandFactory.run_action(action, target_path, self)
+
+            if status == 0:
+                self.notify(f"Đã tạo tại {base_path}")
+                await self.refresh_and_restore_explorer(target_path)
+            else:
+                self.notify("Lỗi tạo file!", severity="error")
+        except Exception:
+            # tránh raise để không làm rối modal stack
+            pass
+
     def compose(self) -> ComposeResult:
         """Compose the application layout."""
         with Vertical():
@@ -131,33 +159,48 @@ class RetroCode(App):
         config.CURRENT_DIR = event.path
         self.notify(f"Directory: {config.CURRENT_DIR}", title="RetroCode")
 
-    def find_node_by_path(self, dtree: DirectoryTree, path: Path) -> TreeNode[DirEntry] | None:
+    def find_node_by_path(self, dtree: DirectoryTree, path: Path) -> Optional[TreeNode]:
+        """Duyệt cây để tìm node có node.data.path == path."""
         to_check = [dtree.root]
         while to_check:
             node = to_check.pop()
-            if node.data and node.data.path == path:
+            if node.data and getattr(node.data, "path", None) == path:
                 return node
+            # mở rộng danh sách kiểm tra bằng children
             to_check.extend(node.children)
         return None
-    
+
     async def refresh_and_restore_explorer(self, target_path: str | None = None):
-        """Reload node cha để cập nhật explorer mà vẫn giữ trạng thái expand/selected."""
+        """
+        Reload subtree của thư mục cha (nếu target_path được truyền) hoặc của config.CURRENT_DIR.
+        Không select node mới.
+        """
         dtree = self.query_one("#directory_tree", DirectoryTree)
 
-        # Nếu không truyền target_path thì dùng config.CURRENT_DIR
-        base_path = target_path or config.CURRENT_DIR
+        base_dir = Path(config.CURRENT_DIR)
 
-        # Tìm node tương ứng với thư mục cha
-        parent_node = self.find_node_by_path(dtree, Path(config.CURRENT_DIR))
+        # Nếu truyền target_path, lấy parent để reload
+        parent_path = base_dir
+        if target_path:
+            try:
+                t = Path(target_path)
+                if not t.is_absolute():
+                    t = (base_dir / t).resolve()
+                parent_path = t.parent
+            except Exception:
+                parent_path = base_dir
 
-        if parent_node:
-            # Reload subtree của node cha
-            await dtree.reload_node(parent_node)
+        parent_node = self.find_node_by_path(dtree, parent_path)
 
-            # Nếu muốn, có thể select node vừa tạo
-            new_node = dtree.get_node(target_path) if target_path else None
-            if new_node:
-                dtree.select_node(new_node)
+        if parent_node is None:
+            # fallback: reload root nếu không tìm thấy node parent
+            await dtree.reload_node(dtree.root)
+            return
+
+        # Reload subtree của node cha (await để đảm bảo hoàn tất)
+        await dtree.reload_node(parent_node)
+        dtree.select_node(parent_node)
+        # Không select node mới — kết thúc ở đây
         
     
             
