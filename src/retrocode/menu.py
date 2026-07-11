@@ -7,7 +7,7 @@ from textual.events import Key, Click
 from retrocode import config
 from retrocode.command_factory import CommandFactory
 from retrocode.small_button import SmallButton
-
+import posixpath, os
 
 class InputDialog(ModalScreen):
     """Input dialog for creating new files/folders using SmallButton."""
@@ -71,12 +71,15 @@ class InputDialog(ModalScreen):
         elif button_id == "cancel_btn":
             self.dismiss(None)
 
-    def on_key(self, event: Key) -> None:
-        if event.key == "enter":
-            val = self.query_one("#name_input", Input).value
-            self.dismiss(val)
-        elif event.key == "escape":
-            self.dismiss(None)
+    # def on_key(self, event: Key) -> None:
+    #     if event.key == "enter":
+    #         # val = self.query_one("#name_input", Input).value
+    #         # self.dismiss(val)
+    #         # Giả lập hành vi nhấn nút OK
+    #         ok_btn = self.query_one("#ok_btn", SmallButton)
+    #         self.post_message(SmallButton.Pressed(ok_btn))
+    #     elif event.key == "escape":
+    #         self.dismiss(None)
 
 
 class HamburgerMenu(ModalScreen):
@@ -99,6 +102,7 @@ class HamburgerMenu(ModalScreen):
 
         elif option in ["New Folder", "New File"]:
             # DÙNG RUN_WORKER ĐỂ TRÁNH LỖI NOACTIVEWORKER
+            #self.dismiss()
             self.run_worker(self.show_input_dialog(option))
 
         elif option == "Switch Local/SSH":
@@ -107,25 +111,26 @@ class HamburgerMenu(ModalScreen):
 
     async def show_input_dialog(self, option: str):
         # Dùng root cố định của explorer, không dùng đường dẫn đang chọn.
-        base_path = config.CURRENT_DIR or os.getcwd()
+        base_path = config.CURRENT_DIR
         self.app.notify(f"Đang tạo {option} tại {base_path}", title="RetroCode")
-        result = await self.app.push_screen_wait(InputDialog(f"{option} Name"))
-        
-        if result:
-            import posixpath, os
-            path_mod = posixpath if self.app.remote_connected else os.path
-            target_path = path_mod.join(base_path, result)
+        try:
+            result = await self.app.push_screen_wait(InputDialog(f"{option} Name"))
             
-            action = "mkdir" if option == "New Folder" else "touch"
-            status = CommandFactory.run_action(action, target_path, self.app)
-            
-            if status == 0:
-                self.app.notify(f"Đã tạo tại {base_path}")
-                await self.app.refresh_and_restore_explorer()
-            else:
-                self.app.notify("Lỗi tạo file!", severity="error")
-        
-        self.dismiss()
+            if result:
+                
+                path_mod = posixpath if self.app.remote_connected else os.path
+                target_path = path_mod.join(base_path, result)
+                
+                action = "mkdir" if option == "New Folder" else "touch"
+                status = CommandFactory.run_action(action, target_path, self.app)
+                
+                if status == 0:
+                    self.app.notify(f"Đã tạo tại {base_path}")
+                    await self.app.refresh_and_restore_explorer()
+                else:
+                    self.app.notify("Lỗi tạo file!", severity="error")
+        finally:
+            self.dismiss()
 
     # --- TÍNH NĂNG MỚI ĐÃ ĐƯỢC THÊM LẠI ---
 

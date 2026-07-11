@@ -3,14 +3,15 @@
 import asyncio
 import os
 import posixpath
-
-from rich import tree
+from os import DirEntry
+from pathlib import Path
 from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.events import MouseUp
 from textual.widgets import (
     DirectoryTree
 )
+from textual.widgets.tree import TreeNode
 
 from textual.containers import Horizontal, Vertical
 from textual.widgets.text_area import Selection
@@ -112,16 +113,55 @@ class RetroCode(App):
                 self.notify("Disconnected from SSH.", title="RetroCode")
             
             default_path = config.BASE_DIR
+            config.CURRENT_DIR = default_path
             self.notify(f"Opening local directory: {default_path}", title="RetroCode")
             
             clear_editor(self)
             self.current_file = None
-            
+            self.notify("", title=config.CURRENT_DIR, timeout=60)
             return
-        
-        
 
+    def on_directory_tree_file_selected(self, event: DirectoryTree.FileSelected) -> None:
+        file_path = event.path
+        dir_path = Path(file_path).parent   # lấy thư mục chứa file
+        config.CURRENT_DIR = dir_path
+        self.notify(f"Directory: {config.CURRENT_DIR}", title="RetroCode")
+
+    def on_directory_tree_directory_selected(self, event: DirectoryTree.DirectorySelected) -> None:
+        config.CURRENT_DIR = event.path
+        self.notify(f"Directory: {config.CURRENT_DIR}", title="RetroCode")
+
+    def find_node_by_path(self, dtree: DirectoryTree, path: Path) -> TreeNode[DirEntry] | None:
+        to_check = [dtree.root]
+        while to_check:
+            node = to_check.pop()
+            if node.data and node.data.path == path:
+                return node
+            to_check.extend(node.children)
+        return None
+    
+    async def refresh_and_restore_explorer(self, target_path: str | None = None):
+        """Reload node cha để cập nhật explorer mà vẫn giữ trạng thái expand/selected."""
+        dtree = self.query_one("#directory_tree", DirectoryTree)
+
+        # Nếu không truyền target_path thì dùng config.CURRENT_DIR
+        base_path = target_path or config.CURRENT_DIR
+
+        # Tìm node tương ứng với thư mục cha
+        parent_node = self.find_node_by_path(dtree, Path(config.CURRENT_DIR))
+
+        if parent_node:
+            # Reload subtree của node cha
+            await dtree.reload_node(parent_node)
+
+            # Nếu muốn, có thể select node vừa tạo
+            new_node = dtree.get_node(target_path) if target_path else None
+            if new_node:
+                dtree.select_node(new_node)
         
+    
+            
+
     BINDINGS = [
         ("ctrl+f1", "ssh", "SSH"),
         ("f1", "ask_ai", "Help(AI)"),
