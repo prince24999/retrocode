@@ -9,6 +9,7 @@ from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.events import MouseUp
 from textual.widgets import (
+    DirectoryTree,
     Footer,
     Tree
 )
@@ -58,8 +59,8 @@ class RetroCode(App):
     def on_ready(self) -> None:
         """Handle ready event."""
         
-        tree = self.query_one("#explorer", Tree)
-        tree.focus()
+        dtree = self.query_one("#directory_tree", DirectoryTree)
+        dtree.focus()
         self.run_worker(self._startup)
 
     async def _startup(self) -> None:
@@ -149,7 +150,7 @@ class RetroCode(App):
             candidate = os.path.abspath(path)
         else:
             # Nếu muốn luôn lấy root "/" thì:
-            candidate = "/"
+            candidate = config.BASE_DIR
             # Nếu muốn luôn lấy thư mục home của user thì:
             # candidate = os.path.expanduser("~")
 
@@ -168,10 +169,10 @@ class RetroCode(App):
             root_path = self._get_explorer_root_path()
             listing_path = path or root_path
 
-            tree = self.query_one("#explorer", Tree)
-            tree.clear()
+            dtree = self.query_one("#directory_tree", DirectoryTree)
+            dtree.clear()
 
-            root = tree.root
+            root = dtree.root
             root.label = str(root_path)
             root.data = root_path
             root.allow_expand = True
@@ -220,8 +221,8 @@ class RetroCode(App):
 
     async def refresh_and_restore_explorer(self) -> None:
         """Refresh explorer while preserving expanded and selected nodes."""
-        tree = self.query_one("#explorer", Tree)
-        tree.unselect()
+        dtree = self.query_one("#directory_tree", DirectoryTree)
+        dtree.unselect()
         # Lưu trạng thái expand và node được chọn
         expanded_nodes = []
         def collect_expanded(node):
@@ -288,8 +289,8 @@ class RetroCode(App):
         """Handle mouse up event."""
         
         if getattr(event, "clicks", 1) == 2:
-            tree = self.query_one("#explorer", Tree)
-            node = tree.cursor_node
+            dtree = self.query_one("#directory_tree", DirectoryTree)
+            node = dtree.cursor_node
             if node and node.allow_expand:
                 if node.is_expanded:
                     node.collapse()
@@ -532,16 +533,19 @@ class RetroCode(App):
             with Horizontal():
                 with Vertical(id="explorer_panel"):
                     
-                    tree = Tree("Project Explorer", id="explorer")
-                    tree.styles.height = "1fr"
-                    yield tree
-                    
+                    # tree = Tree("Project Explorer", id="explorer")
+                    # tree.styles.height = "1fr"
+                    # yield tree
+                    dtree = DirectoryTree(config.CURRENT_DIR, id="directory_tree")
+                    dtree.styles.height = "1fr"
+                    yield dtree
+
                 c_editor = RegexTextArea.code_editor(
                     language="python",
-                    theme="monokai",
+                    #theme="monokai",
                     show_line_numbers=False,  
                     tab_behavior="indent",
-                    placeholder="/* RetroCode... */",
+                    #placeholder="/* RetroCode... */",
                     id="editor",
                     soft_wrap=True,
                     highlight_cursor_line=True,
@@ -566,8 +570,8 @@ class RetroCode(App):
         """Handle button press events."""
         if event.button.id == "explorer_toggle":
             
-            tree = self.query_one("#explorer", Tree)
-            tree.display = not tree.display  
+            dtree = self.query_one("#directory_tree", DirectoryTree)
+            dtree.display = not dtree.display
         elif event.button.id == "ssh":
             self.notify("SSH menu clicked", title="RetroCode")
         elif event.button.id == "upfolder":
