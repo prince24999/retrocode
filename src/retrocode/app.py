@@ -325,12 +325,13 @@ class RetroCode(App):
 
     def on_tree_node_expanded(self, event) -> None:
         """Handle tree node expansion."""
-        if event.node.data:
-            if self.remote_connected:
-                self.run_worker(self._load_remote_subfolders(event.node))
-            else:
-                if os.path.isdir(event.node.data):
-                    self.run_worker(self._load_local_subfolders(event.node))
+        # if event.node.data:
+        #     if self.remote_connected:
+        #         self.run_worker(self._load_remote_subfolders(event.node))
+        #     else:
+        #         if os.path.isdir(event.node.data):
+        #             self.run_worker(self._load_local_subfolders(event.node))
+        pass
 
     async def _load_local_subfolders(self, node) -> None:
         """Load local subfolders asynchronously."""
