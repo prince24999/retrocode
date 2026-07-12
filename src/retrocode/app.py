@@ -212,9 +212,12 @@ class RetroCode(App):
             return
 
         # Reload subtree của node cha (await để đảm bảo hoàn tất)
+        
         await dtree.reload_node(parent_node)
+        
         dtree.select_node(parent_node)
-        # Không select node mới — kết thúc ở đây
+        parent_node.expand()
+        
         
     BINDINGS = [
         ("ctrl+f1", "ssh", "SSH"),
