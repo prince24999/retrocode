@@ -59,7 +59,8 @@ class RetroCode(App):
                 self.notify(f"Lỗi tạo file! Mã lỗi: {status}", severity="error")
         except Exception as e:
             # Hiện lỗi lên màn hình nếu có crash ngầm
-            self.notify(f"Lỗi hệ thống: {str(e)}", severity="error", timeout=10)
+            #self.notify(f"Lỗi hệ thống: {str(e)}", severity="error", timeout=10)
+            pass
 
     def action_toggle_menu(self) -> None:
         """Mở menu (Đã sửa lại thành đồng bộ để không bị mất menu)."""
@@ -185,7 +186,7 @@ class RetroCode(App):
         return None
 
     async def refresh_and_restore_explorer(self, target_path: str | None = None):
-        """Phương án tối ưu: Kết hợp await nạp dữ liệu và delegate vẽ UI."""
+        """Phương án 1: Khóa luồng xử lý, đợi Worker của Textual chạy xong hoàn toàn."""
         dtree = self.query_one("#directory_tree", DirectoryTree)
         parent_path = Path(config.CURRENT_DIR)
 
@@ -194,38 +195,16 @@ class RetroCode(App):
             await dtree.reload_node(dtree.root)
             return
 
-        # 1. Đợi nạp xong dữ liệu từ ổ đĩa (Hết lỗi AwaitComplete)
-        await dtree.reload_node(node)
-
-        # 2. Định nghĩa hàm delegate để xử lý UI sau khi Textual đã refresh xong
-        def restore_ui():
-            node.expand()
-            dtree.select_node(node)
-            dtree.focus()
-
-        # 3. Ủy quyền cho Textual gọi hàm trên NGAY SAU KHI vẽ xong các node con lên màn hình
-        self.call_after_refresh(restore_ui)
-
-    # async def refresh_and_restore_explorer(self, target_path: str | None = None):
-    #     """Phương án 1: Khóa luồng xử lý, đợi Worker của Textual chạy xong hoàn toàn."""
-    #     dtree = self.query_one("#directory_tree", DirectoryTree)
-    #     parent_path = Path(config.CURRENT_DIR)
-
-    #     node = self.find_node_by_path(dtree, parent_path)
-    #     if node is None:
-    #         await dtree.reload_node(dtree.root)
-    #         return
-
-    #     # reload_node thực chất trả về một đối tượng Worker chạy ngầm
-    #     worker = dtree.reload_node(node)
+        # reload_node thực chất trả về một đối tượng Worker chạy ngầm
+        worker = dtree.reload_node(node)
         
-    #     # KHÓA TẠI ĐÂY: Ép hàm này dừng lại, đợi luồng phụ của Textual nạp đĩa xong 100%
-    #     await worker.wait()
+        # KHÓA TẠI ĐÂY: Ép hàm này dừng lại, đợi luồng phụ của Textual nạp đĩa xong 100%
+        await worker.wait()
 
-    #     # Khi worker đã kết thúc, an tâm thao tác UI
-    #     node.expand()
-    #     dtree.select_node(node)
-    #     dtree.focus()
+        # Khi worker đã kết thúc, an tâm thao tác UI
+        node.expand()
+        dtree.select_node(node)
+        dtree.focus()
                 
     BINDINGS = [
         ("ctrl+f1", "ssh", "SSH"),
