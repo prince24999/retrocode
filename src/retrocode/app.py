@@ -186,34 +186,32 @@ class RetroCode(App):
 
     async def refresh_and_restore_explorer(self, target_path: str | None = None):
         """
-        Reload thư mục config.CURRENT_DIR và khôi phục trạng thái mở rộng bằng cách tìm lại node mới.
+        Nạp dữ liệu mới trực tiếp vào node hiện tại mà không làm mất thực thể node,
+        đảm bảo mở rộng và giữ nguyên vị trí.
         """
         dtree = self.query_one("#directory_tree", DirectoryTree)
         parent_path = Path(config.CURRENT_DIR)
 
-        # 1. Tìm node cũ để ra lệnh reload
-        old_parent_node = self.find_node_by_path(dtree, parent_path)
-
-        if old_parent_node is None:
-            # Nếu không tìm thấy, đành reload từ gốc
+        # Tìm node hiện tại đang hiển thị trên cây
+        node = self.find_node_by_path(dtree, parent_path)
+        if node is None:
             await dtree.reload_node(dtree.root)
             return
 
-        # 2. Tiến hành reload trên node cũ. 
-        # Sau dòng này, Textual sẽ hủy node cũ và tạo node mới cho đường dẫn này.
-        await dtree.reload_node(old_parent_node)
+        # 1. Xóa toàn bộ danh sách con cũ của chính node này (đồng bộ)
+        node.clear()
+
+        # 2. Ép dtree nạp trực tiếp danh sách file mới từ ổ đĩa vào chính node này
+        # Hàm này có await thực sự, đợi đọc ổ đĩa xong mới chạy tiếp
+        await dtree._load_directory(node)
+
+        # 3. Ép trạng thái mở rộng và chọn lại chính node đó
+        node.expand()
+        dtree.select_node(node)
         
-        # 3. Nghỉ một nhịp rất ngắn để Textual hoàn tất việc build lại các Node mới vào cây
-        await asyncio.sleep(0.05)
-
-        # 4. QUAN TRỌNG: Tìm lại node dựa trên parent_path để lấy ID của Node MỚI VỪA SINH RA
-        new_parent_node = self.find_node_by_path(dtree, parent_path)
-
-        if new_parent_node:
-            # 5. Thao tác trên node mới tinh thì UI mới nhận lệnh
-            new_parent_node.expand()
-            dtree.select_node(new_parent_node)
-            dtree.focus()
+        # 4. Yêu cầu dtree vẽ lại giao diện dựa trên cấu trúc dữ liệu mới vừa nạp
+        dtree.refresh()
+        dtree.focus()
         
         
     BINDINGS = [
