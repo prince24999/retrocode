@@ -25,7 +25,7 @@ from retrocode.connect import (
     remote_write_file,
     check_is_sudoer,
 )
-from retrocode.dialogs import SSHDialog
+from retrocode.ssh_dialogs import SSHDialog
 from retrocode.regextextarea import RegexTextArea, make_regex_theme
 from retrocode.retrotoolbar import RetroToolbar
 from retrocode.components import RetroHeader

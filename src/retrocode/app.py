@@ -26,7 +26,7 @@ from retrocode.connect import (
     remote_write_file,
     check_is_sudoer,
 )
-from retrocode.dialogs import SSHDialog
+from retrocode.ssh_dialogs import SSHDialog
 from retrocode.regextextarea import RegexTextArea, make_regex_theme
 from retrocode.retrotoolbar import RetroToolbar
 from retrocode.components import RetroHeader
@@ -111,8 +111,6 @@ class RetroCode(App):
                 setattr(c_editor, "action_retro_paste", self.action_retro_paste)
                 yield c_editor
     
-    
-
     ENABLE_NOTIFICATIONS = True
     CSS_PATH = "style.tcss"
     MOUSE_SUPPORT = True
@@ -139,6 +137,11 @@ class RetroCode(App):
     async def _startup(self) -> None:
         """Handle application startup."""
         dtree = self.query_one("#directory_tree", DirectoryTree)
+        try:  
+            dtree.focus()
+        except Exception:
+            pass
+        
         await dtree.watch_path()
         result = await self.push_screen_wait(SSHDialog())
         if not result:
@@ -161,7 +164,9 @@ class RetroCode(App):
             
             clear_editor(self)
             self.current_file = None
-            self.notify("", title=config.CURRENT_DIR, timeout=60)
+            #self.notify("", title=config.CURRENT_DIR, timeout=60)
+            
+
             return
 
     def on_directory_tree_file_selected(self, event: DirectoryTree.FileSelected) -> None:
@@ -226,7 +231,7 @@ class RetroCode(App):
         ("ctrl+f1", "ssh", "SSH"),
         ("f1", "ask_ai", "Help(AI)"),
         ("f2", "save", "Save"),
-        ("f3", "open", "Open(Show/Hide)"),
+        ("f3", "open_explorer", "Open(Show/Hide)"),
         ("f4", "terminal", "Terminal"),
         ("f5", "copy", "Copy"),
         Binding("f7", "retro_paste", "Paste", priority=True, show=True),
@@ -334,7 +339,7 @@ class RetroCode(App):
         except Exception as e:
             self.notify(f"Error saving {self.current_file}: {e}", title="RetroCode")
 
-    def action_open(self) -> None:
+    def action_open_explorer(self) -> None:
         """Toggle explorer panel visibility."""
         panel = self.query_one("#explorer_panel")
         editor = self.query_one("#editor")
@@ -343,10 +348,18 @@ class RetroCode(App):
             panel.display = False
             editor.styles.width = "100%"   
             editor.styles.margin_left = 0  
+            editor.focus()
         else:
             panel.display = True
             editor.styles.width = "70%"    
             editor.styles.margin_left = None
+            
+            # QUAN TRỌNG: Tìm đúng widget DirectoryTree nằm BÊN TRONG panel để focus
+            try:
+                dtree = self.query_one("#directory_tree")
+                dtree.focus()
+            except Exception:
+                panel.focus()  # Fallback nếu không tìm thấy dtree
 
     def action_terminal(self) -> None:
         """Open terminal (not implemented)."""

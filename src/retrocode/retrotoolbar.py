@@ -16,7 +16,7 @@ class HamburgerIcon(Static):
 
 class ToolbarButton(Static):
 
-    can_focus = True
+    can_focus = False
     """Một widget con đại diện cho một nút trên Toolbar"""
 
     def __init__(self, label: str, key_name: str, action: str):

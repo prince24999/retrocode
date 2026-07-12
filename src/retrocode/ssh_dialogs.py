@@ -104,6 +104,14 @@ class SSHDialog(ModalScreen):
         if button_id == "cancel":
             self.dismiss(None)
 
+    # 1. Thêm Bindings để bắt phím ESC
+    BINDINGS = [
+        ("escape", "cancel_dialog", "Cancel")
+    ]
+    # 2. Định nghĩa action xử lý khi bấm ESC (trả về None tương tự nút Cancel)
+    def action_cancel_dialog(self) -> None:
+        """Đóng dialog khi nhấn ESC."""
+        self.dismiss(None)
 
 class FolderDialog(ModalScreen):
     """Folder selection dialog."""
