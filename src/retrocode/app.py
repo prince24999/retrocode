@@ -185,35 +185,26 @@ class RetroCode(App):
         return None
 
     async def refresh_and_restore_explorer(self, target_path: str | None = None):
-        """
-        Nạp dữ liệu mới trực tiếp vào node hiện tại mà không làm mất thực thể node,
-        đảm bảo mở rộng và giữ nguyên vị trí.
-        """
+        """Phương án 1: Khóa luồng xử lý, đợi Worker của Textual chạy xong hoàn toàn."""
         dtree = self.query_one("#directory_tree", DirectoryTree)
         parent_path = Path(config.CURRENT_DIR)
 
-        # Tìm node hiện tại đang hiển thị trên cây
         node = self.find_node_by_path(dtree, parent_path)
         if node is None:
-            dtree.reload_node(dtree.root)
+            await dtree.reload_node(dtree.root)
             return
 
-        # 1. Xóa toàn bộ danh sách con cũ của chính node này (đồng bộ)
-        #node.clear()
+        # reload_node thực chất trả về một đối tượng Worker chạy ngầm
+        worker = dtree.reload_node(node)
+        
+        # KHÓA TẠI ĐÂY: Ép hàm này dừng lại, đợi luồng phụ của Textual nạp đĩa xong 100%
+        await worker.wait()
 
-        # 2. Ép dtree nạp trực tiếp danh sách file mới từ ổ đĩa vào chính node này
-        # Hàm này có await thực sự, đợi đọc ổ đĩa xong mới chạy tiếp
-        dtree._load_directory(node)
-
-        # 3. Ép trạng thái mở rộng và chọn lại chính node đó
+        # Khi worker đã kết thúc, an tâm thao tác UI
         node.expand()
         dtree.select_node(node)
-        
-        # 4. Yêu cầu dtree vẽ lại giao diện dựa trên cấu trúc dữ liệu mới vừa nạp
-        dtree.refresh()
         dtree.focus()
-        
-        
+                
     BINDINGS = [
         ("ctrl+f1", "ssh", "SSH"),
         ("f1", "ask_ai", "Help(AI)"),
