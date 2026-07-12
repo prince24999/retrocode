@@ -166,9 +166,25 @@ class RetroCode(App):
 
     def on_directory_tree_file_selected(self, event: DirectoryTree.FileSelected) -> None:
         file_path = event.path
+        self.current_file = file_path
         dir_path = Path(file_path).parent   # lấy thư mục chứa file
         config.CURRENT_DIR = dir_path
         self.notify(f"Directory: {config.CURRENT_DIR}", title="RetroCode")
+
+        if self.remote_connected:
+            content = remote_read_file(
+                self.remote_host,
+                self.remote_user,
+                self.remote_pwd,
+                file_path,
+                )
+        else:
+            with open(file_path, "r", encoding="utf-8") as file:
+                content = file.read()
+
+        editor = self.query_one("#editor", RegexTextArea)
+        editor.load_text(content)
+        
 
     def on_directory_tree_directory_selected(self, event: DirectoryTree.DirectorySelected) -> None:
         config.CURRENT_DIR = event.path
