@@ -214,6 +214,7 @@ class RetroCode(App):
         ("f4", "terminal", "Terminal"),
         ("f5", "copy", "Copy"),
         Binding("f7", "retro_paste", "Paste", priority=True, show=True),
+        ("f12", "toggle_menu", "Menu"),
         ("f10", "quit", "Quit"),
     ]
 
