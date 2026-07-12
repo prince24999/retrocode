@@ -211,12 +211,20 @@ class RetroCode(App):
             await dtree.reload_node(dtree.root)
             return
 
-        # Reload subtree của node cha (await để đảm bảo hoàn tất)
-        
+        # 1. Reload subtree của node cha để cập nhật file/folder mới từ ổ đĩa
         await dtree.reload_node(parent_node)
         
-        dtree.select_node(parent_node)
-        parent_node.expand()
+        # 2. Bắt buộc Textual cập nhật lại cấu trúc cây ngay lập tức trước khi can thiệp UI
+        dtree.refresh()
+        
+        # 3. Sử dụng call_after_refresh để đảm bảo node con đã được render xong xuôi
+        # rồi mới tiến hành mở rộng (expand) và chọn (select) node.
+        def restore_ui_state():
+            parent_node.expand()
+            dtree.select_node(parent_node)
+            dtree.focus()
+            
+        self.call_after_refresh(restore_ui_state)
         
         
     BINDINGS = [
