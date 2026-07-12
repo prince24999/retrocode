@@ -37,9 +37,7 @@ from retrocode import config
 class RetroCode(App):
     """Main RetroCode application."""
     async def show_input_dialog(self, option: str):
-        """
-        Mở InputDialog bằng push_screen_wait trên main loop.
-        """
+        """Mở InputDialog bằng push_screen_wait trên main loop."""
         base_path = config.CURRENT_DIR
         self.notify(f"Đang tạo {option} tại {base_path}", title="RetroCode")
 
@@ -60,22 +58,25 @@ class RetroCode(App):
             else:
                 self.notify(f"Lỗi tạo file! Mã lỗi: {status}", severity="error")
         except Exception as e:
-            # Bắt buộc thông báo lỗi ra màn hình để tránh nuốt lỗi khi debug
+            # Hiện lỗi lên màn hình nếu có crash ngầm
             self.notify(f"Lỗi hệ thống: {str(e)}", severity="error", timeout=10)
 
-    async def action_toggle_menu(self) -> None:
-        """Mở menu và chờ đợi kết quả trả về từ menu."""
-        # Chờ menu đóng hoàn toàn và lấy kết quả option được chọn
-        selected_option = await self.push_screen_wait(HamburgerMenu())
-        
-        if not selected_option:
-            return
+    def action_toggle_menu(self) -> None:
+        """Mở menu (Đã sửa lại thành đồng bộ để không bị mất menu)."""
+        async def run_menu():
+            # Chờ menu đóng và lấy kết quả trả về
+            selected_option = await self.push_screen_wait(HamburgerMenu())
+            
+            if not selected_option:
+                return
 
-        if selected_option in ["New Folder", "New File"]:
-            # Gọi trực tiếp hàm show_input_dialog trên cùng một workflow chính
-            await self.show_input_dialog(selected_option)
-        elif selected_option == "Switch Local/SSH":
-            self.notify("Đang chuyển đổi...", title="RetroCode")
+            if selected_option in ["New Folder", "New File"]:
+                await self.show_input_dialog(selected_option)
+            elif selected_option == "Switch Local/SSH":
+                self.notify("Đang chuyển đổi...", title="RetroCode")
+
+        # Đẩy luồng async vào worker của Textual
+        self.run_worker(run_menu())
 
     def compose(self) -> ComposeResult:
         """Compose the application layout."""
