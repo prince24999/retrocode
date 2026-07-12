@@ -203,7 +203,7 @@ class RetroCode(App):
 
         # 2. Ép dtree nạp trực tiếp danh sách file mới từ ổ đĩa vào chính node này
         # Hàm này có await thực sự, đợi đọc ổ đĩa xong mới chạy tiếp
-        await dtree._load_directory(node)
+        dtree._load_directory(node)
 
         # 3. Ép trạng thái mở rộng và chọn lại chính node đó
         node.expand()
