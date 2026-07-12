@@ -5,6 +5,7 @@ import os
 import posixpath
 from os import DirEntry
 from pathlib import Path
+from typing import Optional
 from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.events import MouseUp
@@ -202,9 +203,6 @@ class RetroCode(App):
         dtree.select_node(parent_node)
         # Không select node mới — kết thúc ở đây
         
-    
-            
-
     BINDINGS = [
         ("ctrl+f1", "ssh", "SSH"),
         ("f1", "ask_ai", "Help(AI)"),
