@@ -105,23 +105,9 @@ class HamburgerMenu(ModalScreen):
 
         if option == "Quit":
             self.app.exit()
-
-        elif option in ["New Folder", "New File"]:
-            # Đóng menu trước, rồi schedule coroutine mở dialog trên main loop
-            self.dismiss()
-            # Tạo task để chạy trên event loop chính (không dùng run_worker)
-            asyncio.create_task(self._open_dialog_after_close(option))
-
-        elif option == "Switch Local/SSH":
-            self.app.notify("Đang chuyển đổi...", title="RetroCode")
-            self.dismiss()
-
-    async def _open_dialog_after_close(self, option: str):
-        """
-        Chờ một tick để đảm bảo menu đã đóng, rồi chuyển việc tạo cho app xử lý.
-        """
-        await asyncio.sleep(0)
-        await self.app.show_input_dialog(option)
+        elif option in ["New Folder", "New File", "Switch Local/SSH"]:
+            # Trả hành động được chọn về cho màn hình gọi nó (App) và đóng menu
+            self.dismiss(option)
 
     # --- TÍNH NĂNG MỚI ĐÃ ĐƯỢC THÊM LẠI ---
 

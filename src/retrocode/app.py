@@ -39,7 +39,6 @@ class RetroCode(App):
     async def show_input_dialog(self, option: str):
         """
         Mở InputDialog bằng push_screen_wait trên main loop.
-        Gọi từ HamburgerMenu bằng asyncio.create_task(self.app.show_input_dialog(...))
         """
         base_path = config.CURRENT_DIR
         self.notify(f"Đang tạo {option} tại {base_path}", title="RetroCode")
@@ -59,10 +58,24 @@ class RetroCode(App):
                 self.notify(f"Đã tạo tại {base_path}")
                 await self.refresh_and_restore_explorer(target_path)
             else:
-                self.notify("Lỗi tạo file!", severity="error")
-        except Exception:
-            # tránh raise để không làm rối modal stack
-            pass
+                self.notify(f"Lỗi tạo file! Mã lỗi: {status}", severity="error")
+        except Exception as e:
+            # Bắt buộc thông báo lỗi ra màn hình để tránh nuốt lỗi khi debug
+            self.notify(f"Lỗi hệ thống: {str(e)}", severity="error", timeout=10)
+
+    async def action_toggle_menu(self) -> None:
+        """Mở menu và chờ đợi kết quả trả về từ menu."""
+        # Chờ menu đóng hoàn toàn và lấy kết quả option được chọn
+        selected_option = await self.push_screen_wait(HamburgerMenu())
+        
+        if not selected_option:
+            return
+
+        if selected_option in ["New Folder", "New File"]:
+            # Gọi trực tiếp hàm show_input_dialog trên cùng một workflow chính
+            await self.show_input_dialog(selected_option)
+        elif selected_option == "Switch Local/SSH":
+            self.notify("Đang chuyển đổi...", title="RetroCode")
 
     def compose(self) -> ComposeResult:
         """Compose the application layout."""
@@ -96,8 +109,7 @@ class RetroCode(App):
                 setattr(c_editor, "action_retro_paste", self.action_retro_paste)
                 yield c_editor
     
-    def action_toggle_menu(self) -> None:
-        self.push_screen(HamburgerMenu())
+    
 
     ENABLE_NOTIFICATIONS = True
     CSS_PATH = "style.tcss"
