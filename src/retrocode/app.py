@@ -186,33 +186,34 @@ class RetroCode(App):
 
     async def refresh_and_restore_explorer(self, target_path: str | None = None):
         """
-        Reload thư mục config.CURRENT_DIR và ép giữ nguyên trạng thái mở rộng.
+        Reload thư mục config.CURRENT_DIR và khôi phục trạng thái mở rộng bằng cách tìm lại node mới.
         """
         dtree = self.query_one("#directory_tree", DirectoryTree)
-        
-        # 1. Lấy thẳng Path từ config.CURRENT_DIR (không cần check target_path rườm rà)
         parent_path = Path(config.CURRENT_DIR)
 
-        # 2. Tìm node tương ứng trên cây giao diện
-        parent_node = self.find_node_by_path(dtree, parent_path)
+        # 1. Tìm node cũ để ra lệnh reload
+        old_parent_node = self.find_node_by_path(dtree, parent_path)
 
-        if parent_node is None:
+        if old_parent_node is None:
+            # Nếu không tìm thấy, đành reload từ gốc
             await dtree.reload_node(dtree.root)
             return
 
-        # 3. Ép cờ mở rộng cho node cha trước khi nạp để Textual ghi nhận trạng thái
-        parent_node.expand()
-
-        # 4. Tiến hành reload lại danh sách file/folder con
-        await dtree.reload_node(parent_node)
+        # 2. Tiến hành reload trên node cũ. 
+        # Sau dòng này, Textual sẽ hủy node cũ và tạo node mới cho đường dẫn này.
+        await dtree.reload_node(old_parent_node)
         
-        # 5. Nghỉ một nhịp rất ngắn (0.05 giây) để Event Loop của Textual nạp xong xuôi các node con
+        # 3. Nghỉ một nhịp rất ngắn để Textual hoàn tất việc build lại các Node mới vào cây
         await asyncio.sleep(0.05)
-        
-        # 6. Ép mở rộng ra lại lần nữa và highlight vào chính nó
-        parent_node.expand()
-        dtree.select_node(parent_node)
-        dtree.focus()
+
+        # 4. QUAN TRỌNG: Tìm lại node dựa trên parent_path để lấy ID của Node MỚI VỪA SINH RA
+        new_parent_node = self.find_node_by_path(dtree, parent_path)
+
+        if new_parent_node:
+            # 5. Thao tác trên node mới tinh thì UI mới nhận lệnh
+            new_parent_node.expand()
+            dtree.select_node(new_parent_node)
+            dtree.focus()
         
         
     BINDINGS = [
