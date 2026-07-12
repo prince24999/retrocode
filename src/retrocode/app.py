@@ -195,7 +195,7 @@ class RetroCode(App):
         # Tìm node hiện tại đang hiển thị trên cây
         node = self.find_node_by_path(dtree, parent_path)
         if node is None:
-            await dtree.reload_node(dtree.root)
+            dtree.reload_node(dtree.root)
             return
 
         # 1. Xóa toàn bộ danh sách con cũ của chính node này (đồng bộ)
