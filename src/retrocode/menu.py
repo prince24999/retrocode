@@ -100,6 +100,17 @@ class HamburgerMenu(ModalScreen):
             id="main_menu",
         )
 
+    # 1. Thêm Bindings riêng cho Menu để bắt phím F12 và ESC
+    BINDINGS = [
+        ("f12", "close_menu", "Close"),
+        ("escape", "close_menu", "Close"),
+    ]
+    
+    # 2. Thêm action xử lý đóng menu khi bấm phím tắt
+    def action_close_menu(self) -> None:
+        """Đóng menu khi nhấn F12 hoặc ESC."""
+        self.dismiss(None)
+
     def on_option_list_option_selected(self, event: OptionList.OptionSelected) -> None:
         option = event.option.prompt
 
