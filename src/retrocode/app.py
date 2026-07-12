@@ -199,7 +199,7 @@ class RetroCode(App):
             return
 
         # 1. Xóa toàn bộ danh sách con cũ của chính node này (đồng bộ)
-        node.clear()
+        #node.clear()
 
         # 2. Ép dtree nạp trực tiếp danh sách file mới từ ổ đĩa vào chính node này
         # Hàm này có await thực sự, đợi đọc ổ đĩa xong mới chạy tiếp
