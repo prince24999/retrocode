@@ -68,6 +68,16 @@ class InputDialog(ModalScreen):
     def action_cancel_dialog(self) -> None:
         """Đóng dialog khi nhấn ESC."""
         self.dismiss(None)
+
+    def on_key(self, event) -> None:
+            """Nếu phím bấm không nằm trong danh sách BINDINGS của tôi, 
+            chặn đứng nó lại, không cho trôi về App."""
+            # Kiểm tra xem phím bấm có nằm trong bindings của chính Screen này không
+            if event.key not in [b.key for b in self._bindings.bindings]:
+                # Ngăn chặn sự kiện truyền ngược lên các tầng trên (App)
+                event.stop() 
+                event.prevent_default()
+
     def on_mount(self) -> None:
         """Focus input khi dialog hiện để Enter gửi Input.Submitted."""
         try:
@@ -135,3 +145,12 @@ class HamburgerMenu(ModalScreen):
         option_list = self.query_one("#main_menu", OptionList)
         if not option_list.region.contains(event.x, event.y):
             self.dismiss()
+
+    def on_key(self, event) -> None:
+            """Nếu phím bấm không nằm trong danh sách BINDINGS của tôi, 
+            chặn đứng nó lại, không cho trôi về App."""
+            # Kiểm tra xem phím bấm có nằm trong bindings của chính Screen này không
+            if event.key not in [b.key for b in self._bindings.bindings]:
+                # Ngăn chặn sự kiện truyền ngược lên các tầng trên (App)
+                event.stop() 
+                event.prevent_default()
