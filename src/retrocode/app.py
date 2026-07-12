@@ -186,14 +186,11 @@ class RetroCode(App):
 
     async def refresh_and_restore_explorer(self, target_path: str | None = None):
         """
-        Reload subtree của thư mục cha (nếu target_path được truyền) hoặc của config.CURRENT_DIR.
-        Không select node mới.
+        Reload subtree của thư mục cha và ép mở rộng trở lại.
         """
         dtree = self.query_one("#directory_tree", DirectoryTree)
-
         base_dir = Path(config.CURRENT_DIR)
 
-        # Nếu truyền target_path, lấy parent để reload
         parent_path = base_dir
         if target_path:
             try:
@@ -207,24 +204,23 @@ class RetroCode(App):
         parent_node = self.find_node_by_path(dtree, parent_path)
 
         if parent_node is None:
-            # fallback: reload root nếu không tìm thấy node parent
             await dtree.reload_node(dtree.root)
             return
 
-        # 1. Reload subtree của node cha để cập nhật file/folder mới từ ổ đĩa
+        # 1. Ép trạng thái mở rộng cho node cha TRƯỚC khi reload 
+        # (Để Textual biết nó cần phải giữ trạng thái này)
+        parent_node.expand()
+
+        # 2. Tiến hành reload
         await dtree.reload_node(parent_node)
         
-        # 2. Bắt buộc Textual cập nhật lại cấu trúc cây ngay lập tức trước khi can thiệp UI
-        dtree.refresh()
+        # 3. Chờ một khoảng thời gian cực ngắn (0.05s) để Worker nạp file thực sự chạy xong
+        await asyncio.sleep(0.05)
         
-        # 3. Sử dụng call_after_refresh để đảm bảo node con đã được render xong xuôi
-        # rồi mới tiến hành mở rộng (expand) và chọn (select) node.
-        def restore_ui_state():
-            parent_node.expand()
-            dtree.select_node(parent_node)
-            dtree.focus()
-            
-        self.call_after_refresh(restore_ui_state)
+        # 4. Ép node cha mở ra một lần nữa và select nó
+        parent_node.expand()
+        dtree.select_node(parent_node)
+        dtree.focus()
         
         
     BINDINGS = [
