@@ -60,6 +60,14 @@ class InputDialog(ModalScreen):
                 SmallButton("Cancel", variant="default", id="cancel_btn"),
             )
 
+    # 1. Thêm Bindings để bắt phím ESC
+    BINDINGS = [
+        ("escape", "cancel_dialog", "Cancel"),
+    ]
+    # 2. Định nghĩa action xử lý khi bấm ESC (trả về None tương tự nút Cancel)
+    def action_cancel_dialog(self) -> None:
+        """Đóng dialog khi nhấn ESC."""
+        self.dismiss(None)
     def on_mount(self) -> None:
         """Focus input khi dialog hiện để Enter gửi Input.Submitted."""
         try:
@@ -105,7 +113,7 @@ class HamburgerMenu(ModalScreen):
         ("f12", "close_menu", "Close"),
         ("escape", "close_menu", "Close"),
     ]
-    
+
     # 2. Thêm action xử lý đóng menu khi bấm phím tắt
     def action_close_menu(self) -> None:
         """Đóng menu khi nhấn F12 hoặc ESC."""
