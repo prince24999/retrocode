@@ -147,10 +147,26 @@ class HamburgerMenu(ModalScreen):
             self.dismiss()
 
     def on_key(self, event) -> None:
-            """Nếu phím bấm không nằm trong danh sách BINDINGS của tôi, 
-            chặn đứng nó lại, không cho trôi về App."""
-            # Kiểm tra xem phím bấm có nằm trong bindings của chính Screen này không
-            if event.key not in self._bindings.key_to_bindings:
-                # Ngăn chặn sự kiện truyền ngược lên các tầng trên (App)
-                event.stop() 
-                event.prevent_default()
+        """Chỉ cho phép phím của Dialog và các phím điều hướng hệ thống hoạt động, 
+        còn lại chặn đứng không cho trôi về App."""
+        
+        # Danh sách các phím hệ thống bắt buộc phải thả ra cho Widget con xử lý
+        allowed_keys = {
+            "up", "down", "enter"
+        }
+        
+        # 1. Nếu là phím nằm trong BINDINGS của Dialog (ESC, F12...) -> Cho qua
+        if event.key in self._bindings.key_to_bindings:
+            return
+            
+        # 2. Nếu là các phím điều hướng hệ thống ở trên -> Cho qua
+        if event.key in allowed_keys:
+            return
+            
+        # 3. Nếu người dùng đang gõ chữ/số thông thường (Textual ký hiệu là "char:...") -> Cho qua
+        if event.key.startswith("char:"):
+            return
+
+        # Còn lại (F1->F10, Ctrl+..., Alt+... của tầng App) -> Khóa chết tại đây!
+        event.stop()
+        event.prevent_default()
