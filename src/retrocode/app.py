@@ -185,7 +185,7 @@ class RetroCode(App):
         return None
 
     async def refresh_and_restore_explorer(self, target_path: str | None = None):
-        """Phương án 1: Khóa luồng xử lý, đợi Worker của Textual chạy xong hoàn toàn."""
+        """Phương án 1 (Đã sửa lỗi): Đợi AwaitComplete của Textual chạy xong hoàn toàn."""
         dtree = self.query_one("#directory_tree", DirectoryTree)
         parent_path = Path(config.CURRENT_DIR)
 
@@ -194,17 +194,17 @@ class RetroCode(App):
             await dtree.reload_node(dtree.root)
             return
 
-        # reload_node thực chất trả về một đối tượng Worker chạy ngầm
-        worker = dtree.reload_node(node)
+        # reload_node trả về một đối tượng AwaitComplete
+        await_node_ready = dtree.reload_node(node)
         
-        # KHÓA TẠI ĐÂY: Ép hàm này dừng lại, đợi luồng phụ của Textual nạp đĩa xong 100%
-        await worker.wait()
+        # KHÓA TẠI ĐÂY: await trực tiếp đối tượng này để đợi giao diện nạp xong 100%
+        await await_node_ready
 
-        # Khi worker đã kết thúc, an tâm thao tác UI
+        # Khi mọi thứ đã nạp xong xuôi, tiến hành xử lý UI
         node.expand()
         dtree.select_node(node)
         dtree.focus()
-                
+
     BINDINGS = [
         ("ctrl+f1", "ssh", "SSH"),
         ("f1", "ask_ai", "Help(AI)"),
