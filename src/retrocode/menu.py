@@ -62,7 +62,7 @@ class InputDialog(ModalScreen):
 
     # 1. Thêm Bindings để bắt phím ESC
     BINDINGS = [
-        ("escape", "cancel_dialog", "Cancel"),
+        ("escape", "cancel_dialog", "Cancel")
     ]
     # 2. Định nghĩa action xử lý khi bấm ESC (trả về None tương tự nút Cancel)
     def action_cancel_dialog(self) -> None:
@@ -70,13 +70,30 @@ class InputDialog(ModalScreen):
         self.dismiss(None)
 
     def on_key(self, event) -> None:
-            """Nếu phím bấm không nằm trong danh sách BINDINGS của tôi, 
-            chặn đứng nó lại, không cho trôi về App."""
-            # Kiểm tra xem phím bấm có nằm trong bindings của chính Screen này không
-            if event.key not in self._bindings.key_to_bindings:
-                # Nuốt chửng sự kiện, không cho lan truyền lên tầng App cha
-                event.stop() 
-                event.prevent_default()
+        """Chặn phím tắt của App trôi lên, nhưng cho phép phím của Dialog và nhập liệu hoạt động."""
+        
+        # 1. Nếu là phím nằm trong BINDINGS của Dialog (như escape) -> Cho qua luôn
+        if event.key in self._bindings.key_to_bindings:
+            return
+            
+        # 2. Danh sách các phím chức năng/hệ thống bắt buộc phải thả ra cho ô Input xử lý
+        allowed_keys = {
+            "enter", "return",          # Phím Enter để submit form
+            "backspace", "delete",      # Phím xóa chữ
+            "left", "right",            # Phím di chuyển con trỏ trong ô nhập liệu
+            "home", "end",              # Phím nhảy về đầu/cuối dòng text
+            "tab", "shift+tab"          # Phím chuyển focus giữa Input và Button
+        }
+        if event.key in allowed_keys:
+            return
+            
+        # 3. Nếu là phím gõ ký tự bình thường (Textual ký hiệu là "char:a", "char:1"...) -> Cho qua để gõ chữ
+        if event.key.startswith("char:"):
+            return
+
+        # Còn lại (F1 -> F12, Ctrl+..., Alt+... từ tầng App cha) -> Khóa chết tại đây!
+        event.stop()
+        event.prevent_default()
 
     def on_mount(self) -> None:
         """Focus input khi dialog hiện để Enter gửi Input.Submitted."""
