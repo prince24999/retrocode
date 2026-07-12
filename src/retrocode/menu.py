@@ -4,10 +4,7 @@ from textual.widgets import OptionList, Input, Static
 from textual.containers import Vertical, Horizontal
 from textual.app import ComposeResult
 from textual.events import Click
-from retrocode import config
-from retrocode.command_factory import CommandFactory
 from retrocode.small_button import SmallButton
-import posixpath, os
 import asyncio
 
 
@@ -121,37 +118,10 @@ class HamburgerMenu(ModalScreen):
 
     async def _open_dialog_after_close(self, option: str):
         """
-        Chờ một tick để đảm bảo menu đã đóng, rồi mở dialog bằng push_screen_wait
-        trên event loop chính. Điều này tránh modal stack bị lệch khi dùng Enter.
+        Chờ một tick để đảm bảo menu đã đóng, rồi chuyển việc tạo cho app xử lý.
         """
-        # Nhường event loop để menu thực sự đóng
         await asyncio.sleep(0)
-        await self.show_input_dialog(option)
-
-    async def show_input_dialog(self, option: str):
-        # Dùng root cố định của explorer, không dùng đường dẫn đang chọn.
-        base_path = config.CURRENT_DIR
-        self.app.notify(f"Đang tạo {option} tại {base_path}", title="RetroCode")
-        try:
-            # push_screen_wait phải chạy trên main loop — ở đây đảm bảo bằng create_task + sleep(0)
-            result = await self.app.push_screen_wait(InputDialog(f"{option} Name"))
-
-            if result:
-                path_mod = posixpath if getattr(self.app, "remote_connected", False) else os.path
-                target_path = path_mod.join(base_path, result)
-
-                action = "mkdir" if option == "New Folder" else "touch"
-                status = CommandFactory.run_action(action, target_path, self.app)
-
-                if status == 0:
-                    self.app.notify(f"Đã tạo tại {base_path}")
-                    # truyền target_path để reload node cha cụ thể nếu cần
-                    await self.app.refresh_and_restore_explorer(target_path)
-                else:
-                    self.app.notify("Lỗi tạo file!", severity="error")
-        except Exception:
-            # Không re-raise để tránh làm rối modal stack; có thể log nếu cần
-            pass
+        await self.app.show_input_dialog(option)
 
     # --- TÍNH NĂNG MỚI ĐÃ ĐƯỢC THÊM LẠI ---
 

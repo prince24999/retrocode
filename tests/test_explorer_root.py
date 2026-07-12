@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from retrocode import config
 from retrocode.app import RetroCode
+from retrocode.menu import HamburgerMenu
 
 
 class DummyNode:
@@ -34,6 +35,17 @@ class DummyTree:
 
     def clear(self):
         self.root = DummyNode()
+
+
+class DummyApp:
+    def __init__(self):
+        self.called = []
+
+    async def show_input_dialog(self, option):
+        self.called.append(option)
+
+    async def push_screen_wait(self, *args, **kwargs):
+        raise AssertionError("menu should delegate to app")
 
 
 class ExplorerRootTests(unittest.TestCase):
@@ -81,6 +93,15 @@ class ExplorerRootTests(unittest.TestCase):
 
         self.assertEqual(root, "/home/vp")
         self.assertEqual(config.CURRENT_DIR, "/home/vp")
+
+    def test_open_dialog_delegates_to_app_handler(self):
+        menu = HamburgerMenu()
+        app = DummyApp()
+        menu.app = app
+
+        asyncio.run(menu._open_dialog_after_close("New Folder"))
+
+        self.assertEqual(app.called, ["New Folder"])
 
 
 if __name__ == "__main__":
