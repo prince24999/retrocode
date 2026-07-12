@@ -73,8 +73,8 @@ class InputDialog(ModalScreen):
             """Nếu phím bấm không nằm trong danh sách BINDINGS của tôi, 
             chặn đứng nó lại, không cho trôi về App."""
             # Kiểm tra xem phím bấm có nằm trong bindings của chính Screen này không
-            if event.key not in [b.key for b in self._bindings.bindings]:
-                # Ngăn chặn sự kiện truyền ngược lên các tầng trên (App)
+            if event.key not in self._bindings.key_to_bindings:
+                # Nuốt chửng sự kiện, không cho lan truyền lên tầng App cha
                 event.stop() 
                 event.prevent_default()
 
@@ -150,7 +150,7 @@ class HamburgerMenu(ModalScreen):
             """Nếu phím bấm không nằm trong danh sách BINDINGS của tôi, 
             chặn đứng nó lại, không cho trôi về App."""
             # Kiểm tra xem phím bấm có nằm trong bindings của chính Screen này không
-            if event.key not in [b.key for b in self._bindings.bindings]:
+            if event.key not in self._bindings.key_to_bindings:
                 # Ngăn chặn sự kiện truyền ngược lên các tầng trên (App)
                 event.stop() 
                 event.prevent_default()
