@@ -135,14 +135,21 @@ class RetroCode(App):
         self.run_worker(self._startup)
 
     async def _startup(self) -> None:
-        """Handle application startup."""
+        """Chỉ chạy một lần duy nhất khi ứng dụng startup."""
         dtree = self.query_one("#directory_tree", DirectoryTree)
         try:  
             dtree.focus()
         except Exception:
             pass
         
-        await dtree.watch_path()
+        # Chỉ nạp đường dẫn ở đây một lần duy nhất lúc mở app
+        await dtree.watch_path() 
+        
+        # Gọi hàm xử lý SSH Dialog độc lập
+        await self.handle_ssh_connection()
+
+    async def handle_ssh_connection(self) -> None:
+        """Hàm chuyên trách xử lý đóng/mở/ngắt kết nối SSH."""
         result = await self.push_screen_wait(SSHDialog())
         if not result:
             return
@@ -164,10 +171,15 @@ class RetroCode(App):
             
             clear_editor(self)
             self.current_file = None
-            #self.notify("", title=config.CURRENT_DIR, timeout=60)
             
-
+            # Nếu muốn DirectoryTree chuyển về thư mục local mặc định khi disconnect, 
+            # bạn có thể đổi path của dtree ở đây, ví dụ:
+            # dtree = self.query_one("#directory_tree", DirectoryTree)
+            # dtree.path = default_path
+            
             return
+
+    
 
     def on_directory_tree_file_selected(self, event: DirectoryTree.FileSelected) -> None:
         file_path = event.path
@@ -228,13 +240,14 @@ class RetroCode(App):
         dtree.focus()
                 
     BINDINGS = [
-        ("ctrl+f1", "ssh", "SSH"),
+        ("ctrl+f11", "ssh", "SSH"),
         ("f1", "ask_ai", "Help(AI)"),
         ("f2", "save", "Save"),
         ("f3", "open_explorer", "Open(Show/Hide)"),
         ("f4", "terminal", "Terminal"),
         ("f5", "copy", "Copy"),
-        Binding("f7", "retro_paste", "Paste", priority=True, show=True),
+        #Binding("f7", "retro_paste", "Paste", priority=True, show=True),
+        ("f7", "retro_paste", "Paste"),
         ("f12", "toggle_menu", "Menu"),
         ("f10", "quit", "Quit"),
     ]
@@ -254,9 +267,9 @@ class RetroCode(App):
         """Handle mount event."""
         self.query_one("#editor").focus()
 
-    RegexTextArea.BINDINGS.append(
-        Binding("f7", "retro_paste", "Paste", priority=True, show=True)
-    )
+    # RegexTextArea.BINDINGS.append(
+    #     Binding("f7", "retro_paste", "Paste", priority=True, show=True)
+    # )
 
     def action_retro_paste(self) -> None:
         """Paste text from clipboard into editor."""
@@ -306,8 +319,8 @@ class RetroCode(App):
 
 
     def action_ssh(self) -> None:
-        """Show SSH connection dialog."""
-        self.run_worker(self._startup)
+        """Bấm Ctrl+F11 sẽ gọi thẳng vào hàm xử lý Dialog, không đụng tới dtree.watch_path() nữa."""
+        self.run_worker(self.handle_ssh_connection)
 
     def action_ask_ai(self) -> None:
         """Call AI assistance (not implemented)."""

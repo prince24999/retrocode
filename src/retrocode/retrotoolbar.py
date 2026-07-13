@@ -8,7 +8,7 @@ class HamburgerIcon(Static):
     can_focus = False
 
     def render(self) -> str:
-        return " ☰ "
+        return " >>> "
 
     def on_click(self) -> None:
         self.app.action_toggle_menu()
@@ -83,10 +83,12 @@ class RetroToolbar(Horizontal):
     def compose(self):
         # Dùng class mới thay vì Static thuần túy
         yield HamburgerIcon(id="hamburger")
-        yield ToolbarButton("SSH", "^F1", "ssh")
+        
         yield ToolbarButton("Help", "F1", "ask_ai")
         yield ToolbarButton("Save", "F2", "save")
-        yield ToolbarButton("Open", "F3", "open")
+        yield ToolbarButton("Open", "F3", "open_explorer")
         yield ToolbarButton("Copy", "F5", "copy")
         yield ToolbarButton("Paste", "F7", "retro_paste")
         yield ToolbarButton("Quit", "F10", "quit")
+        yield ToolbarButton("SSH", "^F11", "ssh")
+        yield ToolbarButton("Menu", "F12", "toggle_menu")
