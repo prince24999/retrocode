@@ -8,7 +8,7 @@ class HamburgerIcon(Static):
     can_focus = False
 
     def render(self) -> str:
-        return " >>> "
+        return " >> "
 
     def on_click(self) -> None:
         self.app.action_toggle_menu()
