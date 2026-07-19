@@ -36,6 +36,8 @@ from retrocode import config
 
 from retrocode.connect import remote_listdir  # Import hàm quét từ file connect.py của bạn
 
+import pathlib
+
 class RetroDirectoryTree(DirectoryTree):
     """DirectoryTree tùy biến hỗ trợ cả Local và kết nối SSH từ xa."""
 
@@ -44,22 +46,19 @@ class RetroDirectoryTree(DirectoryTree):
         super().__init__(Path(path) if not config.REMOTE_CONNECTED else path, *args, **kwargs)
 
     def switch_to_remote(self, target_path: str) -> None:
-        """Hàm tự chế để ép cây chuyển sang môi trường SSH an toàn."""
-        # Giả lập một Path object tương thích tuyệt đối với pathlib hệ thống bằng __fspath__
-        class RemotePathFake:
-            def __init__(self, p):
-                self.p = p
-            @property
-            def name(self):
-                return posixpath.basename(self.p) or self.p
-            def __fspath__(self):
-                return self.p
-            def __str__(self):
-                return self.p
+        """Hàm ép cây chuyển sang môi trường SSH dùng PurePosixPath chuẩn hóa."""
+        # Sử dụng PurePosixPath xịn của Python để né hoàn toàn lỗi crash trên Linux/Mac
+        remote_path_obj = pathlib.PurePosixPath(target_path)
+        
+        self.path = remote_path_obj
+        
+        # Giả lập data cho root node đúng chuẩn Textual mong đợi
+        class RemoteEntry:
+            def __init__(self, p, d):
+                self.path = p
+                self.is_dir = d
 
-        self.path = target_path
-        # Gán data cho root node
-        self.root.data = type('RemoteEntry', (), {'path': RemotePathFake(target_path), 'is_dir': True})()
+        self.root.data = RemoteEntry(remote_path_obj, True)
         self.run_worker(self.reload_node(self.root))
 
     def load_directory(self, node) -> None:
@@ -67,14 +66,17 @@ class RetroDirectoryTree(DirectoryTree):
         
         # 1. NẾU ĐANG TRONG MÔI TRƯỜNG KẾT NỐI SSH
         if config.REMOTE_CONNECTED:
+            # Ép về chuỗi string chuẩn Unix để gửi đi qua lệnh SSH
             if node.data and hasattr(node.data, "path"):
                 remote_path = str(node.data.path)
             else:
                 remote_path = str(node.data) if node.data else "/"
 
+            # Xóa các node con cũ để tránh trùng lặp khi nạp lại
             node._children.clear()
 
             try:
+                # Gọi hàm từ file connect.py để lấy danh sách file/thư mục từ xa
                 items = remote_listdir(
                     self.app.remote_host,
                     self.app.remote_user,
@@ -82,26 +84,18 @@ class RetroDirectoryTree(DirectoryTree):
                     remote_path
                 )
 
-                # Bổ sung __fspath__ để nuốt trọn bộ kiểm tra của pathlib
-                class RemotePathFake:
-                    def __init__(self, p):
-                        self.p = p
-                    @property
-                    def name(self):
-                        return posixpath.basename(self.p) or self.p
-                    def __fspath__(self):
-                        return self.p
-                    def __str__(self):
-                        return self.p
-
                 class RemoteEntry:
                     def __init__(self, p, d):
-                        self.path = RemotePathFake(p)
+                        self.path = p  # Đây là một object PurePosixPath xịn
                         self.is_dir = d
 
                 for item, is_dir in items:
-                    item_path = posixpath.join(remote_path, item)
-                    entry = RemoteEntry(item_path, is_dir)
+                    # Nối đường dẫn dạng Linux bằng posixpath
+                    item_path_str = posixpath.join(remote_path, item)
+                    # Bọc lại bằng PurePosixPath để vừa lòng bộ lọc của Textual
+                    remote_item_obj = pathlib.PurePosixPath(item_path_str)
+                    
+                    entry = RemoteEntry(remote_item_obj, is_dir)
                     node.add(item, data=entry, allow_expand=is_dir)
 
             except Exception as e:
