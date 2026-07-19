@@ -41,6 +41,33 @@ import posixpath
 from textual import work
 from textual.widgets import DirectoryTree
 
+class RemotePath(pathlib.PurePosixPath):
+    _is_dir: bool = False
+
+    def __new__(cls, *args, **kwargs):
+        is_dir = kwargs.pop("is_dir", None)
+        self = super().__new__(cls, *args)
+        if is_dir is not None:
+            self._is_dir = is_dir
+        elif len(args) == 1 and isinstance(args[0], RemotePath):
+            self._is_dir = args[0]._is_dir
+        return self
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args)
+
+    def is_dir(self) -> bool:
+        return self._is_dir
+
+    def is_file(self) -> bool:
+        return not self._is_dir
+
+    def resolve(self, strict=False):
+        return self
+
+    def expanduser(self):
+        return self
+
 class RetroDirectoryTree(DirectoryTree):
     """DirectoryTree tùy biến hỗ trợ cả Local và kết nối SSH từ xa."""
 
@@ -66,30 +93,11 @@ class RetroDirectoryTree(DirectoryTree):
                     remote_path
                 )
 
-                # Giả lập một class Path-like gọn nhẹ, vừa đủ các thuộc tính Textual cần
-                # Nó cần `.name` để hiển thị trên cây, và chính nó sẽ được nhét vào DirEntry(path)
-                class RemotePath:
-                    def __init__(self, full_path, name, is_directory):
-                        self.path = pathlib.PurePosixPath(full_path) # Textual mong đợi một đối tượng Path
-                        self.name = name
-                        self._is_dir = is_directory
-
-                    def is_dir(self):
-                        return self._is_dir
-
-                    def is_file(self):
-                        return not self._is_dir
-
-                    # Textual có thể gọi repr() để debug hoặc hiển thị
-                    def __repr__(self):
-                        return f"<RemotePath path='{self.path}' is_dir={self._is_dir}>"
-
-
                 content = []
                 for item, is_dir in items:
                     item_path_str = posixpath.join(remote_path, item)
                     # Tạo object giả lập đường dẫn từ xa
-                    remote_obj = RemotePath(item_path_str, item, is_dir)
+                    remote_obj = RemotePath(item_path_str, is_dir=is_dir)
                     content.append(remote_obj)
 
                 # Trả về một list đúng chuẩn iterable để Textual tự lặp và render
@@ -104,23 +112,16 @@ class RetroDirectoryTree(DirectoryTree):
 
     def switch_to_remote(self, target_path: str) -> None:
         """Hàm ép cây chuyển sang môi trường SSH an toàn."""
-        remote_path_obj = pathlib.PurePosixPath(target_path)
+        self.PATH = RemotePath
+        remote_path_obj = RemotePath(target_path, is_dir=True)
 
         # Cập nhật thuộc tính path của widget
         self.path = remote_path_obj
 
         # Thiết lập data tối thiểu cho root node để Textual không bị bỡ ngỡ
-        class RemoteRootEntry:
-            def __init__(self, p):
-                self.path = p
-                self.name = posixpath.basename(p) or p # Thêm name để hiển thị đúng trên root node
-            def is_dir(self):
-                return True
-            def is_file(self):
-                return False
-
         self.root.label = posixpath.basename(target_path) or target_path
-        self.root.data = RemoteRootEntry(remote_path_obj)
+        from textual.widgets._directory_tree import DirEntry
+        self.root.data = DirEntry(remote_path_obj)
 
         # Gọi hàm reload chính thống của Textual để nó tự kích hoạt Worker quét thư mục
         self.reload()
@@ -167,6 +168,7 @@ class RetroCode(App):
                 await self.show_input_dialog(selected_option)
             elif selected_option == "Switch Local/SSH":
                 self.notify("Đang chuyển đổi...", title="RetroCode")
+                await self.handle_ssh_connection()
 
         # Đẩy luồng async vào worker của Textual
         self.run_worker(run_menu())
@@ -267,6 +269,7 @@ class RetroCode(App):
             self.current_file = None
 
             # Tự động trỏ cây thư mục về lại Local ban đầu và reload
+            dtree.PATH = pathlib.Path
             dtree.path = config.BASE_DIR
             return
 
@@ -372,7 +375,7 @@ class RetroCode(App):
     async def refresh_and_restore_explorer(self, target_path: str | None = None):
         """Phương án 1: Khóa luồng xử lý, đợi Worker của Textual chạy xong hoàn toàn."""
         dtree = self.query_one("#directory_tree", DirectoryTree)
-        parent_path = Path(config.CURRENT_DIR)
+        parent_path = dtree.PATH(config.CURRENT_DIR)
 
         node = self.find_node_by_path(dtree, parent_path)
         if node is None:
