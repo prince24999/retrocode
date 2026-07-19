@@ -45,14 +45,14 @@ class RetroDirectoryTree(DirectoryTree):
         self._initial_raw_path = str(path)
         super().__init__(Path(path) if not config.REMOTE_CONNECTED else path, *args, **kwargs)
 
-    def _watch_path(self, path: Path) -> None:
-        """Ghi đè hàm watcher nội bộ của Textual để chặn đứng việc tự động nạp lại Local."""
+    def watch_path(self, *args, **kwargs) -> None:
+        """Ghi đè hàm watch gốc của Textual để chặn đứng việc tự động nạp lại Local."""
         if config.REMOTE_CONNECTED:
-            # Ngăn không cho Textual tự ý quét đĩa Local khi đang ở chế độ SSH
+            # Khi đang ở chế độ SSH, khóa chặt không cho cơ chế tự động quét đĩa Local chạy
             return
         else:
-            # Nếu là Local thì trả lại quyền cho hệ thống chạy bình thường
-            super()._watch_path(path)
+            # Nếu ở Local, trả lại quyền cho Textual tự động cập nhật
+            super().watch_path(*args, **kwargs)
 
     def switch_to_remote(self, target_path: str) -> None:
         """Hàm ép cây chuyển sang môi trường SSH và kích hoạt render bắt buộc."""
