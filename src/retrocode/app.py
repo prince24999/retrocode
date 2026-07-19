@@ -100,10 +100,10 @@ class RetroDirectoryTree(DirectoryTree):
     def switch_to_remote(self, target_path: str) -> None:
         """Hàm ép cây chuyển sang môi trường SSH an toàn."""
         remote_path_obj = pathlib.PurePosixPath(target_path)
-        
+
         # Cập nhật thuộc tính path của widget
         self.path = remote_path_obj
-        
+
         # Thiết lập data tối thiểu cho root node để Textual không bị bỡ ngỡ
         class RemoteRootEntry:
             def __init__(self, p):
@@ -113,7 +113,7 @@ class RetroDirectoryTree(DirectoryTree):
 
         self.root.label = posixpath.basename(target_path) or target_path
         self.root.data = RemoteRootEntry(remote_path_obj)
-        
+
         # Gọi hàm reload chính thống của Textual để nó tự kích hoạt Worker quét thư mục
         self.reload()
 class RetroCode(App):
@@ -252,7 +252,7 @@ class RetroCode(App):
             # Cập nhật trạng thái config tập trung về LOCAL
             config.REMOTE_CONNECTED = False
             config.CURRENT_DIR = config.BASE_DIR
-            
+
             self.notify(f"Opening local directory: {config.BASE_DIR}", title="RetroCode")
 
             clear_editor(self)
@@ -317,17 +317,17 @@ class RetroCode(App):
                 dtree.switch_to_remote(target_path)
             except Exception as e:
                 self.notify(f"Error accessing remote shell: {e}", title="RetroCode")
-    
+
     def on_directory_tree_file_selected(self, event: DirectoryTree.FileSelected) -> None:
         file_path = str(event.path) # Đảm bảo đường dẫn là chuỗi string
         self.current_file = file_path
-        
+
         # Lấy thư mục chứa file để cập nhật config
         if config.REMOTE_CONNECTED:
             dir_path = posixpath.dirname(file_path)
         else:
             dir_path = str(Path(file_path).parent)
-            
+
         config.CURRENT_DIR = dir_path
         self.notify(f"Directory: {config.CURRENT_DIR}", title="RetroCode")
 
