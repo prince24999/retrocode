@@ -33,9 +33,10 @@ from retrocode.utils import clear_editor, safe_copy, safe_paste
 from retrocode.menu import HamburgerMenu
 from retrocode import config
 
+
 class RetroCode(App):
     """Main RetroCode application."""
-    
+
     def action_toggle_menu(self) -> None:
         self.push_screen(HamburgerMenu())
 
@@ -58,7 +59,7 @@ class RetroCode(App):
 
     def on_ready(self) -> None:
         """Handle ready event."""
-        
+
         dtree = self.query_one("#directory_tree", DirectoryTree)
         dtree.focus()
         self.run_worker(self._startup)
@@ -79,14 +80,15 @@ class RetroCode(App):
                 self.is_sudoer = False
                 self.update_ssh_status(False)
                 self.notify("Disconnected from SSH.", title="RetroCode")
-            
+
             default_path = config.BASE_DIR
-            self.notify(f"Opening local directory: {default_path}", title="RetroCode")
+            self.notify(
+                f"Opening local directory: {default_path}", title="RetroCode")
             self._initialize_explorer_root(default_path)
             self.current_path = default_path
             self.current_view_path = default_path
             await self.populate_explorer(default_path)
-            
+
             clear_editor(self)
             self.current_file = None
             return
@@ -99,7 +101,8 @@ class RetroCode(App):
                 self.remote_pwd = None
                 self.ssh_creds = None
                 self.is_sudoer = False
-                self.notify("Disconnected from the previous SSH session.", title="RetroCode")
+                self.notify(
+                    "Disconnected from the previous SSH session.", title="RetroCode")
 
             creds = result
             self.notify("Connecting to SSH...", title="RetroCode")
@@ -117,14 +120,17 @@ class RetroCode(App):
             self.remote_user = creds["user"]
             self.remote_pwd = creds["pwd"]
             self.ssh_creds = creds
-            
-            self.is_sudoer = check_is_sudoer(self.remote_host, self.remote_user, self.remote_pwd)
-            
+
+            self.is_sudoer = check_is_sudoer(
+                self.remote_host, self.remote_user, self.remote_pwd)
+
             if self.is_sudoer:
-                self.notify(f"SSH successful! User {creds['user']} has SUDO privileges 🔥", title="RetroCode")
+                self.notify(
+                    f"SSH successful! User {creds['user']} has SUDO privileges 🔥", title="RetroCode")
             else:
-                self.notify(f"SSH successful! User {creds['user']} is a regular user 🔒", title="RetroCode")
-            
+                self.notify(
+                    f"SSH successful! User {creds['user']} is a regular user 🔒", title="RetroCode")
+
             self.update_ssh_status(True, creds)
             clear_editor(self)
             self.current_file = None
@@ -133,17 +139,20 @@ class RetroCode(App):
                 # Try to access remote root directory first
                 try:
                     self.current_path = config.BASE_DIR
-                    remote_listdir(self.remote_host, self.remote_user, self.remote_pwd, self.current_path)
+                    remote_listdir(self.remote_host, self.remote_user,
+                                   self.remote_pwd, self.current_path)
                 except Exception:
                     # Fallback to user's home directory
-                    self.current_path = remote_pwd(self.remote_host, self.remote_user, self.remote_pwd)
-                
+                    self.current_path = remote_pwd(
+                        self.remote_host, self.remote_user, self.remote_pwd)
+
                 self._initialize_explorer_root(self.current_path)
                 self.current_view_path = self.current_path
                 await self.populate_explorer(self.current_path)
             except Exception as e:
-                self.notify(f"Error accessing remote shell: {e}", title="RetroCode")
-                
+                self.notify(
+                    f"Error accessing remote shell: {e}", title="RetroCode")
+
     def _initialize_explorer_root(self, path: str | None = None) -> str:
         """Initialize the explorer root from the highest available directory."""
         if path:
@@ -157,14 +166,13 @@ class RetroCode(App):
         config.CURRENT_DIR = candidate
         return config.CURRENT_DIR
 
-
     def _get_explorer_root_path(self) -> str:
         """Return the fixed root path for the explorer from config.CURRENT_DIR."""
         return self._initialize_explorer_root()
 
     async def populate_explorer(self, path: str) -> None:
         """Populate the file explorer while keeping the original root node intact."""
-        
+
         try:
             root_path = self._get_explorer_root_path()
             listing_path = path or root_path
@@ -225,6 +233,7 @@ class RetroCode(App):
         dtree.unselect()
         # Lưu trạng thái expand và node được chọn
         expanded_nodes = []
+
         def collect_expanded(node):
             if node.is_expanded and node.data:
                 expanded_nodes.append(node.data)
@@ -260,34 +269,34 @@ class RetroCode(App):
             new_node = find_node_by_data(tree.root, selected_data)
             if new_node:
                 # Đợi Tree render xong rồi mới chọn node
-                self.call_later(lambda: tree.move_cursor_to_line(new_node.line))
+                self.call_later(
+                    lambda: tree.move_cursor_to_line(new_node.line))
                 self.call_later(lambda: tree.action_select_cursor())
                 self.call_later(lambda: tree.select_node(new_node))
                 self.call_later(lambda: tree.scroll_to_node(new_node))
                 self.call_later(lambda: tree.focus())
 
-
     def on_tree_node_selected(self, event) -> None:
         """Handle tree node selection without changing the explorer root."""
-        
+
         node = event.node
         if node.data:
             self.current_path = node.data
             self.current_view_path = node.data
             config.CURRENT_DIR = self.current_view_path
-            
+
             if not node.allow_expand:
                 path_mod = posixpath if self.remote_connected else os.path
                 self.current_path = path_mod.dirname(node.data)
                 self.current_view_path = self.current_path
                 config.CURRENT_DIR = self.current_path
 
-            self.notify(f"{config.CURRENT_DIR}", title="Selected on Click", timeout=5)
-        
+            self.notify(f"{config.CURRENT_DIR}",
+                        title="Selected on Click", timeout=5)
 
     def on_mouse_up(self, event: MouseUp) -> None:
         """Handle mouse up event."""
-        
+
         if getattr(event, "clicks", 1) == 2:
             dtree = self.query_one("#directory_tree", DirectoryTree)
             node = dtree.cursor_node
@@ -350,7 +359,8 @@ class RetroCode(App):
                     file_node = node.add(item, data=item_path)
                     file_node.allow_expand = False
         except Exception as e:
-            self.notify(f"Error loading local subfolders: {e}", title="RetroCode")
+            self.notify(
+                f"Error loading local subfolders: {e}", title="RetroCode")
 
     async def _load_remote_subfolders(self, node) -> None:
         """Load remote subfolders asynchronously."""
@@ -358,7 +368,7 @@ class RetroCode(App):
             if node.children:
                 return
             path = node.data
-            
+
             items = remote_listdir(
                 self.remote_host,
                 self.remote_user,
@@ -377,7 +387,8 @@ class RetroCode(App):
                     file_node = node.add(item, data=item_path)
                     file_node.allow_expand = False
         except Exception as e:
-            self.notify(f"Error loading remote subfolders: {e}", title="RetroCode")
+            self.notify(
+                f"Error loading remote subfolders: {e}", title="RetroCode")
 
     BINDINGS = [
         ("ctrl+f1", "ssh", "SSH"),
@@ -429,7 +440,7 @@ class RetroCode(App):
                 self.notify("Pasted & Highlight", title="RetroCode")
             else:
                 self.notify(
-                    "Không thể Paste! Bộ nhớ rỗng hoặc môi trường SSH thiếu X11/xauth.", 
+                    "Không thể Paste! Bộ nhớ rỗng hoặc môi trường SSH thiếu X11/xauth.",
                     severity="warning",
                     title="RetroCode"
                 )
@@ -441,19 +452,20 @@ class RetroCode(App):
         editor = self.query_one("#editor", RegexTextArea)
         if not editor.selection.is_empty:
             copied_text = editor.selected_text
-            
+
             success = safe_copy(copied_text)
-            
+
             if success:
-                self.notify(f"Copied: {copied_text[:20]}...", title="RetroCode")
+                self.notify(
+                    f"Copied: {copied_text[:20]}...", title="RetroCode")
             else:
                 self.notify(
-                    "Không thể Copy! Vui lòng kiểm tra cấu hình xauth/X11 Forwarding.", 
-                    severity="error", 
+                    "Không thể Copy! Vui lòng kiểm tra cấu hình xauth/X11 Forwarding.",
+                    severity="error",
                     title="RetroCode"
                 )
         else:
-            self.notify("Select text first!", severity="warning")    
+            self.notify("Select text first!", severity="warning")
 
     def on_descendant_focus(self) -> None:
         """Handle descendant focus event."""
@@ -469,7 +481,7 @@ class RetroCode(App):
     def action_ask_ai(self) -> None:
         """Call AI assistance (not implemented)."""
         self.notify("Calling Gemini...", title="RetroAI")
-    
+
     def action_save(self) -> None:
         """Save current file."""
         editor = self.query_one("#editor", RegexTextArea)
@@ -494,20 +506,21 @@ class RetroCode(App):
 
             self.notify(f"Saved {self.current_file}", title="RetroCode")
         except Exception as e:
-            self.notify(f"Error saving {self.current_file}: {e}", title="RetroCode")
+            self.notify(
+                f"Error saving {self.current_file}: {e}", title="RetroCode")
 
     def action_open(self) -> None:
         """Toggle explorer panel visibility."""
         panel = self.query_one("#explorer_panel")
         editor = self.query_one("#editor")
-    
+
         if panel.display:
             panel.display = False
-            editor.styles.width = "100%"   
-            editor.styles.margin_left = 0  
+            editor.styles.width = "100%"
+            editor.styles.margin_left = 0
         else:
             panel.display = True
-            editor.styles.width = "70%"    
+            editor.styles.width = "70%"
             editor.styles.margin_left = None
 
     def action_terminal(self) -> None:
@@ -522,31 +535,33 @@ class RetroCode(App):
             self.remote_user = None
             self.remote_pwd = None
             self.ssh_creds = None
-            self.notify("Disconnected from old SSH connection.", title="RetroCode")
+            self.notify("Disconnected from old SSH connection.",
+                        title="RetroCode")
         self.notify("Exiting application...", title="RetroCode")
         self.exit()
 
     def compose(self) -> ComposeResult:
         """Compose the application layout."""
         with Vertical():
-            yield RetroHeader(show_clock=True) 
+            yield RetroHeader(show_clock=True)
             yield RetroToolbar()
             with Horizontal():
                 with Vertical(id="explorer_panel"):
-                    
+
                     # tree = Tree("Project Explorer", id="explorer")
                     # tree.styles.height = "1fr"
                     # yield tree
-                    dtree = DirectoryTree(config.CURRENT_DIR, id="directory_tree")
+                    dtree = DirectoryTree(
+                        config.CURRENT_DIR, id="directory_tree")
                     dtree.styles.height = "1fr"
                     yield dtree
 
                 c_editor = RegexTextArea.code_editor(
                     language="python",
-                    #theme="monokai",
-                    show_line_numbers=False,  
+                    # theme="monokai",
+                    show_line_numbers=False,
                     tab_behavior="indent",
-                    #placeholder="/* RetroCode... */",
+                    # placeholder="/* RetroCode... */",
                     id="editor",
                     soft_wrap=True,
                     highlight_cursor_line=True,
@@ -554,8 +569,10 @@ class RetroCode(App):
                 regex_theme = make_regex_theme()
                 c_editor.register_theme(regex_theme)
                 c_editor.theme = regex_theme.name
-                c_editor._bindings.bind("f7", "retro_paste", description="Paste")
-                setattr(c_editor, "action_retro_paste", self.action_retro_paste)
+                c_editor._bindings.bind(
+                    "f7", "retro_paste", description="Paste")
+                setattr(c_editor, "action_retro_paste",
+                        self.action_retro_paste)
                 yield c_editor
 
     def update_ssh_status(self, connected: bool, creds=None):
@@ -570,7 +587,7 @@ class RetroCode(App):
     def on_small_button_pressed(self, event: SmallButton.Pressed) -> None:
         """Handle button press events."""
         if event.button.id == "explorer_toggle":
-            
+
             dtree = self.query_one("#directory_tree", DirectoryTree)
             dtree.display = not dtree.display
         elif event.button.id == "ssh":
@@ -585,7 +602,6 @@ class RetroCode(App):
                 parent_path = path_mod.dirname(self.current_path)
                 if not parent_path or parent_path == "":
                     parent_path = "/"
-                    
+
                 self.run_worker(self.populate_explorer(parent_path))
                 self.current_path = parent_path
-
