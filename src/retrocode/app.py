@@ -45,28 +45,37 @@ class RetroDirectoryTree(DirectoryTree):
         self._initial_raw_path = str(path)
         super().__init__(Path(path) if not config.REMOTE_CONNECTED else path, *args, **kwargs)
 
+    def _watch_path(self, path: Path) -> None:
+        """Ghi đè hàm watcher nội bộ của Textual để chặn đứng việc tự động nạp lại Local."""
+        if config.REMOTE_CONNECTED:
+            # Ngăn không cho Textual tự ý quét đĩa Local khi đang ở chế độ SSH
+            return
+        else:
+            # Nếu là Local thì trả lại quyền cho hệ thống chạy bình thường
+            super()._watch_path(path)
+
     def switch_to_remote(self, target_path: str) -> None:
         """Hàm ép cây chuyển sang môi trường SSH và kích hoạt render bắt buộc."""
         remote_path_obj = pathlib.PurePosixPath(target_path)
         
-        # 1. Thay đổi thuộc tính đường dẫn của Tree
+        # Thiết lập thuộc tính đường dẫn của Tree
         self.path = remote_path_obj
         
-        # 2. Giả lập data cho Node gốc đúng chuẩn Textual mong đợi
+        # Giả lập data cho Node gốc đúng chuẩn Textual
         class RemoteEntry:
             def __init__(self, p, d):
                 self.path = p
                 self.is_dir = d
 
-        # 3. Ép Node gốc cập nhật dữ liệu mới
+        # Ép Node gốc cập nhật dữ liệu mới
         self.root.label = posixpath.basename(target_path) or target_path
         self.root.data = RemoteEntry(remote_path_obj, True)
         
-        # 4. KÍCH HOẠT THỦ CÔNG: Xóa sạch con cũ và tự gọi hàm load dữ liệu lên giao diện
+        # Xóa sạch con cũ và tự gọi hàm load dữ liệu lên giao diện
         self.root._children.clear()
         self.load_directory(self.root)
         
-        # 5. Ép Textual mở rộng node gốc và làm tươi UI ngay lập tức trên màn hình
+        # Ép Textual mở rộng node gốc và làm tươi UI ngay lập tức
         self.root.expand()
         self.refresh(layout=True)
 
@@ -101,7 +110,6 @@ class RetroDirectoryTree(DirectoryTree):
                     remote_item_obj = pathlib.PurePosixPath(item_path_str)
                     
                     entry = RemoteEntry(remote_item_obj, is_dir)
-                    # Thêm node con trực tiếp vào hệ thống quản lý của Textual
                     node.add(item, data=entry, allow_expand=is_dir)
 
             except Exception as e:
