@@ -70,15 +70,20 @@ class RetroDirectoryTree(DirectoryTree):
                 # Nó cần `.name` để hiển thị trên cây, và chính nó sẽ được nhét vào DirEntry(path)
                 class RemotePath:
                     def __init__(self, full_path, name, is_directory):
-                        self._full_path = full_path
+                        self.path = pathlib.PurePosixPath(full_path) # Textual mong đợi một đối tượng Path
                         self.name = name
                         self._is_dir = is_directory
 
                     def is_dir(self):
                         return self._is_dir
 
-                    def __str__(self):
-                        return self._full_path
+                    def is_file(self):
+                        return not self._is_dir
+
+                    # Textual có thể gọi repr() để debug hoặc hiển thị
+                    def __repr__(self):
+                        return f"<RemotePath path='{self.path}' is_dir={self._is_dir}>"
+
 
                 content = []
                 for item, is_dir in items:
@@ -108,8 +113,11 @@ class RetroDirectoryTree(DirectoryTree):
         class RemoteRootEntry:
             def __init__(self, p):
                 self.path = p
+                self.name = posixpath.basename(p) or p # Thêm name để hiển thị đúng trên root node
             def is_dir(self):
                 return True
+            def is_file(self):
+                return False
 
         self.root.label = posixpath.basename(target_path) or target_path
         self.root.data = RemoteRootEntry(remote_path_obj)
