@@ -37,8 +37,9 @@ from retrocode import config
 from retrocode.connect import remote_listdir  # Import hàm quét từ file connect.py của bạn
 
 import pathlib
-from textual.message import Message
-from textual.decorators import work
+import posixpath
+from textual import work  # Import thẳng từ gốc textual, bỏ .decorators đi
+from textual.widgets import DirectoryTree
 
 class RetroDirectoryTree(DirectoryTree):
     """DirectoryTree tùy biến hỗ trợ cả Local và kết nối SSH từ xa."""
