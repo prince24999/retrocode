@@ -38,7 +38,7 @@ from retrocode.connect import remote_listdir  # Import hàm quét từ file conn
 
 import pathlib
 import posixpath
-from textual import work  # Import thẳng từ gốc textual, bỏ .decorators đi
+from textual import work
 from textual.widgets import DirectoryTree
 
 class RetroDirectoryTree(DirectoryTree):
@@ -48,73 +48,74 @@ class RetroDirectoryTree(DirectoryTree):
         self._initial_raw_path = str(path)
         super().__init__(Path(path) if not config.REMOTE_CONNECTED else path, *args, **kwargs)
 
-    @work(thread=True)
-    def _load_directory(self, node) -> None:
-        """Ghi đè hàm lõi tối cao dưới dạng Worker để tương thích hoàn toàn với cơ chế .wait() của Textual."""
+    def _load_directory(self, node):
+        """Ghi đè hàm lấy dữ liệu để Textual tự bọc Worker và tự vẽ giao diện."""
         if config.REMOTE_CONNECTED:
-            # Chạy logic nạp dữ liệu SSH từ xa
-            self.load_directory(node)
+            # Lấy đường dẫn hiện tại của node
+            if node.data and hasattr(node.data, "path"):
+                remote_path = str(node.data.path)
+            else:
+                remote_path = str(node.data) if node.data else "/"
+
+            try:
+                # Gọi hàm quét thư mục từ xa (trả về danh sách tuple: [(name, is_dir), ...])
+                items = remote_listdir(
+                    self.app.remote_host,
+                    self.app.remote_user,
+                    self.app.remote_pwd,
+                    remote_path
+                )
+
+                # Giả lập một class Path-like gọn nhẹ, vừa đủ các thuộc tính Textual cần
+                # Nó cần `.name` để hiển thị trên cây, và chính nó sẽ được nhét vào DirEntry(path)
+                class RemotePath:
+                    def __init__(self, full_path, name, is_directory):
+                        self._full_path = full_path
+                        self.name = name
+                        self._is_dir = is_directory
+
+                    def is_dir(self):
+                        return self._is_dir
+
+                    def __str__(self):
+                        return self._full_path
+
+                content = []
+                for item, is_dir in items:
+                    item_path_str = posixpath.join(remote_path, item)
+                    # Tạo object giả lập đường dẫn từ xa
+                    remote_obj = RemotePath(item_path_str, item, is_dir)
+                    content.append(remote_obj)
+
+                # Trả về một list đúng chuẩn iterable để Textual tự lặp và render
+                return content
+
+            except Exception as e:
+                self.app.notify(f"Lỗi đồng bộ SSH Directory: {e}", severity="error", title="RetroCode")
+                return []
         else:
-            # Nếu là Local, trả quyền cho hàm cha chạy bình thường trong luồng worker
-            super()._load_directory(node)
+            # Nếu là Local, trả quyền cho logic gốc quét ổ cứng máy
+            return super()._load_directory(node)
 
     def switch_to_remote(self, target_path: str) -> None:
-        """Hàm ép cây chuyển sang môi trường SSH và kích hoạt nạp lại cây."""
+        """Hàm ép cây chuyển sang môi trường SSH an toàn."""
         remote_path_obj = pathlib.PurePosixPath(target_path)
         
         # Cập nhật thuộc tính path của widget
         self.path = remote_path_obj
         
-        # Giả lập data cấu trúc Entry chuẩn Textual mong muốn
-        class RemoteEntry:
-            def __init__(self, p, d):
+        # Thiết lập data tối thiểu cho root node để Textual không bị bỡ ngỡ
+        class RemoteRootEntry:
+            def __init__(self, p):
                 self.path = p
-                self.is_dir = d
+            def is_dir(self):
+                return True
 
-        # Reset lại Node gốc
         self.root.label = posixpath.basename(target_path) or target_path
-        self.root.data = RemoteEntry(remote_path_obj, True)
-        self.root._children.clear()
+        self.root.data = RemoteRootEntry(remote_path_obj)
         
-        # Gọi reload chính thống thông qua cơ chế an toàn của Textual
-        self.run_worker(self.reload())
-
-    def load_directory(self, node) -> None:
-        """Cơ chế đồng bộ cấu trúc cây từ xa qua SSH."""
-        if node.data and hasattr(node.data, "path"):
-            remote_path = str(node.data.path)
-        else:
-            remote_path = str(node.data) if node.data else "/"
-
-        node._children.clear()
-
-        try:
-            # Gọi hàm quét thư mục VPS từ xa
-            items = remote_listdir(
-                self.app.remote_host,
-                self.app.remote_user,
-                self.app.remote_pwd,
-                remote_path
-            )
-
-            class RemoteEntry:
-                def __init__(self, p, d):
-                    self.path = p  
-                    self.is_dir = d
-
-            for item, is_dir in items:
-                item_path_str = posixpath.join(remote_path, item)
-                remote_item_obj = pathlib.PurePosixPath(item_path_str)
-                
-                entry = RemoteEntry(remote_item_obj, is_dir)
-                node.add(item, data=entry, allow_expand=is_dir)
-
-        except Exception as e:
-            self.app.notify(f"Lỗi đồng bộ SSH Directory: {e}", severity="error", title="RetroCode")
-
-        node.loaded = True
-        self.refresh()
-
+        # Gọi hàm reload chính thống của Textual để nó tự kích hoạt Worker quét thư mục
+        self.reload()
 class RetroCode(App):
     """Main RetroCode application."""
     async def show_input_dialog(self, option: str):
