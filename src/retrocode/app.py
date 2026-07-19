@@ -40,14 +40,24 @@ class RetroDirectoryTree(DirectoryTree):
     """DirectoryTree tùy biến hỗ trợ cả Local và kết nối SSH từ xa."""
 
     def __init__(self, path: str | Path, *args, **kwargs) -> None:
-        # Lưu đường dẫn gốc dưới dạng chuỗi ban đầu
         self._initial_raw_path = str(path)
         super().__init__(Path(path) if not config.REMOTE_CONNECTED else path, *args, **kwargs)
 
     def switch_to_remote(self, target_path: str) -> None:
-        """Hàm tự chế để ép cây chuyển sang môi trường SSH mà không đụng vào hệ thống watch gốc."""
+        """Hàm tự chế để ép cây chuyển sang môi trường SSH an toàn."""
+        # Giả lập một Path object từ xa có thuộc tính .name để vừa lòng Textual
+        class RemotePathFake:
+            def __init__(self, p):
+                self.p = p
+            @property
+            def name(self):
+                return posixpath.basename(self.p) or self.p
+            def __str__(self):
+                return self.p
+
         self.path = target_path
-        self.root.data = type('RemoteEntry', (), {'path': str(target_path), 'is_dir': True})()
+        # Gán data cho root node
+        self.root.data = type('RemoteEntry', (), {'path': RemotePathFake(target_path), 'is_dir': True})()
         self.run_worker(self.reload_node(self.root))
 
     def load_directory(self, node) -> None:
@@ -60,11 +70,9 @@ class RetroDirectoryTree(DirectoryTree):
             else:
                 remote_path = str(node.data) if node.data else "/"
 
-            # Tránh lặp node con khi bấm đóng/mở lại node cũ
             node._children.clear()
 
             try:
-                # Gọi hàm từ file connect.py để lấy danh sách file/thư mục từ xa
                 items = remote_listdir(
                     self.app.remote_host,
                     self.app.remote_user,
@@ -72,14 +80,23 @@ class RetroDirectoryTree(DirectoryTree):
                     remote_path
                 )
 
+                # Định nghĩa class Fake Path có thuộc tính .name phục vụ cho cơ chế reload của Textual
+                class RemotePathFake:
+                    def __init__(self, p):
+                        self.p = p
+                    @property
+                    def name(self):
+                        return posixpath.basename(self.p) or self.p
+                    def __str__(self):
+                        return self.p
+
+                class RemoteEntry:
+                    def __init__(self, p, d):
+                        self.path = RemotePathFake(p)  # Đưa Fake object vào đây!
+                        self.is_dir = d
+
                 for item, is_dir in items:
                     item_path = posixpath.join(remote_path, item)
-                    
-                    class RemoteEntry:
-                        def __init__(self, p, d):
-                            self.path = p  
-                            self.is_dir = d
-                    
                     entry = RemoteEntry(item_path, is_dir)
                     node.add(item, data=entry, allow_expand=is_dir)
 
