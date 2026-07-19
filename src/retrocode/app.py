@@ -45,23 +45,24 @@ class RetroDirectoryTree(DirectoryTree):
         self._initial_raw_path = str(path)
         super().__init__(Path(path) if not config.REMOTE_CONNECTED else path, *args, **kwargs)
 
-    def watch_path(self, *args, **kwargs) -> None:
-        """Ghi đè hàm watch gốc của Textual để chặn đứng việc tự động nạp lại Local."""
+    def _load_directory(self, node) -> None:
+        """Ghi đè hàm lõi tối cao của Textual để chặn đứng việc quét đĩa Local khi đang SSH."""
         if config.REMOTE_CONNECTED:
-            # Khi đang ở chế độ SSH, khóa chặt không cho cơ chế tự động quét đĩa Local chạy
-            return
+            # Nếu đang SSH, không cho phép hàm gốc chạy quét đĩa máy local nữa
+            # Thay vào đó, định tuyến thẳng qua hàm load_directory tùy biến của mình
+            self.load_directory(node)
         else:
-            # Nếu ở Local, trả lại quyền cho Textual tự động cập nhật
-            super().watch_path(*args, **kwargs)
+            # Nếu là Local, trả quyền cho Textual chạy bình thường
+            super()._load_directory(node)
 
     def switch_to_remote(self, target_path: str) -> None:
-        """Hàm ép cây chuyển sang môi trường SSH và kích hoạt render bắt buộc."""
+        """Hàm ép cây chuyển sang môi trường SSH an toàn tuyệt đối."""
         remote_path_obj = pathlib.PurePosixPath(target_path)
         
         # Thiết lập thuộc tính đường dẫn của Tree
         self.path = remote_path_obj
         
-        # Giả lập data cho Node gốc đúng chuẩn Textual
+        # Giả lập data cho Node gốc đúng chuẩn Textual mong muốn
         class RemoteEntry:
             def __init__(self, p, d):
                 self.path = p
@@ -71,18 +72,16 @@ class RetroDirectoryTree(DirectoryTree):
         self.root.label = posixpath.basename(target_path) or target_path
         self.root.data = RemoteEntry(remote_path_obj, True)
         
-        # Xóa sạch con cũ và tự gọi hàm load dữ liệu lên giao diện
+        # Xóa sạch con cũ và ép nạp dữ liệu từ xa lên giao diện
         self.root._children.clear()
         self.load_directory(self.root)
         
-        # Ép Textual mở rộng node gốc và làm tươi UI ngay lập tức
+        # Mở rộng node gốc và làm tươi UI
         self.root.expand()
         self.refresh(layout=True)
 
     def load_directory(self, node) -> None:
-        """Ghi đè cơ chế nạp thư mục để tự động định tuyến Local hoặc SSH."""
-        
-        # 1. NẾU ĐANG TRONG MÔI TRƯỜNG KẾT NỐI SSH
+        """Cơ chế nạp thư mục tùy biến định tuyến SSH."""
         if config.REMOTE_CONNECTED:
             if node.data and hasattr(node.data, "path"):
                 remote_path = str(node.data.path)
@@ -117,9 +116,8 @@ class RetroDirectoryTree(DirectoryTree):
 
             node.loaded = True
             self.refresh()
-
-        # 2. NẾU ĐANG TRONG MÔI TRƯỜNG LOCAL BÌNH THƯỜNG
         else:
+            # Trường hợp fallback an toàn cho Local
             super().load_directory(node)
 
 class RetroCode(App):
