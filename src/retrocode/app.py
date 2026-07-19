@@ -42,24 +42,19 @@ class RetroDirectoryTree(DirectoryTree):
     def __init__(self, path: str | Path, *args, **kwargs) -> None:
         # Lưu đường dẫn gốc dưới dạng chuỗi ban đầu
         self._initial_raw_path = str(path)
-        # Khởi tạo class cha với Path thông thường
         super().__init__(Path(path) if not config.REMOTE_CONNECTED else path, *args, **kwargs)
 
-    def watch_path(self, path: Path) -> None:
-        """Ghi đè hàm watch của Textual để tránh ép buộc dtree dùng Path cục bộ khi chạy SSH."""
-        if config.REMOTE_CONNECTED:
-            # Khi đang kết nối SSH, ép reload node gốc bằng đường dẫn chuỗi (String) từ xa
-            self.root.data = type('RemoteEntry', (), {'path': str(self.path), 'is_dir': True})()
-            self.run_worker(self.reload_node(self.root))
-        else:
-            super().watch_path(path)
+    def switch_to_remote(self, target_path: str) -> None:
+        """Hàm tự chế để ép cây chuyển sang môi trường SSH mà không đụng vào hệ thống watch gốc."""
+        self.path = target_path
+        self.root.data = type('RemoteEntry', (), {'path': str(target_path), 'is_dir': True})()
+        self.run_worker(self.reload_node(self.root))
 
     def load_directory(self, node) -> None:
         """Ghi đè cơ chế nạp thư mục để tự động định tuyến Local hoặc SSH."""
         
         # 1. NẾU ĐANG TRONG MÔI TRƯỜNG KẾT NỐI SSH
         if config.REMOTE_CONNECTED:
-            # Lấy đường dẫn từ node hiện tại dưới dạng chuỗi string
             if node.data and hasattr(node.data, "path"):
                 remote_path = str(node.data.path)
             else:
@@ -77,32 +72,25 @@ class RetroDirectoryTree(DirectoryTree):
                     remote_path
                 )
 
-                # Duyệt qua các item đã được trả về và sắp xếp
                 for item, is_dir in items:
-                    # Tạo đường dẫn tuyệt đối cho file/thư mục remote (dùng posixpath vì là Linux)
                     item_path = posixpath.join(remote_path, item)
                     
-                    # Giả lập object Entry để DirectoryTree của Textual nhận diện thuộc tính render icon
                     class RemoteEntry:
                         def __init__(self, p, d):
-                            self.path = p  # Giữ nguyên cấu trúc Chuỗi (String) để tránh bị Path máy local can thiệp sai ký tự dấu gạch
+                            self.path = p  
                             self.is_dir = d
                     
                     entry = RemoteEntry(item_path, is_dir)
-                    
-                    # Nạp node con vào cây hiện tại
                     node.add(item, data=entry, allow_expand=is_dir)
 
             except Exception as e:
                 self.app.notify(f"Lỗi đồng bộ SSH Directory: {e}", severity="error", title="RetroCode")
 
-            # Đánh dấu node này đã nạp xong để Textual render giao diện
             node.loaded = True
             self.refresh()
 
         # 2. NẾU ĐANG TRONG MÔI TRƯỜNG LOCAL BÌNH THƯỜNG
         else:
-            # Trả về cho hàm gốc của Textual để tự động quét ổ đĩa máy local
             super().load_directory(node)
 
 class RetroCode(App):
@@ -301,8 +289,9 @@ class RetroCode(App):
             self.current_file = None
 
             # Cực kỳ quan trọng: Gán đường dẫn mới, RetroDirectoryTree sẽ tự nhận biết config.REMOTE_CONNECTED để quét qua SSH
+            # Gọi hàm an toàn đã né được bẫy watch_path của Textual
             try:
-                dtree.path = target_path
+                dtree.switch_to_remote(target_path)
             except Exception as e:
                 self.notify(f"Error accessing remote shell: {e}", title="RetroCode")
     
