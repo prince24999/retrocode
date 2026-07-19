@@ -34,6 +34,58 @@ from retrocode.utils import clear_editor, safe_copy, safe_paste
 from retrocode.menu import HamburgerMenu, InputDialog
 from retrocode import config
 
+from retrocode.connect import remote_listdir  # Import hàm quét từ file connect.py của bạn
+
+class RetroDirectoryTree(DirectoryTree):
+    """DirectoryTree tùy biến hỗ trợ cả Local và kết nối SSH từ xa."""
+
+    def load_directory(self, node) -> None:
+        """Ghi đè cơ chế nạp thư mục để tự động định tuyến Local hoặc SSH."""
+        
+        # 1. NẾU ĐANG TRONG MÔI TRƯỜNG KẾT NỐI SSH
+        if config.REMOTE_CONNECTED:
+            # Lấy đường dẫn từ node hiện tại dưới dạng chuỗi string
+            if node.data and hasattr(node.data, "path"):
+                remote_path = str(node.data.path)
+            else:
+                remote_path = str(node.data) if node.data else "/"
+
+            try:
+                # Gọi hàm từ file connect.py để lấy danh sách file/thư mục từ xa
+                items = remote_listdir(
+                    self.app.remote_host,
+                    self.app.remote_user,
+                    self.app.remote_pwd,
+                    remote_path
+                )
+
+                # Duyệt qua các item đã được trả về và sắp xếp
+                for item, is_dir in items:
+                    # Tạo đường dẫn tuyệt đối cho file/thư mục remote (dùng posixpath vì là Linux)
+                    item_path = posixpath.join(remote_path, item)
+                    
+                    # Giả lập object Entry để DirectoryTree của Textual nhận diện thuộc tính render icon
+                    class RemoteEntry:
+                        def __init__(self, p, d):
+                            self.path = Path(p)
+                            self.is_dir = d
+                    
+                    entry = RemoteEntry(item_path, is_dir)
+                    
+                    # Nạp node con vào cây hiện tại
+                    node.add(item, data=entry, allow_expand=is_dir)
+
+            except Exception as e:
+                self.app.notify(f"Lỗi đồng bộ SSH Directory: {e}", severity="error", title="RetroCode")
+
+            # Đánh dấu node này đã nạp xong để Textual render giao diện
+            node.loaded = True
+            self.refresh()
+
+        # 2. NẾU ĐANG TRONG MÔI TRƯỜNG LOCAL BÌNH THƯỜNG
+        else:
+            # Trả về cho hàm gốc của Textual để tự động quét ổ đĩa máy local
+            super().load_directory(node)
 
 class RetroCode(App):
     """Main RetroCode application."""
@@ -89,11 +141,7 @@ class RetroCode(App):
             yield RetroToolbar()
             with Horizontal():
                 with Vertical(id="explorer_panel"):
-
-                    # tree = Tree("Project Explorer", id="explorer")
-                    # tree.styles.height = "1fr"
-                    # yield tree
-                    dtree = DirectoryTree(config.BASE_DIR, id="directory_tree")
+                    dtree = RetroDirectoryTree(config.BASE_DIR, id="directory_tree")
                     dtree.styles.height = "1fr"
                     yield dtree
 
@@ -153,11 +201,14 @@ class RetroCode(App):
         await self.handle_ssh_connection()
 
     async def handle_ssh_connection(self) -> None:
-        """Hàm chuyên trách xử lý đóng/mở/ngắt kết nối SSH."""
+        """Hàm chuyên trách xử lý đóng/mở/ngắt kết nối SSH và chuyển đổi môi trường hiển thị Tree."""
         result = await self.push_screen_wait(SSHDialog())
         if not result:
             return
 
+        dtree = self.query_one("#directory_tree", RetroDirectoryTree)
+
+        # HÀNH ĐỘNG: NGẮT KẾT NỐI (DISCONNECT) -> QUAY VỀ LOCAL
         if result["action"] == "disconnect":
             if self.remote_connected:
                 self.remote_connected = False
@@ -169,21 +220,20 @@ class RetroCode(App):
                 self.update_ssh_status(False)
                 self.notify("Disconnected from SSH.", title="RetroCode")
 
-            default_path = config.BASE_DIR
-            config.CURRENT_DIR = default_path
-            self.notify(
-                f"Opening local directory: {default_path}", title="RetroCode")
+            # Cập nhật trạng thái config tập trung về LOCAL
+            config.REMOTE_CONNECTED = False
+            config.CURRENT_DIR = config.BASE_DIR
+            
+            self.notify(f"Opening local directory: {config.BASE_DIR}", title="RetroCode")
 
             clear_editor(self)
             self.current_file = None
 
-            # Nếu muốn DirectoryTree chuyển về thư mục local mặc định khi disconnect,
-            # bạn có thể đổi path của dtree ở đây, ví dụ:
-            # dtree = self.query_one("#directory_tree", DirectoryTree)
-            # dtree.path = default_path
-
+            # Tự động trỏ cây thư mục về lại Local ban đầu và reload
+            dtree.path = config.BASE_DIR
             return
 
+        # HÀNH ĐỘNG: KẾT NỐI (CONNECT) -> SANG SSH REMOTE
         if result["action"] == "connect":
             if self.remote_connected:
                 self.remote_connected = False
@@ -192,8 +242,7 @@ class RetroCode(App):
                 self.remote_pwd = None
                 self.ssh_creds = None
                 self.is_sudoer = False
-                self.notify(
-                    "Disconnected from the previous SSH session.", title="RetroCode")
+                self.notify("Disconnected from the previous SSH session.", title="RetroCode")
 
             creds = result
             self.notify("Connecting to SSH...", title="RetroCode")
@@ -212,46 +261,48 @@ class RetroCode(App):
             self.remote_pwd = creds["pwd"]
             self.ssh_creds = creds
 
+            # Kiểm tra quyền Sudoer để quyết định thư mục Root
             self.is_sudoer = check_is_sudoer(
                 self.remote_host, self.remote_user, self.remote_pwd)
 
+            # Xác định thư mục mục tiêu dựa theo yêu cầu của bạn:
+            # - Có sudo: load root '/'
+            # - Không phải sudo: load home '~' qua hàm remote_pwd có sẵn của connect.py
             if self.is_sudoer:
-                self.notify(
-                    f"SSH successful! User {creds['user']} has SUDO privileges 🔥", title="RetroCode")
+                self.notify(f"SSH successful! User {creds['user']} has SUDO privileges 🔥", title="RetroCode")
+                target_path = "/"
             else:
-                self.notify(
-                    f"SSH successful! User {creds['user']} is a regular user 🔒", title="RetroCode")
+                self.notify(f"SSH successful! User {creds['user']} is a regular user 🔒", title="RetroCode")
+                target_path = remote_pwd(self.remote_host, self.remote_user, self.remote_pwd)
 
-            self.update_ssh_status(True, creds)
+            # Bật trạng thái config tập trung sang REMOTE
+            config.REMOTE_CONNECTED = True
+            config.CURRENT_DIR = target_path
+
             clear_editor(self)
             self.current_file = None
 
+            # Cực kỳ quan trọng: Gán đường dẫn mới, RetroDirectoryTree sẽ tự nhận biết config.REMOTE_CONNECTED để quét qua SSH
             try:
-                # Try to access remote root directory first
-                try:
-                    self.current_path = config.BASE_DIR
-                    remote_listdir(self.remote_host, self.remote_user,
-                                   self.remote_pwd, self.current_path)
-                except Exception:
-                    # Fallback to user's home directory
-                    self.current_path = remote_pwd(
-                        self.remote_host, self.remote_user, self.remote_pwd)
-
-                self._initialize_explorer_root(self.current_path)
-                self.current_view_path = self.current_path
-                await self.populate_explorer(self.current_path)
+                dtree.path = target_path
             except Exception as e:
-                self.notify(
-                    f"Error accessing remote shell: {e}", title="RetroCode")
-
+                self.notify(f"Error accessing remote shell: {e}", title="RetroCode")
+    
     def on_directory_tree_file_selected(self, event: DirectoryTree.FileSelected) -> None:
-        file_path = event.path
+        file_path = str(event.path) # Đảm bảo đường dẫn là chuỗi string
         self.current_file = file_path
-        dir_path = Path(file_path).parent   # lấy thư mục chứa file
+        
+        # Lấy thư mục chứa file để cập nhật config
+        if config.REMOTE_CONNECTED:
+            dir_path = posixpath.dirname(file_path)
+        else:
+            dir_path = str(Path(file_path).parent)
+            
         config.CURRENT_DIR = dir_path
         self.notify(f"Directory: {config.CURRENT_DIR}", title="RetroCode")
 
-        if self.remote_connected:
+        # Đọc nội dung file dựa trên môi trường hiện tại
+        if config.REMOTE_CONNECTED:
             content = remote_read_file(
                 self.remote_host,
                 self.remote_user,

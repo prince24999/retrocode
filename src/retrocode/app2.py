@@ -1,4 +1,4 @@
-# src/retrocode/app.py
+# src/retrocode/app2.py
 """Main RetroCode application class."""
 import asyncio
 import os
