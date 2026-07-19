@@ -45,13 +45,15 @@ class RetroDirectoryTree(DirectoryTree):
 
     def switch_to_remote(self, target_path: str) -> None:
         """Hàm tự chế để ép cây chuyển sang môi trường SSH an toàn."""
-        # Giả lập một Path object từ xa có thuộc tính .name để vừa lòng Textual
+        # Giả lập một Path object tương thích tuyệt đối với pathlib hệ thống bằng __fspath__
         class RemotePathFake:
             def __init__(self, p):
                 self.p = p
             @property
             def name(self):
                 return posixpath.basename(self.p) or self.p
+            def __fspath__(self):
+                return self.p
             def __str__(self):
                 return self.p
 
@@ -80,19 +82,21 @@ class RetroDirectoryTree(DirectoryTree):
                     remote_path
                 )
 
-                # Định nghĩa class Fake Path có thuộc tính .name phục vụ cho cơ chế reload của Textual
+                # Bổ sung __fspath__ để nuốt trọn bộ kiểm tra của pathlib
                 class RemotePathFake:
                     def __init__(self, p):
                         self.p = p
                     @property
                     def name(self):
                         return posixpath.basename(self.p) or self.p
+                    def __fspath__(self):
+                        return self.p
                     def __str__(self):
                         return self.p
 
                 class RemoteEntry:
                     def __init__(self, p, d):
-                        self.path = RemotePathFake(p)  # Đưa Fake object vào đây!
+                        self.path = RemotePathFake(p)
                         self.is_dir = d
 
                 for item, is_dir in items:
