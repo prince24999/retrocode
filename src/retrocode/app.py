@@ -39,6 +39,21 @@ from retrocode.connect import remote_listdir  # Import hàm quét từ file conn
 class RetroDirectoryTree(DirectoryTree):
     """DirectoryTree tùy biến hỗ trợ cả Local và kết nối SSH từ xa."""
 
+    def __init__(self, path: str | Path, *args, **kwargs) -> None:
+        # Lưu đường dẫn gốc dưới dạng chuỗi ban đầu
+        self._initial_raw_path = str(path)
+        # Khởi tạo class cha với Path thông thường
+        super().__init__(Path(path) if not config.REMOTE_CONNECTED else path, *args, **kwargs)
+
+    def watch_path(self, path: Path) -> None:
+        """Ghi đè hàm watch của Textual để tránh ép buộc dtree dùng Path cục bộ khi chạy SSH."""
+        if config.REMOTE_CONNECTED:
+            # Khi đang kết nối SSH, ép reload node gốc bằng đường dẫn chuỗi (String) từ xa
+            self.root.data = type('RemoteEntry', (), {'path': str(self.path), 'is_dir': True})()
+            self.run_worker(self.reload_node(self.root))
+        else:
+            super().watch_path(path)
+
     def load_directory(self, node) -> None:
         """Ghi đè cơ chế nạp thư mục để tự động định tuyến Local hoặc SSH."""
         
@@ -49,6 +64,9 @@ class RetroDirectoryTree(DirectoryTree):
                 remote_path = str(node.data.path)
             else:
                 remote_path = str(node.data) if node.data else "/"
+
+            # Tránh lặp node con khi bấm đóng/mở lại node cũ
+            node._children.clear()
 
             try:
                 # Gọi hàm từ file connect.py để lấy danh sách file/thư mục từ xa
@@ -67,7 +85,7 @@ class RetroDirectoryTree(DirectoryTree):
                     # Giả lập object Entry để DirectoryTree của Textual nhận diện thuộc tính render icon
                     class RemoteEntry:
                         def __init__(self, p, d):
-                            self.path = Path(p)
+                            self.path = p  # Giữ nguyên cấu trúc Chuỗi (String) để tránh bị Path máy local can thiệp sai ký tự dấu gạch
                             self.is_dir = d
                     
                     entry = RemoteEntry(item_path, is_dir)
