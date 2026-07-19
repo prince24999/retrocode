@@ -46,33 +46,40 @@ class RetroDirectoryTree(DirectoryTree):
         super().__init__(Path(path) if not config.REMOTE_CONNECTED else path, *args, **kwargs)
 
     def switch_to_remote(self, target_path: str) -> None:
-        """Hàm ép cây chuyển sang môi trường SSH dùng PurePosixPath chuẩn hóa."""
-        # Sử dụng PurePosixPath xịn của Python để né hoàn toàn lỗi crash trên Linux/Mac
+        """Hàm ép cây chuyển sang môi trường SSH và kích hoạt render bắt buộc."""
         remote_path_obj = pathlib.PurePosixPath(target_path)
         
+        # 1. Thay đổi thuộc tính đường dẫn của Tree
         self.path = remote_path_obj
         
-        # Giả lập data cho root node đúng chuẩn Textual mong đợi
+        # 2. Giả lập data cho Node gốc đúng chuẩn Textual mong đợi
         class RemoteEntry:
             def __init__(self, p, d):
                 self.path = p
                 self.is_dir = d
 
+        # 3. Ép Node gốc cập nhật dữ liệu mới
+        self.root.label = posixpath.basename(target_path) or target_path
         self.root.data = RemoteEntry(remote_path_obj, True)
-        self.run_worker(self.reload_node(self.root))
+        
+        # 4. KÍCH HOẠT THỦ CÔNG: Xóa sạch con cũ và tự gọi hàm load dữ liệu lên giao diện
+        self.root._children.clear()
+        self.load_directory(self.root)
+        
+        # 5. Ép Textual mở rộng node gốc và làm tươi UI ngay lập tức trên màn hình
+        self.root.expand()
+        self.refresh(layout=True)
 
     def load_directory(self, node) -> None:
         """Ghi đè cơ chế nạp thư mục để tự động định tuyến Local hoặc SSH."""
         
         # 1. NẾU ĐANG TRONG MÔI TRƯỜNG KẾT NỐI SSH
         if config.REMOTE_CONNECTED:
-            # Ép về chuỗi string chuẩn Unix để gửi đi qua lệnh SSH
             if node.data and hasattr(node.data, "path"):
                 remote_path = str(node.data.path)
             else:
                 remote_path = str(node.data) if node.data else "/"
 
-            # Xóa các node con cũ để tránh trùng lặp khi nạp lại
             node._children.clear()
 
             try:
@@ -86,16 +93,15 @@ class RetroDirectoryTree(DirectoryTree):
 
                 class RemoteEntry:
                     def __init__(self, p, d):
-                        self.path = p  # Đây là một object PurePosixPath xịn
+                        self.path = p  
                         self.is_dir = d
 
                 for item, is_dir in items:
-                    # Nối đường dẫn dạng Linux bằng posixpath
                     item_path_str = posixpath.join(remote_path, item)
-                    # Bọc lại bằng PurePosixPath để vừa lòng bộ lọc của Textual
                     remote_item_obj = pathlib.PurePosixPath(item_path_str)
                     
                     entry = RemoteEntry(remote_item_obj, is_dir)
+                    # Thêm node con trực tiếp vào hệ thống quản lý của Textual
                     node.add(item, data=entry, allow_expand=is_dir)
 
             except Exception as e:
