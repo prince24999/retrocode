@@ -1,6 +1,7 @@
 # src/retrocode/app.py
 """Main RetroCode application class."""
 import asyncio
+import sys
 import os
 import posixpath
 from os import DirEntry
@@ -33,13 +34,8 @@ from retrocode.components import RetroHeader
 from retrocode.utils import clear_editor, safe_copy, safe_paste
 from retrocode.menu import HamburgerMenu, InputDialog
 from retrocode import config
-
-from retrocode.connect import remote_listdir  # Import hàm quét từ file connect.py của bạn
-
 import pathlib
-import posixpath
 from textual import work
-from textual.widgets import DirectoryTree
 
 class RemotePath(pathlib.PurePosixPath):
     _is_dir: bool = False
@@ -84,6 +80,8 @@ class RetroDirectoryTree(DirectoryTree):
             else:
                 remote_path = str(node.data) if node.data else "/"
 
+            print(f"[DEBUG RetroDirectoryTree] Loading directory for remote_path: {remote_path}", file=sys.stderr)
+
             try:
                 # Gọi hàm quét thư mục từ xa (trả về danh sách tuple: [(name, is_dir), ...])
                 items = remote_listdir(
@@ -93,17 +91,22 @@ class RetroDirectoryTree(DirectoryTree):
                     remote_path
                 )
 
+                print(f"[DEBUG RetroDirectoryTree] remote_listdir returned {len(items)} items: {items}", file=sys.stderr)
+
                 content = []
                 for item, is_dir in items:
                     item_path_str = posixpath.join(remote_path, item)
                     # Tạo object giả lập đường dẫn từ xa
                     remote_obj = RemotePath(item_path_str, is_dir=is_dir)
                     content.append(remote_obj)
+                
+                print(f"[DEBUG RetroDirectoryTree] Prepared {len(content)} RemotePath objects: {content}", file=sys.stderr)
 
                 # Trả về một list đúng chuẩn iterable để Textual tự lặp và render
                 return content
 
             except Exception as e:
+                print(f"[DEBUG RetroDirectoryTree] Error in _load_directory: {e}", file=sys.stderr)
                 self.app.notify(f"Lỗi đồng bộ SSH Directory: {e}", severity="error", title="RetroCode")
                 return []
         else:
