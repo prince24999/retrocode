@@ -161,3 +161,4 @@ class FolderDialog(ModalScreen):
                 self.dismiss(folder_name)
         else:
             self.dismiss(None)
+

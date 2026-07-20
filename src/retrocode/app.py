@@ -4,7 +4,6 @@ import asyncio
 import sys
 import os
 import posixpath
-from os import DirEntry
 from pathlib import Path
 from typing import Optional
 from textual.app import App, ComposeResult
@@ -14,6 +13,7 @@ from textual.widgets import (
     DirectoryTree
 )
 from textual.widgets.tree import TreeNode
+from textual.widgets._directory_tree import DirEntry # Thêm import này
 
 from textual.containers import Horizontal, Vertical
 from textual.widgets.text_area import Selection
@@ -50,7 +50,7 @@ class RemotePath(pathlib.PurePosixPath):
         return self
 
     def __init__(self, *args, **kwargs):
-        super().__init__(*args)
+        pass
 
     def is_dir(self) -> bool:
         return self._is_dir
@@ -64,6 +64,9 @@ class RemotePath(pathlib.PurePosixPath):
     def expanduser(self):
         return self
 
+    def __repr__(self) -> str:
+        return f"RemotePath('{self}')"
+
 class RetroDirectoryTree(DirectoryTree):
     """DirectoryTree tùy biến hỗ trợ cả Local và kết nối SSH từ xa."""
 
@@ -71,7 +74,8 @@ class RetroDirectoryTree(DirectoryTree):
         self._initial_raw_path = str(path)
         super().__init__(Path(path) if not config.REMOTE_CONNECTED else path, *args, **kwargs)
 
-    def _load_directory(self, node):
+    @work
+    async def _load_directory(self, node):
         """Ghi đè hàm lấy dữ liệu để Textual tự bọc Worker và tự vẽ giao diện."""
         if config.REMOTE_CONNECTED:
             # Lấy đường dẫn hiện tại của node
@@ -83,35 +87,37 @@ class RetroDirectoryTree(DirectoryTree):
             print(f"[DEBUG RetroDirectoryTree] Loading directory for remote_path: {remote_path}", file=sys.stderr)
 
             try:
-                # Gọi hàm quét thư mục từ xa (trả về danh sách tuple: [(name, is_dir), ...])
-                items = remote_listdir(
-                    self.app.remote_host,
-                    self.app.remote_user,
-                    self.app.remote_pwd,
-                    remote_path
-                )
+                # Chạy remote_listdir trong một thread worker riêng để không block UI chính
+                items = await self.run_worker(
+                    lambda: remote_listdir(
+                        self.app.remote_host,
+                        self.app.remote_user,
+                        self.app.remote_pwd,
+                        remote_path
+                    ),
+                    thread=True
+                ).wait()
 
                 print(f"[DEBUG RetroDirectoryTree] remote_listdir returned {len(items)} items: {items}", file=sys.stderr)
 
                 content = []
                 for item, is_dir in items:
                     item_path_str = posixpath.join(remote_path, item)
-                    # Tạo object giả lập đường dẫn từ xa
                     remote_obj = RemotePath(item_path_str, is_dir=is_dir)
-                    content.append(remote_obj)
+                    content.append(remote_obj) # Trả về RemotePath trực tiếp, Textual sẽ tự bọc DirEntry
                 
-                print(f"[DEBUG RetroDirectoryTree] Prepared {len(content)} RemotePath objects: {content}", file=sys.stderr)
+                print(f"[DEBUG RetroDirectoryTree] Prepared {len(content)} RemotePath objects", file=sys.stderr)
 
                 # Trả về một list đúng chuẩn iterable để Textual tự lặp và render
                 return content
 
             except Exception as e:
                 print(f"[DEBUG RetroDirectoryTree] Error in _load_directory: {e}", file=sys.stderr)
-                self.app.notify(f"Lỗi đồng bộ SSH Directory: {e}", severity="error", title="RetroCode")
+                self.app.notify(f"Lỗi đồng bộ SSH Directory: {e}", severity="error", title="RetroCode",timeout=30)
                 return []
         else:
-            # Nếu là Local, trả quyền cho logic gốc quét ổ cứng máy
-            return super()._load_directory(node)
+            # Nếu là Local, trả quyền cho logic gốc và đợi kết quả từ worker của nó
+            return await super()._load_directory(node).wait()
 
     def switch_to_remote(self, target_path: str) -> None:
         """Hàm ép cây chuyển sang môi trường SSH an toàn."""
@@ -123,7 +129,7 @@ class RetroDirectoryTree(DirectoryTree):
 
         # Thiết lập data tối thiểu cho root node để Textual không bị bỡ ngỡ
         self.root.label = posixpath.basename(target_path) or target_path
-        from textual.widgets._directory_tree import DirEntry
+        # Sử dụng DirEntry chuẩn của Textual để đảm bảo tính tương thích (bao gồm thuộc tính loaded)
         self.root.data = DirEntry(remote_path_obj)
 
         # Gọi hàm reload chính thống của Textual để nó tự kích hoạt Worker quét thư mục
@@ -155,7 +161,8 @@ class RetroCode(App):
                     f"Lỗi tạo file! Mã lỗi: {status}", severity="error")
         except Exception as e:
             # Hiện lỗi lên màn hình nếu có crash ngầm
-            # self.notify(f"Lỗi hệ thống: {str(e)}", severity="error", timeout=10)
+            # self.notify(f"Lỗi hệ thống: {str(e)}", severity="error", timeout=10)\
+            # print(f"Lỗi hệ thống trong show_input_dialog: {e}", file=sys.stderr)
             pass
 
     def action_toggle_menu(self) -> None:
@@ -330,7 +337,7 @@ class RetroCode(App):
             try:
                 dtree.switch_to_remote(target_path)
             except Exception as e:
-                self.notify(f"Error accessing remote shell: {e}", title="RetroCode")
+                self.notify(f"Error accessing remote shell: {e}", title="RetroCode",timeout=30)
 
     def on_directory_tree_file_selected(self, event: DirectoryTree.FileSelected) -> None:
         file_path = str(event.path) # Đảm bảo đường dẫn là chuỗi string
@@ -453,7 +460,7 @@ class RetroCode(App):
                     title="RetroCode"
                 )
         except Exception as e:
-            self.notify(f"Error: {str(e)}", severity="error")
+            self.notify(f"Error: {str(e)}", severity="error",timeout=30)
 
     def action_copy(self) -> None:
         """Copy selected text from editor to clipboard."""
