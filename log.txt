@@ -1,0 +1,14 @@
+[2026-07-21 15:30:42] Command Error: 'mkdir -p /home/vp/TEST' -> Warning: Permanently added 'm.tail8b0403.ts.net' (ED25519) to the list of known hosts.
+error: the following required arguments were not provided:
+  <dirs>...
+
+Usage: mkdir [OPTION]... DIRECTORY...
+
+For more information, try '--help'.
+[2026-07-21 15:30:42] Lỗi tạo New Folder! Mã lỗi: 1 tại /home/vp/TEST
+[2026-07-21 15:33:59] Lỗi hệ thống khi tạo New Folder: 'AwaitComplete' object has no attribute 'wait'
+[2026-07-21 15:34:27] Lỗi hệ thống khi tạo New File: 'AwaitComplete' object has no attribute 'wait'
+[2026-07-21 15:34:42] Command Error: 'mkdir -p /home/vp/m.tail8b0403.ts.net' -> mkdir: Already exists
+[2026-07-21 15:34:42] Lỗi tạo New Folder! Mã lỗi: 1 tại /home/vp/m.tail8b0403.ts.net
+[2026-07-21 15:36:43] Lỗi hệ thống khi tạo New Folder: 'AwaitComplete' object has no attribute 'wait'
+[2026-07-21 15:36:58] Lỗi hệ thống khi tạo New File: 'AwaitComplete' object has no attribute 'wait'
