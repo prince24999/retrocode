@@ -34,10 +34,10 @@ class CommandFactory:
             if result.returncode != 0:
                 # Bắn lỗi lên thông báo Textual
                 error_output = result.stderr.strip() if hasattr(result, "stderr") else "Unknown error"
-                app.notify(f"Lệnh lỗi: {error_output}", severity="error", title="Command Error")
+                app.notify(f"Lệnh lỗi: {error_output}", severity="error", title="Command Error", timeout=30)
             return 0 if result.returncode == 0 else 1
         except Exception as e:
-            app.notify(f"Exception: {str(e)}", severity="error", title="System Error")
+            app.notify(f"Exception: {str(e)}", severity="error", title="System Error", timeout=30)
             return 1
 
     @classmethod

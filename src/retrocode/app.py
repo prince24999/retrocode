@@ -170,7 +170,7 @@ class RetroCode(App):
     async def show_input_dialog(self, option: str):
         """Mở InputDialog bằng push_screen_wait trên main loop."""
         base_path = config.CURRENT_DIR
-        self.notify(f"Đang tạo {option} tại {base_path}", title="RetroCode")
+        self.notify(f"Đang tạo {option} tại {base_path}", title="RetroCode", timeout=30)
 
         try:
             result = await self.push_screen_wait(InputDialog(f"{option} Name"))
@@ -185,11 +185,11 @@ class RetroCode(App):
             status = CommandFactory.run_action(action, target_path, self)
 
             if status == 0:
-                self.notify(f"Đã tạo tại {base_path}")
+                self.notify(f"Đã tạo tại {base_path}", timeout=30)
                 await self.refresh_and_restore_explorer(target_path)
             else:
                 self.notify(
-                    f"Lỗi tạo file! Mã lỗi: {status}", severity="error")
+                    f"Lỗi tạo file! Mã lỗi: {status}", severity="error", timeout=30)
         except Exception as e:
             # Hiện lỗi lên màn hình nếu có crash ngầm
             # self.notify(f"Lỗi hệ thống: {str(e)}", severity="error", timeout=10)\
