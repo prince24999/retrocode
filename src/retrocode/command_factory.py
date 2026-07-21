@@ -33,8 +33,12 @@ class CommandFactory:
                 )
             
             if result.returncode != 0:
-                # Bắn lỗi lên thông báo Textual
-                error_output = result.stderr.strip() if hasattr(result, "stderr") else "Unknown error"
+                # Bắn lỗi lên thông báo Textual, lọc bỏ cảnh báo SSH (Permanently added...)
+                raw_error = result.stderr.strip() if hasattr(result, "stderr") else "Unknown error"
+                error_lines = [line for line in raw_error.split('\n') 
+                               if "permanently added" not in line.lower() and "known hosts" not in line.lower()]
+                error_output = "\n".join(error_lines).strip() or raw_error
+                
                 app.notify(f"Lệnh lỗi: {error_output}", severity="error", title="Command Error", timeout=30)
                 log_to_file(f"Command Error: '{command_string}' -> {error_output}")
             return 0 if result.returncode == 0 else 1

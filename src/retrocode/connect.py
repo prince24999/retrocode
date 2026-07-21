@@ -53,8 +53,8 @@ def run_ssh(
     remote_cmd: str,
     input_text: Optional[str] = None,
 ) -> subprocess.CompletedProcess:
-    # THAY "sh", "-lc" THÀNH "sh", "-c"
-    args = _ssh_command(host, user, pwd) + ["sh", "-c", remote_cmd]
+    # Sử dụng shlex.quote để đảm bảo remote_cmd được coi là một tham số duy nhất cho sh -c
+    args = _ssh_command(host, user, pwd) + ["sh", "-c", shlex.quote(remote_cmd)]
     result = subprocess.run(
         args,
         input=input_text.encode() if input_text else None,
