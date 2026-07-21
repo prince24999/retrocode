@@ -1,7 +1,8 @@
-# src/retrocode/command_factory.py
 import platform
 import subprocess
 import os
+import shlex
+from retrocode.connect import run_ssh
 
 class CommandFactory:
     @staticmethod
@@ -12,16 +13,28 @@ class CommandFactory:
     @staticmethod
     def execute(command_string: str, app) -> int:
         try:
-            result = subprocess.run(
-                command_string, 
-                shell=True, 
-                stdout=subprocess.PIPE, 
-                stderr=subprocess.PIPE,
-                text=True
-            )
+            if getattr(app, "remote_connected", False):
+                # Execute on remote SSH
+                result = run_ssh(
+                    app.remote_host,
+                    app.remote_user,
+                    app.remote_pwd,
+                    command_string
+                )
+            else:
+                # Execute locally
+                result = subprocess.run(
+                    command_string, 
+                    shell=True, 
+                    stdout=subprocess.PIPE, 
+                    stderr=subprocess.PIPE,
+                    text=True
+                )
+            
             if result.returncode != 0:
                 # Bắn lỗi lên thông báo Textual
-                app.notify(f"Lệnh lỗi: {result.stderr.strip()}", severity="error", title="Command Error")
+                error_output = result.stderr.strip() if hasattr(result, "stderr") else "Unknown error"
+                app.notify(f"Lệnh lỗi: {error_output}", severity="error", title="Command Error")
             return 0 if result.returncode == 0 else 1
         except Exception as e:
             app.notify(f"Exception: {str(e)}", severity="error", title="System Error")
@@ -31,14 +44,23 @@ class CommandFactory:
     def run_action(cls, action: str, target: str, app) -> int:
         """
         Action: 'mkdir' hoặc 'touch'
-        Tự động chọn lệnh phù hợp với OS hiện tại.
+        Tự động chọn lệnh phù hợp với OS và môi trường (Local/SSH).
         """
-        os_type = cls.get_os()
+        is_remote = getattr(app, "remote_connected", False)
         
-        # Mapping lệnh thông minh
-        if os_type == "windows":
-            cmd = f"mkdir {target}" if action == "mkdir" else f"type nul > {target}"
-        else: # Linux/Mac
-            cmd = f"mkdir -p {target}" if action == "mkdir" else f"touch {target}"
+        # Nếu là remote, luôn dùng syntax Linux/POSIX
+        if is_remote:
+            quoted_target = shlex.quote(target)
+            cmd = f"mkdir -p {quoted_target}" if action == "mkdir" else f"touch {quoted_target}"
+        else:
+            os_type = cls.get_os()
+            if os_type == "windows":
+                # Windows mkdir handles spaces better with quotes if needed, 
+                # but shlex.quote is for POSIX. For Windows we might need something else 
+                # or just wrap in double quotes.
+                cmd = f'mkdir "{target}"' if action == "mkdir" else f'type nul > "{target}"'
+            else: # Linux/Mac Local
+                quoted_target = shlex.quote(target)
+                cmd = f"mkdir -p {quoted_target}" if action == "mkdir" else f"touch {quoted_target}"
             
         return cls.execute(cmd, app)

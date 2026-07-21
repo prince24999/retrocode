@@ -20,7 +20,7 @@ def check_is_sudoer(host: str, user: str, pwd: Optional[str] = None) -> bool:
     try:
         # Run sudo -n true. If it succeeds, the user is a sudoer without password. If it fails, we can check groups.
         cmd = "sudo -n true"
-        result = _run_ssh(host, user, pwd, cmd)
+        result = run_ssh(host, user, pwd, cmd)
         
         # If exit code = 0, the user is a sudoer without needing a password (NOPASSWD)
         if result.returncode == 0:
@@ -28,7 +28,7 @@ def check_is_sudoer(host: str, user: str, pwd: Optional[str] = None) -> bool:
             
         # If the above command fails, try checking by examining the user's groups
         cmd_group = "groups"
-        result_group = _run_ssh(host, user, pwd, cmd_group)
+        result_group = run_ssh(host, user, pwd, cmd_group)
         groups_output = result_group.stdout.lower()
         
         # In common Linux distributions like Ubuntu/Debian, the privileged group is 'sudo'
@@ -46,7 +46,7 @@ def _ssh_command(host: str, user: str, pwd: Optional[str] = None) -> List[str]:
     return ["ssh"] + SSH_OPTIONS + [f"{user}@{host}"]
 
 
-def _run_ssh(
+def run_ssh(
     host: str,
     user: str,
     pwd: Optional[str],
@@ -71,7 +71,7 @@ def connect_ssh(host: str, user: str, pwd: Optional[str] = None) -> bool:
     if pwd and not shutil.which("sshpass"):
         return False
     try:
-        result = _run_ssh(host, user, pwd, "echo CONNECTED")
+        result = run_ssh(host, user, pwd, "echo CONNECTED")
         return result.returncode == 0
     except subprocess.SubprocessError:
         return False
@@ -79,7 +79,7 @@ def connect_ssh(host: str, user: str, pwd: Optional[str] = None) -> bool:
 
 def remote_pwd(host: str, user: str, pwd: Optional[str] = None) -> str:
     try:
-        result = _run_ssh(host, user, pwd, "pwd")
+        result = run_ssh(host, user, pwd, "pwd")
         if result.returncode == 0:
             # Clean up any null bytes that might have snuck in
             return result.stdout.replace("\0", "").strip()
@@ -146,7 +146,7 @@ def remote_listdir(
     cmd = f"echo '--- BEFORE CD:'; pwd; cd {quoted} 2>&1 && echo '--- AFTER CD:' && pwd && ls -1AF 2>&1"
     
     try:
-        result = _run_ssh(host, user, pwd, cmd)
+        result = run_ssh(host, user, pwd, cmd)
         
         
         print(f"[DEBUG RetroCode] Raw result from server:\n{result.stdout}", file=sys.stderr)
