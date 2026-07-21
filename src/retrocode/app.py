@@ -13,7 +13,7 @@ from textual.widgets import (
     DirectoryTree
 )
 from textual.widgets.tree import TreeNode
-from textual.widgets.directory_tree import DirEntry # Thêm import này
+from textual.widgets._directory_tree import DirEntry # Thêm import này
 
 from textual.containers import Horizontal, Vertical
 from textual.widgets.text_area import Selection
