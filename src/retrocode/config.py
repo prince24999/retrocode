@@ -17,3 +17,6 @@ CURRENT_DIR = BASE_DIR
 # --- BIẾN TRẠNG THÁI HIỆN TẠI (LƯU TRẠNG THÁI MÔI TRƯỜNG KẾT NỐI) ---
 # False: Đang chạy Local | True: Đang kết nối Remote thông qua SSH
 REMOTE_CONNECTED = False
+
+# Đường dẫn file log
+LOG_FILE = os.path.join(os.getcwd(), "log.txt")

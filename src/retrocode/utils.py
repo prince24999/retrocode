@@ -2,10 +2,22 @@
 import os
 import shutil
 import subprocess
+from datetime import datetime
 from textual.app import App
 
 import pyperclip
 from retrocode.regextextarea import RegexTextArea
+from retrocode import config
+
+
+def log_to_file(message: str) -> None:
+    """Ghi log vào file log.txt."""
+    try:
+        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        with open(config.LOG_FILE, "a", encoding="utf-8") as f:
+            f.write(f"[{timestamp}] {message}\n")
+    except Exception:
+        pass
 
 
 def clear_editor(app: App) -> None:

@@ -34,6 +34,7 @@ from retrocode.components import RetroHeader
 from retrocode.utils import clear_editor, safe_copy, safe_paste
 from retrocode.menu import HamburgerMenu, InputDialog
 from retrocode import config
+from retrocode.utils import log_to_file
 import pathlib
 from textual import work
 
@@ -188,12 +189,13 @@ class RetroCode(App):
                 self.notify(f"Đã tạo tại {base_path}", timeout=30)
                 await self.refresh_and_restore_explorer(target_path)
             else:
-                self.notify(
-                    f"Lỗi tạo file! Mã lỗi: {status}", severity="error", timeout=30)
+                error_msg = f"Lỗi tạo {option}! Mã lỗi: {status} tại {target_path}"
+                self.notify(error_msg, severity="error", timeout=30)
+                log_to_file(error_msg)
         except Exception as e:
-            # Hiện lỗi lên màn hình nếu có crash ngầm
-            # self.notify(f"Lỗi hệ thống: {str(e)}", severity="error", timeout=10)\
-            # print(f"Lỗi hệ thống trong show_input_dialog: {e}", file=sys.stderr)
+            error_msg = f"Lỗi hệ thống khi tạo {option}: {str(e)}"
+            self.notify(error_msg, severity="error", timeout=30)
+            log_to_file(error_msg)
             pass
 
     def action_toggle_menu(self) -> None:

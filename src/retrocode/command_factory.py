@@ -3,6 +3,7 @@ import subprocess
 import os
 import shlex
 from retrocode.connect import run_ssh
+from retrocode.utils import log_to_file
 
 class CommandFactory:
     @staticmethod
@@ -35,9 +36,12 @@ class CommandFactory:
                 # Bắn lỗi lên thông báo Textual
                 error_output = result.stderr.strip() if hasattr(result, "stderr") else "Unknown error"
                 app.notify(f"Lệnh lỗi: {error_output}", severity="error", title="Command Error", timeout=30)
+                log_to_file(f"Command Error: '{command_string}' -> {error_output}")
             return 0 if result.returncode == 0 else 1
         except Exception as e:
-            app.notify(f"Exception: {str(e)}", severity="error", title="System Error", timeout=30)
+            error_msg = str(e)
+            app.notify(f"Exception: {error_msg}", severity="error", title="System Error", timeout=30)
+            log_to_file(f"System Error: '{command_string}' -> {error_msg}")
             return 1
 
     @classmethod
