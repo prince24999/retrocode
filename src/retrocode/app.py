@@ -52,6 +52,16 @@ class RemotePath(pathlib.PurePosixPath):
     def __init__(self, *args, **kwargs):
         pass
 
+    @classmethod
+    def _from_parts(cls, args):
+        if isinstance(args[0], RemotePath):
+            is_dir = args[0]._is_dir
+            new_args = [str(part) for part in args]
+            obj = super()._from_parts(new_args)
+            obj._is_dir = is_dir
+            return obj
+        return super()._from_parts(args)
+
     def is_dir(self) -> bool:
         return self._is_dir
 
