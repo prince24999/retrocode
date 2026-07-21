@@ -13,7 +13,7 @@ from textual.widgets import (
     DirectoryTree
 )
 from textual.widgets.tree import TreeNode
-from textual.widgets._directory_tree import DirEntry # Thêm import này
+from textual.widgets.directory_tree import DirEntry # Thêm import này
 
 from textual.containers import Horizontal, Vertical
 from textual.widgets.text_area import Selection
@@ -38,15 +38,29 @@ import pathlib
 from textual import work
 
 class RemotePath(pathlib.PurePosixPath):
-    _is_dir: bool = False
-
     def __new__(cls, *args, **kwargs):
         is_dir = kwargs.pop("is_dir", None)
+        # Call super().__new__ to let pathlib do its job
         self = super().__new__(cls, *args)
+        
+        # Python 3.12 safety: ensure _raw_paths is always present
+        if not hasattr(self, '_raw_paths'):
+            # This is a fallback to prevent AttributeError in Python 3.12
+            # We try to use args as the raw paths
+            try:
+                object.__setattr__(self, '_raw_paths', args)
+            except AttributeError:
+                # If it's a slotted class and we can't set it, we're in trouble,
+                # but pathlib.PurePath should have it in slots.
+                pass
+
         if is_dir is not None:
             self._is_dir = is_dir
-        elif len(args) == 1 and isinstance(args[0], RemotePath):
-            self._is_dir = args[0]._is_dir
+        elif args and isinstance(args[0], RemotePath):
+            self._is_dir = getattr(args[0], '_is_dir', False)
+        elif not hasattr(self, '_is_dir'):
+            self._is_dir = False
+            
         return self
 
     def __init__(self, *args, **kwargs):
@@ -54,19 +68,26 @@ class RemotePath(pathlib.PurePosixPath):
 
     @classmethod
     def _from_parts(cls, args):
-        if isinstance(args[0], RemotePath):
-            is_dir = args[0]._is_dir
-            new_args = [str(part) for part in args]
-            obj = super()._from_parts(new_args)
-            obj._is_dir = is_dir
-            return obj
-        return super()._from_parts(args)
+        obj = super()._from_parts(args)
+        # Ensure _raw_paths is set on the new object
+        if not hasattr(obj, '_raw_paths'):
+            try:
+                object.__setattr__(obj, '_raw_paths', args)
+            except AttributeError:
+                pass
+        
+        # Handle _is_dir
+        if args and isinstance(args[0], RemotePath):
+            obj._is_dir = getattr(args[0], '_is_dir', False)
+        else:
+            obj._is_dir = False
+        return obj
 
     def is_dir(self) -> bool:
-        return self._is_dir
+        return getattr(self, '_is_dir', False)
 
     def is_file(self) -> bool:
-        return not self._is_dir
+        return not self.is_dir()
 
     def resolve(self, strict=False):
         return self
