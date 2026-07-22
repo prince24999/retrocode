@@ -36,13 +36,10 @@ Tree > .tree--highlight {
 #editor {
     width: 60%;
     border: none;
-    background: #102054 !important; /* Editor frame background */
 }
 
 TextArea {
-    color: #ffff00;
     border: none;
-    background: #102054 !important; /* Inner TextArea background */
 }
 
 /* Gutter (line numbers column) */
