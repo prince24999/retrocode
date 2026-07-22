@@ -156,11 +156,11 @@ def make_regex_theme() -> TextAreaTheme:
         selection_style=Style(color="#000000", bgcolor="#AAAAAA"),
         cursor_line_style=Style(bgcolor="#000080"),
         syntax_styles={
-            "keyword": Style(color="#FFFFFF", bold=True),
+            "keyword": Style(color="#FFFF55", bold=True),
             "string": Style(color="#55FFFF"),
             "comment": Style(color="#A8A8A8", italic=True),
             "number": Style(color="#55FF55"),
-            "function": Style(color="#FFFF00", bold=True),
+            "function": Style(color="#FF7300", bold=True),
             "class": Style(color="#FF7300", bold=True),
         },
     )
