@@ -128,6 +128,7 @@ class HamburgerMenu(ModalScreen):
 
     def compose(self):
         yield OptionList(
+            "Refresh Folder",
             "Switch Local/SSH",
             "New Folder",
             "New File",

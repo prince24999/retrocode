@@ -201,6 +201,7 @@ class RetroCode(App):
 
     def action_toggle_menu(self) -> None:
         """Open menu (fixed as synchronous to avoid losing the menu)."""
+        
         async def run_menu():
             # Wait for menu to close and get return result
             selected_option = await self.push_screen_wait(HamburgerMenu())
@@ -213,6 +214,8 @@ class RetroCode(App):
             elif selected_option == "Switch Local/SSH":
                 self.notify("Switching...", title="RetroCode")
                 await self.handle_ssh_connection()
+            elif selected_option == "Refresh Folder":
+                await self.refresh_and_restore_explorer()
 
         # Dispatch async flow into Textual worker
         self.run_worker(run_menu())
@@ -442,11 +445,11 @@ class RetroCode(App):
             await dtree.reload_node(dtree.root)
             return
 
-        # reload_node returns a background Worker object
+        # reload_node returns an AwaitComplete object
         worker = dtree.reload_node(node)
 
-        # LOCK HERE: Halt function, wait for Textual sub-thread to finish loading disk 100%
-        await worker.wait()
+        # LOCK HERE: Wait for Textual to finish loading from disk
+        await worker
 
         # UI actions once worker completes
         node.expand()
