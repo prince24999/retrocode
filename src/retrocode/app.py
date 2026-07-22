@@ -383,7 +383,7 @@ class RetroCode(App):
             dir_path = str(Path(file_path).parent)
 
         config.CURRENT_DIR = dir_path
-        self.notify(f"Directory: {config.CURRENT_DIR}", title="RetroCode")
+        #self.notify(f"Directory: {config.CURRENT_DIR}", title="RetroCode")
 
         try:
             # Đọc nội dung file dựa trên môi trường hiện tại
@@ -407,7 +407,7 @@ class RetroCode(App):
 
     def on_directory_tree_directory_selected(self, event: DirectoryTree.DirectorySelected) -> None:
         config.CURRENT_DIR = event.path
-        self.notify(f"Directory: {config.CURRENT_DIR}", title="RetroCode")
+        #self.notify(f"Directory: {config.CURRENT_DIR}", title="RetroCode")
 
     def find_node_by_path(self, dtree: DirectoryTree, path: Path) -> Optional[TreeNode]:
         """Duyệt cây để tìm node có node.data.path == path."""
