@@ -45,9 +45,16 @@ TextArea > .text-area--cursor-gutter {
 /* Explorer bên trái */
 Tree {
     height: 90%;
-    /*background: #ffff00;*/
     color: #FFFFFF;
-    border-right: solid #AAAAAA;
+
+    /* Tạo viền bo góc giống Harlequin */
+    border: round $accent;
+
+    /* Căn tiêu đề nằm ở bên trái (mặc định) hoặc giữa/phải */
+    border-title-align: left;
+
+    /* Màu sắc chữ tiêu đề (tùy chọn) */
+    border-title-color: #FFFF00;
 }
 
 Tree > .tree--hover {
