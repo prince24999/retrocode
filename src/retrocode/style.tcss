@@ -12,8 +12,8 @@ Tree {
     height: 90%;
     color: #FFFFFF;
     background: #102054 !important; /* Force background color */
-    
-    border: round white;
+
+    border: round #AAAAAA;
     border-title-align: left;
     border-title-color: #FFFFFF;
 }
@@ -36,7 +36,7 @@ Tree > .tree--highlight {
 #editor {
     width: 60%;
     border: none;
-    border: round white;
+    border: round #AAAAAA;
 }
 
 TextArea {
