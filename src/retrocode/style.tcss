@@ -5,13 +5,12 @@
 #explorer_panel {
     width: 40%;
     border-right: none;
-    background: #102054;
 }
 
 Tree {
     height: 90%;
     color: #FFFFFF;
-    background: #102054 !important; /* Force background color */
+    background: #0000AA !important; /* Force background color */
 
     border: round #AAAAAA;
     border-title-align: left;
