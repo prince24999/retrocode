@@ -226,6 +226,7 @@ class RetroCode(App):
                 with Vertical(id="explorer_panel"):
                     dtree = RetroDirectoryTree(config.BASE_DIR, id="directory_tree")
                     dtree.styles.height = "1fr"
+                    dtree.border_title = "Local"
                     yield dtree
 
                 c_editor = RegexTextArea.code_editor(
