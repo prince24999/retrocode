@@ -15,7 +15,7 @@ Tree {
     
     border: round white;
     border-title-align: left;
-    border-title-color: #FFFF00;
+    border-title-color: #FFFFFF;
 }
 
 /* Tree interaction states */
