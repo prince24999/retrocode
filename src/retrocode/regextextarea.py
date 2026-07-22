@@ -158,7 +158,7 @@ def make_regex_theme() -> TextAreaTheme:
         syntax_styles={
             "keyword": Style(color="#FFFF55", bold=True),
             "string": Style(color="#55FFFF"),
-            "comment": Style(color="#A8A8A8", italic=True),
+            "comment": Style(color="#888888", italic=True),
             "number": Style(color="#55FF55"),
             "function": Style(color="#FF7300", bold=True),
             "class": Style(color="#FF7300", bold=True),
