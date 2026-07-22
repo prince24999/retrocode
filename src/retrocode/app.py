@@ -172,7 +172,7 @@ class RetroCode(App):
     async def show_input_dialog(self, option: str):
         """Open InputDialog using push_screen_wait on the main loop."""
         base_path = config.CURRENT_DIR
-        self.notify(f"Creating {option} at {base_path}", title="RetroCode", timeout=30)
+        #self.notify(f"Creating {option} at {base_path}", title="RetroCode", timeout=30)
 
         try:
             result = await self.push_screen_wait(InputDialog(f"{option} Name"))
