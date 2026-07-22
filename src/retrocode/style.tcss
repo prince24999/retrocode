@@ -10,8 +10,6 @@
 Tree {
     height: 90%;
     color: #FFFFFF;
-    background: #0000AA !important; /* Force background color */
-
     border: round #AAAAAA;
     border-title-align: left;
     border-title-color: #FFFFFF;
@@ -27,6 +25,16 @@ Tree > .tree--selection,
 Tree > .tree--highlight {
     background: #FFFF00 !important;
     color: #000000 !important;
+}
+
+/* Màu mặc định cho Local */
+Tree.env-local {
+    background: #0000AA !important;
+}
+
+/* Dark red SSH ( HEX #660000 or #4A0000) */
+Tree.env-ssh {
+    background: #550000 !important; 
 }
 
 /* ==========================================

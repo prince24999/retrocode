@@ -273,6 +273,7 @@ class RetroCode(App):
     async def _startup(self) -> None:
         """Run only once at application startup."""
         dtree = self.query_one("#directory_tree", DirectoryTree)
+        dtree.set_class("env-local")
         try:
             dtree.focus()
         except Exception:
@@ -375,6 +376,10 @@ class RetroCode(App):
                 dtree.switch_to_remote(target_path)
             except Exception as e:
                 self.notify(f"Error accessing remote shell: {e}", title="RetroCode", timeout=3)
+        
+        is_remote = config.REMOTE_CONNECTED
+        dtree.set_class(is_remote, "env-ssh")
+        dtree.set_class(not is_remote, "env-local")        
 
     def on_directory_tree_file_selected(self, event: DirectoryTree.FileSelected) -> None:
         file_path = str(event.path) # Ensure path is a string
