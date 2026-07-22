@@ -31,11 +31,11 @@ class RegexTextArea(TextArea):
         """Bắt sự kiện click chuột xuống để đặt điểm đầu bôi đen"""
         # SỬA LỖI: Truyền event.offset (hoặc tuple (event.x, event.y)) vào hàm
         target_location = self.get_target_document_location(event.offset)
-        
+
         self.cursor_location = target_location
         self._drag_selecting = True
         self._drag_start_location = target_location
-        
+
         # Đưa vùng chọn về trạng thái rỗng tại điểm click
         self.selection = Selection(target_location, target_location)
         event.stop()
@@ -45,7 +45,7 @@ class RegexTextArea(TextArea):
         if self._drag_selecting and self._drag_start_location is not None:
             # SỬA LỖI: Truyền event.offset vào hàm thay vì x, y tách rời
             current_location = self.get_target_document_location(event.offset)
-            
+
             # Liên tục cập nhật vùng bôi đen từ điểm bắt đầu đến điểm hiện tại
             self.selection = Selection(self._drag_start_location, current_location)
             self.cursor_location = current_location
@@ -155,7 +155,7 @@ def make_regex_theme() -> TextAreaTheme:
         selection_style=Style(color="#000000", bgcolor="#AAAAAA"),
         cursor_line_style=Style(bgcolor="#000080"),
         syntax_styles={
-            "keyword": Style(color="#FFFF55", bold=True),
+            "keyword": Style(color="#FFFFFF", bold=True),
             "string": Style(color="#00FF00"),
             "comment": Style(color="#747474", italic=True),
             "number": Style(color="#850066"),
