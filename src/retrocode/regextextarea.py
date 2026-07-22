@@ -1,3 +1,4 @@
+# src/retrocode/regextextarea.py
 import re
 from rich.style import Style
 from textual._text_area_theme import TextAreaTheme
@@ -149,17 +150,27 @@ class RegexTextArea(TextArea):
 def make_regex_theme() -> TextAreaTheme:
     return TextAreaTheme(
         name="regex_theme",
+        # Nền xanh navy/xanh DOS, chữ cơ bản màu trắng mờ/vàng
         base_style=Style(color="#FFFFFF", bgcolor="#102054"),
 
-        cursor_style=Style(color="#FFFF55", reverse=True, blink2=True, underline=True),
-        selection_style=Style(color="#000000", bgcolor="#AAAAAA"),
-        cursor_line_style=Style(bgcolor="#000080"),
+        # Con trỏ kiểu Block ngược màu nhấp nháy đúng chất DOS
+        cursor_style=Style(color="#102054", bgcolor="#FFFF00", bold=True),
+
+        # Bôi đen kiểu Turbo C (Chữ đen, nền xám/trắng)
+        selection_style=Style(color="#000000", bgcolor="#A8A8A8"),
+
+        # Line hiện tại sáng hơn một chút
+        cursor_line_style=Style(bgcolor="#182B68"),
+
+        # Bảng màu Syntax Highlight chuẩn DOS
         syntax_styles={
-            "keyword": Style(color="#FFFF00", bold=True),
-            "string": Style(color="#00FF00"),
-            "comment": Style(color="#747474", italic=True),
-            "number": Style(color="#850066"),
-            "function": Style(color="#FF7300", bold=True),
-            "class": Style(color="#FF7300", bold=True),
+            "keyword": Style(color="#FFFFFF", bold=True),      # def, class, return -> Trắng đậm
+            "string": Style(color="#55FFFF"),                 # "strings" -> Xanh Cyan
+            "comment": Style(color="#A8A8A8", italic=True),    # # comments -> Xám
+            "number": Style(color="#55FF55"),                 # 1234 -> Xanh lá nhạt
+            "function": Style(color="#FFFF00", bold=True),    # tên_ham() -> Vàng
+            "class": Style(color="#FFFFFF", bold=True),       # Tên class -> Trắng đậm
+            "constant": Style(color="#55FF55"),               # Hằng số -> Xanh lá
+            "attribute": Style(color="#FFFF00"),              # Thuộc tính -> Vàng
         },
     )
