@@ -36,6 +36,7 @@ Tree > .tree--highlight {
 #editor {
     width: 60%;
     border: none;
+    border: round white;
 }
 
 TextArea {
