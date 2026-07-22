@@ -149,13 +149,13 @@ class RegexTextArea(TextArea):
 def make_regex_theme() -> TextAreaTheme:
     return TextAreaTheme(
         name="regex_theme",
-
+        base_style=Style(color="#FFFFFF"),
 
         cursor_style=Style(color="#FFFF55", reverse=True, blink2=True, underline=True),
         selection_style=Style(color="#000000", bgcolor="#AAAAAA"),
         cursor_line_style=Style(bgcolor="#000080"),
         syntax_styles={
-            "keyword": Style(color="#FFFFFF", bold=True),
+            "keyword": Style(color="#FFFF00", bold=True),
             "string": Style(color="#00FF00"),
             "comment": Style(color="#747474", italic=True),
             "number": Style(color="#850066"),
