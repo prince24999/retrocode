@@ -273,7 +273,8 @@ class RetroCode(App):
     async def _startup(self) -> None:
         """Run only once at application startup."""
         dtree = self.query_one("#directory_tree", DirectoryTree)
-        dtree.set_class("env-local")
+        dtree.set_class(True, "env-local")
+        dtree.set_class(False, "env-ssh")
         try:
             dtree.focus()
         except Exception:
@@ -318,6 +319,9 @@ class RetroCode(App):
             dtree.PATH = pathlib.Path
             dtree.path = config.BASE_DIR
             dtree.border_title = "Local"
+
+            dtree.set_class(True, "env-local")
+            dtree.set_class(False, "env-ssh")
             return
 
         # ACTION: CONNECT -> SWITCH TO SSH REMOTE
@@ -371,7 +375,6 @@ class RetroCode(App):
             self.current_file = None
 
             # Crucial: assign new path, RetroDirectoryTree will detect config.REMOTE_CONNECTED for SSH scanning
-            # Call safe function avoiding Textual watch_path traps
             try:
                 dtree.switch_to_remote(target_path)
             except Exception as e:
@@ -379,7 +382,7 @@ class RetroCode(App):
         
         is_remote = config.REMOTE_CONNECTED
         dtree.set_class(is_remote, "env-ssh")
-        dtree.set_class(not is_remote, "env-local")        
+        dtree.set_class(not is_remote, "env-local")
 
     def on_directory_tree_file_selected(self, event: DirectoryTree.FileSelected) -> None:
         file_path = str(event.path) # Ensure path is a string
