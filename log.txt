@@ -12,3 +12,7 @@ For more information, try '--help'.
 [2026-07-21 15:34:42] Lỗi tạo New Folder! Mã lỗi: 1 tại /home/vp/m.tail8b0403.ts.net
 [2026-07-21 15:36:43] Lỗi hệ thống khi tạo New Folder: 'AwaitComplete' object has no attribute 'wait'
 [2026-07-21 15:36:58] Lỗi hệ thống khi tạo New File: 'AwaitComplete' object has no attribute 'wait'
+[2026-07-22 09:21:46] Lỗi hệ thống khi tạo New Folder: 'AwaitComplete' object has no attribute 'wait'
+[2026-07-22 09:22:08] Lỗi hệ thống khi tạo New File: 'AwaitComplete' object has no attribute 'wait'
+[2026-07-22 09:24:22] Lỗi hệ thống khi tạo New Folder: 'AwaitComplete' object has no attribute 'wait'
+[2026-07-22 09:24:38] Lỗi hệ thống khi tạo New File: 'AwaitComplete' object has no attribute 'wait'

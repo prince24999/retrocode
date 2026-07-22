@@ -1,102 +1,83 @@
 # src/retrocode/style.tcss
-TextArea {
-    background: #102054;        
-    color: #ffff00;               
-    border: none; 
-           
+/* ==========================================
+   1. BÊN TRÁI: EXPLORER & TREE
+   ========================================== */
+#explorer_panel {
+    width: 40%;
+    border-right: none;
+    background: #102054;
 }
 
+Tree {
+    height: 90%;
+    color: #FFFFFF;
+    background: #102054 !important; /* Dùng !important để ép ăn màu */
+    
+    border: round white;
+    border-title-align: left;
+    border-title-color: #FFFF00;
+}
+
+/* Trạng thái tương tác của Tree */
+Tree > .tree--hover {
+    background: yellow !important;
+    color: #0000aa !important;
+}
+
+Tree > .tree--selection,
+Tree > .tree--highlight {
+    background: #FFFF00 !important;
+    color: #000000 !important;
+}
+
+/* ==========================================
+   2. BÊN PHẢI: EDITOR & TEXTAREA
+   ========================================== */
 #editor {
-    background: #102054;        
-    color: #ffff00;               
-    border: none; 
-           
+    width: 60%;
+    border: none;
+    background: #102054 !important; /* Ép nền khung editor */
 }
 
-TextArea > .text-area--cursor-line {
-    background: #222222 !important; /* Dòng hiện tại hơi xám nhẹ */
+TextArea {
+    color: #ffff00;
+    border: none;
+    background: #102054 !important; /* Ép nền TextArea bên trong */
 }
 
-TextArea > .text-area--selection {
-    background: #a6a6a6 !important; /* Màu vàng rực cho vùng chọn */
-    color: #000000 !important;      /* Chữ đen trên nền vàng */
-    opacity: 0.8; 
-}
-
-/* Thêm hiệu ứng cho con trỏ để dễ tìm thấy nó */
-TextArea .text-area--cursor {
-    background: transparent;   /* bỏ nền block */
-    border-bottom: tall #FF0000;  /* vẽ gạch dưới ký tự */
-    color: #FF0000;         /* màu caret */
-}
-
-
+/* Gutter (cột số dòng) */
 TextArea > .text-area--gutter {
     background: #ff0000;
-    color: #55FFFF;              
+    color: #55FFFF;
     border-right: #FFFFFF;
 }
 
 TextArea > .text-area--cursor-gutter {
-    color: #FFFF00;              
+    color: #FFFF00;
     text-style: bold;
 }
 
-/* Explorer bên trái */
-Tree {
-    height: 90%;
-    color: #FFFFFF;
-
-    /* Tạo viền bo góc giống Harlequin */
-    border: round $accent;
-
-    /* Căn tiêu đề nằm ở bên trái (mặc định) hoặc giữa/phải */
-    border-title-align: left;
-
-    /* Màu sắc chữ tiêu đề (tùy chọn) */
-    border-title-color: #FFFF00;
+/* Con trỏ & Highlight line */
+TextArea > .text-area--cursor-line {
+    background: #222222 !important;
 }
 
-Tree > .tree--hover {
-    background: yellow !important;  
-    color: #0000aa !important;      
+TextArea .text-area--cursor {
+    background: transparent;
+    border-bottom: tall #FF0000;
+    color: #FF0000;
 }
 
-Tree > .tree--selection {
-    background: #FFFF00 !important;  
-
-    color: #000000 !important;   
+/* Bôi đen văn bản */
+TextArea > .text-area--selection {
+    background: #a6a6a6 !important;
+    color: #000000 !important;
+    opacity: 0.8;
 }
 
-Tree > .tree--highlight {
-    background: #FFFF00 !important; 
-    color: #000000 !important;     
-}
-
+/* ==========================================
+   3. DIALOG
+   ========================================== */
 FolderDialog Vertical {
     height: 100%;
 }
-
-#explorer_panel {
-    width: 40%;   /* panel bên trái */
-    border-right: none;
-}
-
-#editor {
-    width: 60%;   /* phần editor bên phải */
-}
-
-#upfolder {
-    height: auto;
-    padding-top: 1;
-    background: #000000;
-    color: #FFFF00;
-    text-style: bold;
-    border: none;
-}
-#upfolder:hover {
-    background: yellow;
-    color: #0000AA;
-}
-
-
