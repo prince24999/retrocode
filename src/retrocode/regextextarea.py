@@ -150,7 +150,7 @@ class RegexTextArea(TextArea):
 def make_regex_theme() -> TextAreaTheme:
     return TextAreaTheme(
         name="regex_theme",
-        base_style=Style(color="#FFFFFF", bgcolor="#102054"),
+        base_style=Style(color="#FF0000", bgcolor="#102054"),
 
         cursor_style=Style(color="#FFFF55", reverse=True, blink2=True, underline=True),
         selection_style=Style(color="#000000", bgcolor="#AAAAAA"),
