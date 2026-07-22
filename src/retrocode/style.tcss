@@ -45,7 +45,7 @@ TextArea > .text-area--cursor-gutter {
 /* Explorer bên trái */
 Tree {
     height: 90%;
-    background: #000000;
+    background: #ffff00;
     color: #FFFFFF;
     border-right: solid #AAAAAA;
 }

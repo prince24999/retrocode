@@ -385,20 +385,25 @@ class RetroCode(App):
         config.CURRENT_DIR = dir_path
         self.notify(f"Directory: {config.CURRENT_DIR}", title="RetroCode")
 
-        # Đọc nội dung file dựa trên môi trường hiện tại
-        if config.REMOTE_CONNECTED:
-            content = remote_read_file(
-                self.remote_host,
-                self.remote_user,
-                self.remote_pwd,
-                file_path,
-            )
-        else:
-            with open(file_path, "r", encoding="utf-8") as file:
-                content = file.read()
+        try:
+            # Đọc nội dung file dựa trên môi trường hiện tại
+            if config.REMOTE_CONNECTED:
+                content = remote_read_file(
+                    self.remote_host,
+                    self.remote_user,
+                    self.remote_pwd,
+                    file_path,
+                )
+            else:
+                with open(file_path, "r", encoding="utf-8") as file:
+                    content = file.read()
 
-        editor = self.query_one("#editor", RegexTextArea)
-        editor.load_text(content)
+            editor = self.query_one("#editor", RegexTextArea)
+            editor.load_text(content)
+        except Exception as e:
+            error_msg = f"Không thể đọc file {file_path}: {str(e)}"
+            self.notify(error_msg, severity="error", timeout=30)
+            log_to_file(error_msg)
 
     def on_directory_tree_directory_selected(self, event: DirectoryTree.DirectorySelected) -> None:
         config.CURRENT_DIR = event.path
@@ -547,8 +552,9 @@ class RetroCode(App):
 
             self.notify(f"Saved {self.current_file}", title="RetroCode")
         except Exception as e:
-            self.notify(
-                f"Error saving {self.current_file}: {e}", title="RetroCode")
+            error_msg = f"Error saving {self.current_file}: {e}"
+            self.notify(error_msg, title="RetroCode", severity="error", timeout=30)
+            log_to_file(error_msg)
 
     def action_open_explorer(self) -> None:
         """Toggle explorer panel visibility."""
