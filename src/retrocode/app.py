@@ -280,7 +280,7 @@ class RetroCode(App):
         await dtree.watch_path()
 
         # Gọi hàm xử lý SSH Dialog độc lập
-        await self.handle_ssh_connection()
+        #await self.handle_ssh_connection()
 
     async def handle_ssh_connection(self) -> None:
         """Hàm chuyên trách xử lý đóng/mở/ngắt kết nối SSH và chuyển đổi môi trường hiển thị Tree."""
