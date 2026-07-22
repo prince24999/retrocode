@@ -316,6 +316,7 @@ class RetroCode(App):
             # Reset tree to local root and reload
             dtree.PATH = pathlib.Path
             dtree.path = config.BASE_DIR
+            dtree.border_title = "Local"
             return
 
         # ACTION: CONNECT -> SWITCH TO SSH REMOTE
@@ -363,6 +364,7 @@ class RetroCode(App):
             # Update global config to REMOTE
             config.REMOTE_CONNECTED = True
             config.CURRENT_DIR = target_path
+            dtree.border_title = "SSH"
 
             clear_editor(self)
             self.current_file = None
