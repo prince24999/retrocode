@@ -149,9 +149,9 @@ class RegexTextArea(TextArea):
 def make_regex_theme() -> TextAreaTheme:
     return TextAreaTheme(
         name="regex_theme",
-        base_style=Style(color="#FFFFFF", bgcolor="#0000AA"),
-        gutter_style=Style(color="#00FFFF", bgcolor="#0000AA"),
-        cursor_style=Style(color="#FFFF55", reverse=True, blink2=True),
+
+
+        cursor_style=Style(color="#FFFF55", reverse=True, blink2=True, underline=True),
         selection_style=Style(color="#000000", bgcolor="#AAAAAA"),
         cursor_line_style=Style(bgcolor="#000080"),
         syntax_styles={
