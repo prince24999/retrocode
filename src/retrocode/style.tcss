@@ -34,7 +34,7 @@ Tree.env-local {
 
 /* Dark red SSH ( HEX #660000 or #4A0000) */
 Tree.env-ssh {
-    background: #550000 !important; 
+    background: #450000 !important;
 }
 
 /* ==========================================
