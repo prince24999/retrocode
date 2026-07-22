@@ -145,7 +145,7 @@ class RetroDirectoryTree(DirectoryTree):
 
             except Exception as e:
                 print(f"[DEBUG RetroDirectoryTree] Error in _load_directory: {e}", file=sys.stderr)
-                self.app.notify(f"SSH Directory Sync Error: {e}", severity="error", title="RetroCode", timeout=30)
+                self.app.notify(f"SSH Directory Sync Error: {e}", severity="error", title="RetroCode", timeout=3)
                 return []
         else:
             # If Local, delegate to original logic and wait for worker result
@@ -172,7 +172,7 @@ class RetroCode(App):
     async def show_input_dialog(self, option: str):
         """Open InputDialog using push_screen_wait on the main loop."""
         base_path = config.CURRENT_DIR
-        #self.notify(f"Creating {option} at {base_path}", title="RetroCode", timeout=30)
+        #self.notify(f"Creating {option} at {base_path}", title="RetroCode", timeout=3)
 
         try:
             result = await self.push_screen_wait(InputDialog(f"{option} Name"))
@@ -187,15 +187,15 @@ class RetroCode(App):
             status = CommandFactory.run_action(action, target_path, self)
 
             if status == 0:
-                self.notify(f"Created at {base_path}", timeout=30)
+                self.notify(f"Created at {base_path}", timeout=3)
                 await self.refresh_and_restore_explorer(target_path)
             else:
                 error_msg = f"Error creating {option}! Exit code: {status} at {target_path}"
-                self.notify(error_msg, severity="error", timeout=30)
+                self.notify(error_msg, severity="error", timeout=3)
                 log_to_file(error_msg)
         except Exception as e:
             error_msg = f"System error creating {option}: {str(e)}"
-            self.notify(error_msg, severity="error", timeout=30)
+            self.notify(error_msg, severity="error", timeout=3)
             log_to_file(error_msg)
             pass
 
@@ -374,7 +374,7 @@ class RetroCode(App):
             try:
                 dtree.switch_to_remote(target_path)
             except Exception as e:
-                self.notify(f"Error accessing remote shell: {e}", title="RetroCode", timeout=30)
+                self.notify(f"Error accessing remote shell: {e}", title="RetroCode", timeout=3)
 
     def on_directory_tree_file_selected(self, event: DirectoryTree.FileSelected) -> None:
         file_path = str(event.path) # Ensure path is a string
@@ -406,7 +406,7 @@ class RetroCode(App):
             editor.load_text(content)
         except Exception as e:
             error_msg = f"Cannot read file {file_path}: {str(e)}"
-            self.notify(error_msg, severity="error", timeout=30)
+            self.notify(error_msg, severity="error", timeout=3)
             log_to_file(error_msg)
 
     def on_directory_tree_directory_selected(self, event: DirectoryTree.DirectorySelected) -> None:
@@ -502,7 +502,7 @@ class RetroCode(App):
                     title="RetroCode"
                 )
         except Exception as e:
-            self.notify(f"Error: {str(e)}", severity="error", timeout=30)
+            self.notify(f"Error: {str(e)}", severity="error", timeout=3)
 
     def action_copy(self) -> None:
         """Copy selected text from editor to clipboard."""
@@ -557,7 +557,7 @@ class RetroCode(App):
             self.notify(f"Saved {self.current_file}", title="RetroCode")
         except Exception as e:
             error_msg = f"Error saving {self.current_file}: {e}"
-            self.notify(error_msg, title="RetroCode", severity="error", timeout=30)
+            self.notify(error_msg, title="RetroCode", severity="error", timeout=3)
             log_to_file(error_msg)
 
     def action_open_explorer(self) -> None:
