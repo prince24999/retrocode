@@ -13,7 +13,7 @@ from textual.widgets import (
     DirectoryTree
 )
 from textual.widgets.tree import TreeNode
-from textual.widgets.directory_tree import DirEntry # Thêm import này
+from textual.widgets.directory_tree import DirEntry # Import for directory tree entries
 
 from textual.containers import Horizontal, Vertical
 from textual.widgets.text_area import Selection
@@ -100,7 +100,7 @@ class RemotePath(pathlib.PurePosixPath):
         return f"RemotePath('{self}')"
 
 class RetroDirectoryTree(DirectoryTree):
-    """DirectoryTree tùy biến hỗ trợ cả Local và kết nối SSH từ xa."""
+    """Custom DirectoryTree supporting both Local and Remote SSH connections."""
 
     def __init__(self, path: str | Path, *args, **kwargs) -> None:
         self._initial_raw_path = str(path)
@@ -108,9 +108,9 @@ class RetroDirectoryTree(DirectoryTree):
 
     @work
     async def _load_directory(self, node):
-        """Ghi đè hàm lấy dữ liệu để Textual tự bọc Worker và tự vẽ giao diện."""
+        """Override data loading to let Textual wrap Workers and render UI."""
         if config.REMOTE_CONNECTED:
-            # Lấy đường dẫn hiện tại của node
+            # Get current node path
             if node.data and hasattr(node.data, "path"):
                 remote_path = str(node.data.path)
             else:
@@ -119,7 +119,7 @@ class RetroDirectoryTree(DirectoryTree):
             print(f"[DEBUG RetroDirectoryTree] Loading directory for remote_path: {remote_path}", file=sys.stderr)
 
             try:
-                # Chạy remote_listdir trong một thread worker riêng để không block UI chính
+                # Run remote_listdir in a separate worker thread to avoid blocking main UI
                 items = await self.run_worker(
                     lambda: remote_listdir(
                         self.app.remote_host,
@@ -136,42 +136,43 @@ class RetroDirectoryTree(DirectoryTree):
                 for item, is_dir in items:
                     item_path_str = posixpath.join(remote_path, item)
                     remote_obj = RemotePath(item_path_str, is_dir=is_dir)
-                    content.append(remote_obj) # Trả về RemotePath trực tiếp, Textual sẽ tự bọc DirEntry
+                    content.append(remote_obj) # Return RemotePath directly, Textual will wrap in DirEntry
                 
                 print(f"[DEBUG RetroDirectoryTree] Prepared {len(content)} RemotePath objects", file=sys.stderr)
 
-                # Trả về một list đúng chuẩn iterable để Textual tự lặp và render
+                # Return a list (iterable) for Textual to iterate and render
                 return content
 
             except Exception as e:
                 print(f"[DEBUG RetroDirectoryTree] Error in _load_directory: {e}", file=sys.stderr)
-                self.app.notify(f"Lỗi đồng bộ SSH Directory: {e}", severity="error", title="RetroCode",timeout=30)
+                self.app.notify(f"SSH Directory Sync Error: {e}", severity="error", title="RetroCode", timeout=30)
                 return []
         else:
-            # Nếu là Local, trả quyền cho logic gốc và đợi kết quả từ worker của nó
+            # If Local, delegate to original logic and wait for worker result
             return await super()._load_directory(node).wait()
 
     def switch_to_remote(self, target_path: str) -> None:
-        """Hàm ép cây chuyển sang môi trường SSH an toàn."""
+        """Force the tree to switch to a secure SSH environment."""
         self.PATH = RemotePath
         remote_path_obj = RemotePath(target_path, is_dir=True)
 
-        # Cập nhật thuộc tính path của widget
+        # Update widget path attribute
         self.path = remote_path_obj
 
-        # Thiết lập data tối thiểu cho root node để Textual không bị bỡ ngỡ
+        # Set minimum data for root node so Textual remains stable
         self.root.label = posixpath.basename(target_path) or target_path
-        # Sử dụng DirEntry chuẩn của Textual để đảm bảo tính tương thích (bao gồm thuộc tính loaded)
+        # Use Textual's standard DirEntry for compatibility (includes loaded attribute)
         self.root.data = DirEntry(remote_path_obj)
 
-        # Gọi hàm reload chính thống của Textual để nó tự kích hoạt Worker quét thư mục
+        # Call Textual's official reload to trigger directory scanning Worker
         self.reload()
+
 class RetroCode(App):
     """Main RetroCode application."""
     async def show_input_dialog(self, option: str):
-        """Mở InputDialog bằng push_screen_wait trên main loop."""
+        """Open InputDialog using push_screen_wait on the main loop."""
         base_path = config.CURRENT_DIR
-        self.notify(f"Đang tạo {option} tại {base_path}", title="RetroCode", timeout=30)
+        self.notify(f"Creating {option} at {base_path}", title="RetroCode", timeout=30)
 
         try:
             result = await self.push_screen_wait(InputDialog(f"{option} Name"))
@@ -186,22 +187,22 @@ class RetroCode(App):
             status = CommandFactory.run_action(action, target_path, self)
 
             if status == 0:
-                self.notify(f"Đã tạo tại {base_path}", timeout=30)
+                self.notify(f"Created at {base_path}", timeout=30)
                 await self.refresh_and_restore_explorer(target_path)
             else:
-                error_msg = f"Lỗi tạo {option}! Mã lỗi: {status} tại {target_path}"
+                error_msg = f"Error creating {option}! Exit code: {status} at {target_path}"
                 self.notify(error_msg, severity="error", timeout=30)
                 log_to_file(error_msg)
         except Exception as e:
-            error_msg = f"Lỗi hệ thống khi tạo {option}: {str(e)}"
+            error_msg = f"System error creating {option}: {str(e)}"
             self.notify(error_msg, severity="error", timeout=30)
             log_to_file(error_msg)
             pass
 
     def action_toggle_menu(self) -> None:
-        """Mở menu (Đã sửa lại thành đồng bộ để không bị mất menu)."""
+        """Open menu (fixed as synchronous to avoid losing the menu)."""
         async def run_menu():
-            # Chờ menu đóng và lấy kết quả trả về
+            # Wait for menu to close and get return result
             selected_option = await self.push_screen_wait(HamburgerMenu())
 
             if not selected_option:
@@ -210,10 +211,10 @@ class RetroCode(App):
             if selected_option in ["New Folder", "New File"]:
                 await self.show_input_dialog(selected_option)
             elif selected_option == "Switch Local/SSH":
-                self.notify("Đang chuyển đổi...", title="RetroCode")
+                self.notify("Switching...", title="RetroCode")
                 await self.handle_ssh_connection()
 
-        # Đẩy luồng async vào worker của Textual
+        # Dispatch async flow into Textual worker
         self.run_worker(run_menu())
 
     def compose(self) -> ComposeResult:
@@ -269,28 +270,28 @@ class RetroCode(App):
         self.run_worker(self._startup)
 
     async def _startup(self) -> None:
-        """Chỉ chạy một lần duy nhất khi ứng dụng startup."""
+        """Run only once at application startup."""
         dtree = self.query_one("#directory_tree", DirectoryTree)
         try:
             dtree.focus()
         except Exception:
             pass
 
-        # Chỉ nạp đường dẫn ở đây một lần duy nhất lúc mở app
+        # Load path only once at app opening
         await dtree.watch_path()
 
-        # Gọi hàm xử lý SSH Dialog độc lập
+        # Called SSH Dialog independently
         #await self.handle_ssh_connection()
 
     async def handle_ssh_connection(self) -> None:
-        """Hàm chuyên trách xử lý đóng/mở/ngắt kết nối SSH và chuyển đổi môi trường hiển thị Tree."""
+        """Dedicated function to handle SSH open/close/disconnect and Tree environment switching."""
         result = await self.push_screen_wait(SSHDialog())
         if not result:
             return
 
         dtree = self.query_one("#directory_tree", RetroDirectoryTree)
 
-        # HÀNH ĐỘNG: NGẮT KẾT NỐI (DISCONNECT) -> QUAY VỀ LOCAL
+        # ACTION: DISCONNECT -> BACK TO LOCAL
         if result["action"] == "disconnect":
             if self.remote_connected:
                 self.remote_connected = False
@@ -302,7 +303,7 @@ class RetroCode(App):
                 self.update_ssh_status(False)
                 self.notify("Disconnected from SSH.", title="RetroCode")
 
-            # Cập nhật trạng thái config tập trung về LOCAL
+            # Update global config to LOCAL
             config.REMOTE_CONNECTED = False
             config.CURRENT_DIR = config.BASE_DIR
 
@@ -311,12 +312,12 @@ class RetroCode(App):
             clear_editor(self)
             self.current_file = None
 
-            # Tự động trỏ cây thư mục về lại Local ban đầu và reload
+            # Reset tree to local root and reload
             dtree.PATH = pathlib.Path
             dtree.path = config.BASE_DIR
             return
 
-        # HÀNH ĐỘNG: KẾT NỐI (CONNECT) -> SANG SSH REMOTE
+        # ACTION: CONNECT -> SWITCH TO SSH REMOTE
         if result["action"] == "connect":
             if self.remote_connected:
                 self.remote_connected = False
@@ -344,13 +345,13 @@ class RetroCode(App):
             self.remote_pwd = creds["pwd"]
             self.ssh_creds = creds
 
-            # Kiểm tra quyền Sudoer để quyết định thư mục Root
+            # Check Sudoer privileges to decide Root directory
             self.is_sudoer = check_is_sudoer(
                 self.remote_host, self.remote_user, self.remote_pwd)
 
-            # Xác định thư mục mục tiêu dựa theo yêu cầu của bạn:
-            # - Có sudo: load root '/'
-            # - Không phải sudo: load home '~' qua hàm remote_pwd có sẵn của connect.py
+            # Determine target directory:
+            # - Sudoer: load root '/'
+            # - Regular user: load home '~' via remote_pwd from connect.py
             if self.is_sudoer:
                 self.notify(f"SSH successful! User {creds['user']} has SUDO privileges 🔥", title="RetroCode")
                 target_path = "/"
@@ -358,25 +359,25 @@ class RetroCode(App):
                 self.notify(f"SSH successful! User {creds['user']} is a regular user 🔒", title="RetroCode")
                 target_path = remote_pwd(self.remote_host, self.remote_user, self.remote_pwd)
 
-            # Bật trạng thái config tập trung sang REMOTE
+            # Update global config to REMOTE
             config.REMOTE_CONNECTED = True
             config.CURRENT_DIR = target_path
 
             clear_editor(self)
             self.current_file = None
 
-            # Cực kỳ quan trọng: Gán đường dẫn mới, RetroDirectoryTree sẽ tự nhận biết config.REMOTE_CONNECTED để quét qua SSH
-            # Gọi hàm an toàn đã né được bẫy watch_path của Textual
+            # Crucial: assign new path, RetroDirectoryTree will detect config.REMOTE_CONNECTED for SSH scanning
+            # Call safe function avoiding Textual watch_path traps
             try:
                 dtree.switch_to_remote(target_path)
             except Exception as e:
-                self.notify(f"Error accessing remote shell: {e}", title="RetroCode",timeout=30)
+                self.notify(f"Error accessing remote shell: {e}", title="RetroCode", timeout=30)
 
     def on_directory_tree_file_selected(self, event: DirectoryTree.FileSelected) -> None:
-        file_path = str(event.path) # Đảm bảo đường dẫn là chuỗi string
+        file_path = str(event.path) # Ensure path is a string
         self.current_file = file_path
 
-        # Lấy thư mục chứa file để cập nhật config
+        # Get parent directory to update config
         if config.REMOTE_CONNECTED:
             dir_path = posixpath.dirname(file_path)
         else:
@@ -386,7 +387,7 @@ class RetroCode(App):
         #self.notify(f"Directory: {config.CURRENT_DIR}", title="RetroCode")
 
         try:
-            # Đọc nội dung file dựa trên môi trường hiện tại
+            # Read file content based on current environment
             if config.REMOTE_CONNECTED:
                 content = remote_read_file(
                     self.remote_host,
@@ -401,7 +402,7 @@ class RetroCode(App):
             editor = self.query_one("#editor", RegexTextArea)
             editor.load_text(content)
         except Exception as e:
-            error_msg = f"Không thể đọc file {file_path}: {str(e)}"
+            error_msg = f"Cannot read file {file_path}: {str(e)}"
             self.notify(error_msg, severity="error", timeout=30)
             log_to_file(error_msg)
 
@@ -410,18 +411,18 @@ class RetroCode(App):
         #self.notify(f"Directory: {config.CURRENT_DIR}", title="RetroCode")
 
     def find_node_by_path(self, dtree: DirectoryTree, path: Path) -> Optional[TreeNode]:
-        """Duyệt cây để tìm node có node.data.path == path."""
+        """Traverse tree to find node where node.data.path == path."""
         to_check = [dtree.root]
         while to_check:
             node = to_check.pop()
             if node.data and getattr(node.data, "path", None) == path:
                 return node
-            # mở rộng danh sách kiểm tra bằng children
+            # Extend check list with children
             to_check.extend(node.children)
         return None
 
     async def refresh_and_restore_explorer(self, target_path: str | None = None):
-        """Phương án 1: Khóa luồng xử lý, đợi Worker của Textual chạy xong hoàn toàn."""
+        """Option 1: Lock processing thread, wait for Textual Worker to fully complete."""
         dtree = self.query_one("#directory_tree", DirectoryTree)
         parent_path = dtree.PATH(config.CURRENT_DIR)
 
@@ -430,13 +431,13 @@ class RetroCode(App):
             await dtree.reload_node(dtree.root)
             return
 
-        # reload_node thực chất trả về một đối tượng Worker chạy ngầm
+        # reload_node returns a background Worker object
         worker = dtree.reload_node(node)
 
-        # KHÓA TẠI ĐÂY: Ép hàm này dừng lại, đợi luồng phụ của Textual nạp đĩa xong 100%
+        # LOCK HERE: Halt function, wait for Textual sub-thread to finish loading disk 100%
         await worker.wait()
 
-        # Khi worker đã kết thúc, an tâm thao tác UI
+        # UI actions once worker completes
         node.expand()
         dtree.select_node(node)
         dtree.focus()
@@ -490,15 +491,15 @@ class RetroCode(App):
                 editor.selection = Selection(start_pos, end_pos)
                 editor.scroll_cursor_visible()
 
-                self.notify("Pasted & Highlight", title="RetroCode")
+                self.notify("Pasted & Highlighted", title="RetroCode")
             else:
                 self.notify(
-                    "Không thể Paste! Bộ nhớ rỗng hoặc môi trường SSH thiếu X11/xauth.",
+                    "Cannot Paste! Clipboard empty or SSH environment missing X11/xauth.",
                     severity="warning",
                     title="RetroCode"
                 )
         except Exception as e:
-            self.notify(f"Error: {str(e)}", severity="error",timeout=30)
+            self.notify(f"Error: {str(e)}", severity="error", timeout=30)
 
     def action_copy(self) -> None:
         """Copy selected text from editor to clipboard."""
@@ -513,7 +514,7 @@ class RetroCode(App):
                     f"Copied: {copied_text[:20]}...", title="RetroCode")
             else:
                 self.notify(
-                    "Không thể Copy! Vui lòng kiểm tra cấu hình xauth/X11 Forwarding.",
+                    "Cannot Copy! Please check xauth/X11 Forwarding configuration.",
                     severity="error",
                     title="RetroCode"
                 )
@@ -521,7 +522,7 @@ class RetroCode(App):
             self.notify("Select text first!", severity="warning")
 
     def action_ssh(self) -> None:
-        """Bấm Ctrl+F11 sẽ gọi thẳng vào hàm xử lý Dialog, không đụng tới dtree.watch_path() nữa."""
+        """Ctrl+F11 calls Dialog handler directly, bypassing dtree.watch_path()."""
         self.run_worker(self.handle_ssh_connection)
 
     def action_ask_ai(self) -> None:
@@ -571,12 +572,12 @@ class RetroCode(App):
             editor.styles.width = "70%"
             editor.styles.margin_left = None
 
-            # QUAN TRỌNG: Tìm đúng widget DirectoryTree nằm BÊN TRONG panel để focus
+            # CRITICAL: Find correct DirectoryTree widget INSIDE panel to focus
             try:
                 dtree = self.query_one("#directory_tree")
                 dtree.focus()
             except Exception:
-                panel.focus()  # Fallback nếu không tìm thấy dtree
+                panel.focus()  # Fallback if dtree not found
 
     def action_terminal(self) -> None:
         """Open terminal (not implemented)."""

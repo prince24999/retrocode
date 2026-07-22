@@ -6,11 +6,11 @@ from textual.events import MouseDown, MouseMove, MouseUp
 from textual.widgets.text_area import Selection
 
 class RegexTextArea(TextArea):
-    """TextArea highlight bằng regex, giữ nguyên core Textual nên scroll/focus cực mượt."""
+    """TextArea highlighted with regex, maintains core Textual for smooth scroll/focus."""
 
-    # Pattern master không chứa triple_string để tránh tranh chấp
+    # Master pattern excluding triple_string to avoid conflicts
     master_pattern = re.compile(
-        r"(?P<comment>#.*$)"  # Ăn sạch đến cuối dòng
+        r"(?P<comment>#.*$)"  # Match to end of line
         r"|(?P<string>\"[^\"\n]*\"|'[^'\n]*')"
         r"|(?P<decorator>^@\w+)"
         r"|(?P<function>\bdef\s+(?P<func_name>[a-zA-Z_]\w*))"
@@ -23,58 +23,58 @@ class RegexTextArea(TextArea):
 
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
-        # Khởi tạo trạng thái kéo chuột để bôi đen (Mouse Drag Select)
+        # Initialize mouse drag state for selection (Mouse Drag Select)
         self._drag_selecting = False
         self._drag_start_location = None
 
     def on_mouse_down(self, event: MouseDown) -> None:
-        """Bắt sự kiện click chuột xuống để đặt điểm đầu bôi đen"""
-        # SỬA LỖI: Truyền event.offset (hoặc tuple (event.x, event.y)) vào hàm
+        """Capture mouse down event to set selection starting point"""
+        # FIX: Pass event.offset (or tuple (event.x, event.y)) to function
         target_location = self.get_target_document_location(event.offset)
 
         self.cursor_location = target_location
         self._drag_selecting = True
         self._drag_start_location = target_location
 
-        # Đưa vùng chọn về trạng thái rỗng tại điểm click
+        # Reset selection to empty at click point
         self.selection = Selection(target_location, target_location)
         event.stop()
 
     def on_mouse_move(self, event: MouseMove) -> None:
-        """Bắt sự kiện rê chuột (Drag) để cập nhật vùng chọn liên tục"""
+        """Capture mouse move (Drag) to continuously update selection"""
         if self._drag_selecting and self._drag_start_location is not None:
-            # SỬA LỖI: Truyền event.offset vào hàm thay vì x, y tách rời
+            # FIX: Pass event.offset to function instead of separate x, y
             current_location = self.get_target_document_location(event.offset)
 
-            # Liên tục cập nhật vùng bôi đen từ điểm bắt đầu đến điểm hiện tại
+            # Continuously update selection from start to current point
             self.selection = Selection(self._drag_start_location, current_location)
             self.cursor_location = current_location
             event.stop()
 
     def on_mouse_up(self, event: MouseUp) -> None:
-        """Nhả chuột để kết thúc quá trình bôi đen text"""
+        """Release mouse to end text selection process"""
         self._drag_selecting = False
         self._drag_start_location = None
         event.stop()
 
     def _build_highlight_map(self) -> None:
-        """Xây dựng bản đồ highlight chính xác tuyệt đối, sửa lỗi nháy cuối và comment tiếng Việt."""
+        """Build precise highlight map, fixing trailing flickers and non-ASCII comments."""
         self._line_cache.clear()
         highlights = self._highlights
         highlights.clear()
 
-        # --- BƯỚC 1: XỬ LÝ TRIPLE STRING (Mutiline) BẰNG CƠ CHẾ ĐẾM CHUẨN ---
+        # --- STEP 1: HANDLE TRIPLE STRINGS (Multiline) USING STANDARD COUNTING ---
         full_text = "\n".join(self.document.lines)
         triple_pattern = re.compile(r"\"\"\"[\s\S]*?\"\"\"|'''[\s\S]*?'''")
 
-        # Hàm dịch chuyển chỉ số index phẳng sang tọa độ (dòng, cột) của Textual
+        # Function to translate flat index to (row, col) coordinates for Textual
         def index_to_row_col(flat_idx: int) -> tuple[int, int]:
             current_bytes = 0
             for r, line in enumerate(self.document.lines):
                 line_len = len(line)
                 if flat_idx <= current_bytes + line_len:
                     return r, flat_idx - current_bytes
-                current_bytes += line_len + 1  # cộng 1 cho ký tự '\n'
+                current_bytes += line_len + 1  # add 1 for '\n' character
             return len(self.document.lines) - 1, len(self.document.lines[-1])
 
         for m in triple_pattern.finditer(full_text):
@@ -92,7 +92,7 @@ class RegexTextArea(TextArea):
                     highlights[r].append((0, len(self.document.lines[r]), "string"))
                 highlights[row_end].append((0, col_end, "string"))
 
-        # --- BƯỚC 2: QUÉT CÁC TOKEN CÒN LẠI TRÊN TỪNG DÒNG ---
+        # --- STEP 2: SCAN REMAINING TOKENS LINE BY LINE ---
         for row, line in enumerate(self.document.lines):
             if row in highlights and any(
                 s == 0 and e == len(line) for s, e, _ in highlights[row]

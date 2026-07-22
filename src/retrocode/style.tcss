@@ -1,6 +1,6 @@
 # src/retrocode/style.tcss
 /* ==========================================
-   1. BÊN TRÁI: EXPLORER & TREE
+   1. LEFT PANEL: EXPLORER & TREE
    ========================================== */
 #explorer_panel {
     width: 40%;
@@ -11,14 +11,14 @@
 Tree {
     height: 90%;
     color: #FFFFFF;
-    background: #102054 !important; /* Dùng !important để ép ăn màu */
+    background: #102054 !important; /* Force background color */
     
     border: round white;
     border-title-align: left;
     border-title-color: #FFFF00;
 }
 
-/* Trạng thái tương tác của Tree */
+/* Tree interaction states */
 Tree > .tree--hover {
     background: yellow !important;
     color: #0000aa !important;
@@ -31,21 +31,21 @@ Tree > .tree--highlight {
 }
 
 /* ==========================================
-   2. BÊN PHẢI: EDITOR & TEXTAREA
+   2. RIGHT PANEL: EDITOR & TEXTAREA
    ========================================== */
 #editor {
     width: 60%;
     border: none;
-    background: #102054 !important; /* Ép nền khung editor */
+    background: #102054 !important; /* Editor frame background */
 }
 
 TextArea {
     color: #ffff00;
     border: none;
-    background: #102054 !important; /* Ép nền TextArea bên trong */
+    background: #102054 !important; /* Inner TextArea background */
 }
 
-/* Gutter (cột số dòng) */
+/* Gutter (line numbers column) */
 TextArea > .text-area--gutter {
     background: #ff0000;
     color: #55FFFF;
@@ -57,7 +57,7 @@ TextArea > .text-area--cursor-gutter {
     text-style: bold;
 }
 
-/* Con trỏ & Highlight line */
+/* Cursor & Highlight line */
 TextArea > .text-area--cursor-line {
     background: #222222 !important;
 }
@@ -68,7 +68,7 @@ TextArea .text-area--cursor {
     color: #FF0000;
 }
 
-/* Bôi đen văn bản */
+/* Text selection */
 TextArea > .text-area--selection {
     background: #a6a6a6 !important;
     color: #000000 !important;

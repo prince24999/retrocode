@@ -53,7 +53,7 @@ def run_ssh(
     remote_cmd: str,
     input_text: Optional[str] = None,
 ) -> subprocess.CompletedProcess:
-    # Sử dụng shlex.quote để đảm bảo remote_cmd được coi là một tham số duy nhất cho sh -c
+    # Use shlex.quote to ensure remote_cmd is treated as a single argument for sh -c
     args = _ssh_command(host, user, pwd) + ["sh", "-c", shlex.quote(remote_cmd)]
     result = subprocess.run(
         args,
@@ -135,7 +135,7 @@ def remote_listdir(
 
     import sys
     
-        # Clean the path to remove any null bytes and leading/trailing whitespace
+    # Clean the path to remove any null bytes and leading/trailing whitespace
     path_clean = path.strip().replace("\0", "")
     quoted = shlex.quote(path_clean)
     

@@ -2,21 +2,21 @@
 import platform
 import os
 
-# Hệ điều hành hiện tại: 'windows', 'linux', 'darwin' (macOS)
+# Current Operating System: 'windows', 'linux', 'darwin' (macOS)
 OS_TYPE = platform.system().lower()
 
-# Tự động cấu hình thư mục gốc (BASE_DIR) mặc định dựa trên hệ điều hành khi chạy Local
+# Auto-configure default BASE_DIR based on OS when running Locally
 if OS_TYPE == "windows":
-    BASE_DIR = os.path.abspath("C:\\")  # Thư mục gốc ổ C trên Windows
+    BASE_DIR = os.path.abspath("C:\\")  # Root C drive on Windows
 else:
-    BASE_DIR = "/"  # Thư mục gốc trên Linux và macOS
+    BASE_DIR = "/"  # Root directory on Linux and macOS
 
-# Thư mục hiện tại của ứng dụng (sẽ thay đổi linh hoạt khi duyệt file/folder)
+# Current directory of the application (changes dynamically during navigation)
 CURRENT_DIR = BASE_DIR
 
-# --- BIẾN TRẠNG THÁI HIỆN TẠI (LƯU TRẠNG THÁI MÔI TRƯỜNG KẾT NỐI) ---
-# False: Đang chạy Local | True: Đang kết nối Remote thông qua SSH
+# --- CURRENT STATE VARIABLES (ENVIRONMENT CONNECTION STATUS) ---
+# False: Running Locally | True: Connected Remotely via SSH
 REMOTE_CONNECTED = False
 
-# Đường dẫn file log
+# Log file path
 LOG_FILE = os.path.join(os.getcwd(), "log.txt")

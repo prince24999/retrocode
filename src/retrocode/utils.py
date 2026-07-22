@@ -11,7 +11,7 @@ from retrocode import config
 
 
 def log_to_file(message: str) -> None:
-    """Ghi log vào file log.txt."""
+    """Write log to log.txt file."""
     try:
         timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         with open(config.LOG_FILE, "a", encoding="utf-8") as f:

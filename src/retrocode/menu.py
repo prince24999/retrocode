@@ -60,60 +60,60 @@ class InputDialog(ModalScreen):
                 SmallButton("Cancel", variant="default", id="cancel_btn"),
             )
 
-    # 1. Thêm Bindings để bắt phím ESC
+    # 1. Bindings to catch ESC key
     BINDINGS = [
         ("escape", "cancel_dialog", "Cancel")
     ]
-    # 2. Định nghĩa action xử lý khi bấm ESC (trả về None tương tự nút Cancel)
+    # 2. Action handler for ESC (returns None, same as Cancel button)
     def action_cancel_dialog(self) -> None:
-        """Đóng dialog khi nhấn ESC."""
+        """Close dialog when ESC is pressed."""
         self.dismiss(None)
 
     def on_key(self, event) -> None:
-        """Chặn phím tắt của App trôi lên, nhưng cho phép phím của Dialog và nhập liệu hoạt động."""
+        """Block App shortcuts from bubbling up, but allow Dialog keys and input to function."""
         
-        # 1. Nếu là phím nằm trong BINDINGS của Dialog (như escape) -> Cho qua luôn
+        # 1. If key is in Dialog BINDINGS (like escape) -> Allow it
         if event.key in self._bindings.key_to_bindings:
             return
             
-        # 2. Danh sách các phím chức năng/hệ thống bắt buộc phải thả ra cho ô Input xử lý
+        # 2. List of system/functional keys that MUST be passed to Input for processing
         allowed_keys = {
-            "enter", "return",          # Phím Enter để submit form
-            "backspace", "delete",      # Phím xóa chữ
-            "left", "right",            # Phím di chuyển con trỏ trong ô nhập liệu
-            "home", "end",              # Phím nhảy về đầu/cuối dòng text
-            "tab", "shift+tab"          # Phím chuyển focus giữa Input và Button
+            "enter", "return",          # Enter key to submit form
+            "backspace", "delete",      # Deletion keys
+            "left", "right",            # Cursor navigation keys in input field
+            "home", "end",              # Start/end of line keys
+            "tab", "shift+tab"          # Focus switching keys between Input and Button
         }
         if event.key in allowed_keys:
             return
             
-        # 3. Nếu là phím gõ ký tự bình thường (Textual ký hiệu là "char:a", "char:1"...) -> Cho qua để gõ chữ
+        # 3. If it's a normal character key (Textual notation "char:a", "char:1"...) -> Allow for typing
         if event.key.startswith("char:"):
             return
 
-        # Còn lại (F1 -> F12, Ctrl+..., Alt+... từ tầng App cha) -> Khóa chết tại đây!
+        # Others (F1 -> F12, Ctrl+..., Alt+... from parent App level) -> Block here!
         event.stop()
         event.prevent_default()
 
     def on_mount(self) -> None:
-        """Focus input khi dialog hiện để Enter gửi Input.Submitted."""
+        """Focus input when dialog appears so Enter sends Input.Submitted."""
         try:
             self.query_one("#name_input", Input).focus()
         except Exception:
             pass
 
     def on_input_submitted(self, event: Input.Submitted) -> None:
-        """Khi Enter trong Input: trigger hành vi của nút OK (đi qua pipeline button)."""
+        """When Enter is pressed in Input: trigger OK button behavior (via button pipeline)."""
         try:
             ok_btn = self.query_one("#ok_btn", SmallButton)
-            # Gọi press() để kích hoạt luồng xử lý button
+            # Call press() to trigger button handling flow
             ok_btn.press()
         except Exception:
-            # Fallback: nếu không tìm được button thì dismiss trực tiếp
+            # Fallback: if button not found, dismiss directly
             val = self.query_one("#name_input", Input).value
             self.dismiss(val)
 
-    # Xử lý sự kiện từ SmallButton
+    # Handle events from SmallButton
     def on_small_button_pressed(self, event: SmallButton.Pressed) -> None:
         button_id = event.button.id
         if button_id == "ok_btn":
@@ -124,7 +124,7 @@ class InputDialog(ModalScreen):
 
 
 class HamburgerMenu(ModalScreen):
-    """Menu chính."""
+    """Main menu."""
 
     def compose(self):
         yield OptionList(
@@ -135,15 +135,15 @@ class HamburgerMenu(ModalScreen):
             id="main_menu",
         )
 
-    # 1. Thêm Bindings riêng cho Menu để bắt phím F12 và ESC
+    # 1. Specific bindings for Menu to catch F12 and ESC
     BINDINGS = [
         ("f12", "close_menu", "Close"),
         ("escape", "close_menu", "Close"),
     ]
 
-    # 2. Thêm action xử lý đóng menu khi bấm phím tắt
+    # 2. Action handler to close menu on shortcut press
     def action_close_menu(self) -> None:
-        """Đóng menu khi nhấn F12 hoặc ESC."""
+        """Close menu when F12 or ESC is pressed."""
         self.dismiss(None)
 
     def on_option_list_option_selected(self, event: OptionList.OptionSelected) -> None:
@@ -152,38 +152,35 @@ class HamburgerMenu(ModalScreen):
         if option == "Quit":
             self.app.exit()
         elif option in ["New Folder", "New File", "Switch Local/SSH"]:
-            # Trả hành động được chọn về cho màn hình gọi nó (App) và đóng menu
+            # Return selected action to the caller (App) and close menu
             self.dismiss(option)
 
-    # --- TÍNH NĂNG MỚI ĐÃ ĐƯỢC THÊM LẠI ---
-
     def on_click(self, event: Click) -> None:
-        """Đóng menu khi click ra ngoài vùng menu."""
+        """Close menu when clicking outside the menu area."""
         option_list = self.query_one("#main_menu", OptionList)
         if not option_list.region.contains(event.x, event.y):
             self.dismiss()
 
     def on_key(self, event) -> None:
-        """Chỉ cho phép phím của Dialog và các phím điều hướng hệ thống hoạt động, 
-        còn lại chặn đứng không cho trôi về App."""
+        """Allow Dialog keys and system navigation keys, block others from bubbling to App."""
         
-        # Danh sách các phím hệ thống bắt buộc phải thả ra cho Widget con xử lý
+        # System navigation keys that must be passed to child Widget
         allowed_keys = {
             "up", "down", "enter"
         }
         
-        # 1. Nếu là phím nằm trong BINDINGS của Dialog (ESC, F12...) -> Cho qua
+        # 1. If key is in Dialog BINDINGS (ESC, F12...) -> Allow
         if event.key in self._bindings.key_to_bindings:
             return
             
-        # 2. Nếu là các phím điều hướng hệ thống ở trên -> Cho qua
+        # 2. If it's a system navigation key from above -> Allow
         if event.key in allowed_keys:
             return
             
-        # 3. Nếu người dùng đang gõ chữ/số thông thường (Textual ký hiệu là "char:...") -> Cho qua
+        # 3. If user is typing normal characters/numbers (Textual notation "char:...") -> Allow
         if event.key.startswith("char:"):
             return
 
-        # Còn lại (F1->F10, Ctrl+..., Alt+... của tầng App) -> Khóa chết tại đây!
+        # Others (F1->F10, Ctrl+..., Alt+... from App level) -> Block here!
         event.stop()
         event.prevent_default()

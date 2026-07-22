@@ -15,15 +15,15 @@ class HamburgerIcon(Static):
 
 
 class ToolbarButton(Static):
+    """A child widget representing a button on the Toolbar"""
 
     can_focus = False
-    """Một widget con đại diện cho một nút trên Toolbar"""
 
     def __init__(self, label: str, key_name: str, action: str):
         super().__init__()
         self.label = label
         self.key_name = key_name
-        self.action_to_run = action  # Tên hàm action trong App
+        self.action_to_run = action  # App action function name
 
     def render(self) -> Text:
         t = Text()
@@ -32,8 +32,8 @@ class ToolbarButton(Static):
         return t
 
     def on_click(self) -> None:
-        # Tự động gọi action của App dựa trên tên hàm đã truyền vào
-        # Ví dụ: "retro_paste" -> gọi self.app.action_retro_paste()
+        # Automatically call App action based on passed function name
+        # Example: "retro_paste" -> calls self.app.action_retro_paste()
         method_name = f"action_{self.action_to_run}"
         if hasattr(self.app, method_name):
             getattr(self.app, method_name)()
@@ -53,14 +53,14 @@ class RetroToolbar(Horizontal):
     }
 
     ToolbarButton {
-        /* Khóa chặt độ rộng, ví dụ mỗi nút 12 cột */
+        /* Fix width, e.g., 11 columns per button */
         width: 11 !important; 
         height: 1 !important;
         color: white !important;
         margin-left: 1 !important;
     }
 
-    /* Chỉ dùng những cái Textual có: hover và focus */
+    /* Standard Textual states: hover and focus */
     ToolbarButton:hover, ToolbarButton:focus {
         background: yellow !important;
         color: black !important;
@@ -81,7 +81,7 @@ class RetroToolbar(Horizontal):
     """
 
     def compose(self):
-        # Dùng class mới thay vì Static thuần túy
+        # Use new class instead of pure Static
         yield HamburgerIcon(id="hamburger")
         
         yield ToolbarButton("Help", "F1", "ask_ai")

@@ -7,7 +7,7 @@ class ClickableLabel(Static):
     
     def on_click(self, event):
         """Handle click event to navigate to parent folder."""
-        self.app.notify("Up One Level Folder clicked!", title="RetroCode")
+        self.app.notify("Navigating up one level", title="RetroCode")
         
         if self.app.current_path and self.app.current_path != "/":
             # Determine path module based on connection type

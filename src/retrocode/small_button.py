@@ -9,7 +9,7 @@ from typing_extensions import Self
 
 
 class SmallButton(Widget, can_focus=True):
-    """Một nút bấm nhỏ gọn độc lập hoàn toàn với Button gốc, kế thừa trực tiếp từ Widget."""
+    """A compact button widget independent of the original Button, inheriting directly from Widget."""
 
     DEFAULT_CSS = """
     SmallButton {
@@ -28,7 +28,7 @@ class SmallButton(Widget, can_focus=True):
  
         &:disabled { color: auto 40%; background: $surface-darken-2; pointer: not-allowed; }
         
-        /* Các biến thể màu sắc */
+        /* Color variants */
         &.-primary { color: $primary; }
         &.-success { color: $success; }
         &.-warning { color: $warning; }
@@ -39,10 +39,10 @@ class SmallButton(Widget, can_focus=True):
     label: reactive[ContentText] = reactive[ContentText](Content.empty())
     variant = reactive("default", init=False)
 
-    # Đổi tên class này từ Pressed thành ButtonPressed
+    # Rename class from Pressed to ButtonPressed
     class Pressed(Message): 
         bubble = True
-        """Message phát ra khi SmallButton được nhấn"""
+        """Message emitted when SmallButton is pressed"""
         def __init__(self, button: "SmallButton") -> None:
             self.button = button
             super().__init__()
@@ -73,13 +73,13 @@ class SmallButton(Widget, can_focus=True):
     def render(self):
         return self.label
 
-    # Bắt sự kiện Click chuột
+    # Catch Mouse Click event
     async def _on_click(self, event) -> None:
         event.stop()
         if not self.has_class("-active") and not self.disabled:
             self.press()
 
-    # Bắt sự kiện ấn phím Enter khi đang focus
+    # Catch Enter key event when focused
     async def _on_key(self, event) -> None:
         if event.key == "enter" and not self.disabled:
             event.stop()

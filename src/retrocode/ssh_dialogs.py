@@ -22,7 +22,7 @@ class SSHDialog(ModalScreen):
     }
 
     SSHDialog > Vertical {
-        width: 40;  /* Cố định bề rộng hợp lý cho form */
+        width: 40;  /* Fixed reasonable width for form */
         height: 20;              
         border: double white;
         background: #0000AA;
@@ -44,12 +44,12 @@ class SSHDialog(ModalScreen):
         color: #AAAAAA;
     }
 
-    /* Chia đều 50% cho User và Password trên cùng một hàng */
+    /* Split 50% for User and Password on the same row */
     .half {
         width: 50fr;
     }
 
-    /* Hàng chứa các nút bấm */
+    /* Button row */
     .actions-row {
         height: auto;
         align: center middle;
@@ -104,13 +104,13 @@ class SSHDialog(ModalScreen):
         if button_id == "cancel":
             self.dismiss(None)
 
-    # 1. Thêm Bindings để bắt phím ESC
+    # 1. Bindings to catch ESC key
     BINDINGS = [
         ("escape", "cancel_dialog", "Cancel")
     ]
-    # 2. Định nghĩa action xử lý khi bấm ESC (trả về None tương tự nút Cancel)
+    # 2. Action handler for ESC (returns None, same as Cancel button)
     def action_cancel_dialog(self) -> None:
-        """Đóng dialog khi nhấn ESC."""
+        """Close dialog when ESC is pressed."""
         self.dismiss(None)
 
 class FolderDialog(ModalScreen):
@@ -161,4 +161,3 @@ class FolderDialog(ModalScreen):
                 self.dismiss(folder_name)
         else:
             self.dismiss(None)
-
