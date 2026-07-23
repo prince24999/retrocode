@@ -4,6 +4,8 @@ import asyncio
 import sys
 import os
 import posixpath
+import shutil
+import shlex
 from pathlib import Path
 from typing import Optional
 from textual.app import App, ComposeResult
@@ -216,9 +218,48 @@ class RetroCode(App):
                 await self.handle_ssh_connection()
             elif selected_option == "Refresh Folder":
                 await self.refresh_and_restore_explorer()
+            elif selected_option == "Set root folder":
+                await self.action_set_root_folder()
 
         # Dispatch async flow into Textual worker
         self.run_worker(run_menu())
+
+    async def action_set_root_folder(self) -> None:
+        """Set current directory as LSP root and index with pyright."""
+        target_dir = str(config.CURRENT_DIR)
+
+        def lsp_worker():
+            is_remote = self.remote_connected
+            check_cmd = "which pyright"
+            if not is_remote and os.name == 'nt':
+                check_cmd = "where pyright"
+
+            has_pyright = False
+            if is_remote:
+                from retrocode.connect import run_ssh
+                res = run_ssh(self.remote_host, self.remote_user, self.remote_pwd, check_cmd)
+                has_pyright = (res.returncode == 0)
+            else:
+                has_pyright = shutil.which("pyright") is not None
+
+            if not has_pyright:
+                msg = "pyright not found. Please install it on the system."
+                self.notify(msg, severity="error", title="LSP Error")
+                log_to_file(f"LSP Error: {msg}")
+                return
+
+            self.notify(f"LSP Indexing: {target_dir}", title="RetroCode")
+
+            if is_remote or os.name != 'nt':
+                quoted_dir = shlex.quote(target_dir)
+            else:
+                quoted_dir = f'"{target_dir}"'
+
+            status = CommandFactory.execute(f"pyright {quoted_dir}", self)
+            if status == 0:
+                self.notify("LSP: Indexing finished successfully.", title="RetroCode")
+
+        self.run_worker(lsp_worker, thread=True)
 
     def compose(self) -> ComposeResult:
         """Compose the application layout."""
