@@ -5,9 +5,16 @@ from textual._text_area_theme import TextAreaTheme
 from textual.widgets import TextArea
 from textual.events import MouseDown, MouseMove, MouseUp
 from textual.widgets.text_area import Selection
+from textual.message import Message
 
 class RegexTextArea(TextArea):
     """TextArea highlighted with regex, maintains core Textual for smooth scroll/focus."""
+
+    class LSPRequest(Message):
+        def __init__(self, request_type: str, location: tuple[int, int]):
+            super().__init__()
+            self.request_type = request_type # "completion"
+            self.location = location
 
     # Master pattern excluding triple_string to avoid conflicts
     master_pattern = re.compile(
@@ -145,6 +152,14 @@ class RegexTextArea(TextArea):
     def on_text_area_changed(self, event: TextArea.Changed) -> None:
         self._build_highlight_map()
         self.refresh()
+
+    def on_key(self, event) -> None:
+        if event.key == "full_stop": # "."
+            self.post_message(self.LSPRequest("completion", self.cursor_location))
+        elif event.key == "ctrl+space":
+            self.post_message(self.LSPRequest("completion", self.cursor_location))
+            event.stop()
+            event.prevent_default()
 
 
 def make_regex_theme() -> TextAreaTheme:

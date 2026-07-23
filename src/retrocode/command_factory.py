@@ -33,15 +33,25 @@ class CommandFactory:
                 )
             
             if result.returncode != 0:
-                # Notify on error, filter SSH warnings (Permanently added...)
-                raw_error = result.stderr.strip() if hasattr(result, "stderr") else "Unknown error"
+                # Notify on error, filter SSH warnings
+                stderr_text = result.stderr.strip() if hasattr(result, "stderr") else ""
+                stdout_text = result.stdout.strip() if hasattr(result, "stdout") else ""
+                
+                # Use stderr if available, otherwise fallback to stdout for tools like pyright
+                raw_error = stderr_text if stderr_text else stdout_text
+                if not raw_error:
+                    raw_error = f"Exit code {result.returncode}"
+
                 error_lines = [line for line in raw_error.split('\n') 
                                if "permanently added" not in line.lower() and "known hosts" not in line.lower()]
-                error_output = "\n".join(error_lines).strip() or raw_error
+                # Limit error output length for notification
+                error_output = "\n".join(error_lines).strip()
+                if len(error_output) > 500:
+                    error_output = error_output[:500] + "..."
                 
                 app.notify(f"Command Error: {error_output}", severity="error", title="Command Error", timeout=30)
                 log_to_file(f"Command Error: '{command_string}' -> {error_output}")
-            return 0 if result.returncode == 0 else 1
+            return result.returncode
         except Exception as e:
             error_msg = str(e)
             app.notify(f"Exception: {error_msg}", severity="error", title="System Error", timeout=30)

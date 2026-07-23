@@ -37,6 +37,7 @@ from retrocode.utils import clear_editor, safe_copy, safe_paste
 from retrocode.menu import HamburgerMenu, InputDialog
 from retrocode import config
 from retrocode.utils import log_to_file
+from retrocode.lsp_client import LSPClient
 import pathlib
 from textual import work
 
@@ -227,7 +228,19 @@ class RetroCode(App):
     async def action_set_root_folder(self) -> None:
         """Set current directory as LSP root and index with pyright."""
         target_dir = str(config.CURRENT_DIR)
+        
+        if not self.remote_connected:
+            self.notify(f"Starting LSP Server for {target_dir}...", title="RetroCode")
+            if self.lsp_client.start(target_dir):
+                self.notify("LSP Server is running (Local)", title="RetroCode")
+                # If a file is already open, notify LSP
+                if self.current_file:
+                    self._notify_lsp_file_open(self.current_file)
+            else:
+                self.notify("Failed to start LSP Server", severity="error")
+            return
 
+        # Remote logic (existing pyright check/run)
         def lsp_worker():
             is_remote = self.remote_connected
             check_cmd = "which pyright"
@@ -255,9 +268,31 @@ class RetroCode(App):
             else:
                 quoted_dir = f'"{target_dir}"'
 
-            status = CommandFactory.execute(f"pyright {quoted_dir}", self)
-            if status == 0:
-                self.notify("LSP: Indexing finished successfully.", title="RetroCode")
+            # Run pyright
+            cmd = f"pyright {quoted_dir}"
+            
+            # We use a custom execution here to handle pyright exit codes specifically
+            # pyright returns 1 if errors are found, which is 'normal' for indexing/checking
+            if is_remote:
+                from retrocode.connect import run_ssh
+                result = run_ssh(self.remote_host, self.remote_user, self.remote_pwd, cmd)
+            else:
+                import subprocess
+                result = subprocess.run(cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+
+            if result.returncode in [0, 1]:
+                msg = "LSP: Indexing finished."
+                if result.returncode == 1:
+                    # Extract the summary line (usually the last line with "X errors, Y warnings")
+                    output_lines = result.stdout.strip().splitlines()
+                    summary = output_lines[-1] if output_lines else "Check log.txt for details"
+                    msg += f" ({summary})"
+                    log_to_file(f"LSP Indexing Result for {target_dir}:\n{result.stdout}")
+                self.notify(msg, title="RetroCode", timeout=5)
+            else:
+                error_msg = result.stderr.strip() or result.stdout.strip() or f"Exit code {result.returncode}"
+                self.notify(f"LSP Error: {error_msg}", severity="error", title="LSP Error")
+                log_to_file(f"LSP Error: '{cmd}' -> {error_msg}")
 
         self.run_worker(lsp_worker, thread=True)
 
@@ -306,6 +341,7 @@ class RetroCode(App):
         self.ssh_creds = None
         self.current_file = None
         self.is_sudoer = False
+        self.lsp_client = LSPClient()
 
     def on_ready(self) -> None:
         """Handle ready event."""
@@ -453,6 +489,10 @@ class RetroCode(App):
             else:
                 with open(file_path, "r", encoding="utf-8") as file:
                     content = file.read()
+                
+                # Notify LSP if running locally
+                if not self.remote_connected:
+                    self._notify_lsp_file_open(file_path, content)
 
             editor = self.query_one("#editor", RegexTextArea)
             editor.load_text(content)
@@ -460,6 +500,57 @@ class RetroCode(App):
             error_msg = f"Cannot read file {file_path}: {str(e)}"
             self.notify(error_msg, severity="error", timeout=3)
             log_to_file(error_msg)
+
+    def _notify_lsp_file_open(self, file_path, content=None):
+        if not self.lsp_client.process:
+            return
+        
+        if content is None:
+            try:
+                with open(file_path, "r", encoding="utf-8") as f:
+                    content = f.read()
+            except:
+                return
+
+        self.lsp_client.send_notification("textDocument/didOpen", {
+            "textDocument": {
+                "uri": f"file://{os.path.abspath(file_path)}",
+                "languageId": "python",
+                "version": 1,
+                "text": content
+            }
+        })
+
+    def on_regex_text_area_lsp_request(self, event: RegexTextArea.LSPRequest):
+        if not self.lsp_client.process or self.remote_connected:
+            return
+
+        # Use call_after_refresh to ensure the character (if it was '.') is already in the document
+        def send_request():
+            if not self.current_file:
+                return
+            
+            editor = self.query_one("#editor", RegexTextArea)
+            location = editor.cursor_location
+            
+            # Sync current editor content
+            self.lsp_client.send_notification("textDocument/didChange", {
+                "textDocument": {
+                    "uri": f"file://{os.path.abspath(self.current_file)}",
+                    "version": 3 # Incremental would be better but this is simpler
+                },
+                "contentChanges": [{"text": editor.text}]
+            })
+
+            # Send completion request
+            self.lsp_client.send_request("textDocument/completion", {
+                "textDocument": {"uri": f"file://{os.path.abspath(self.current_file)}"},
+                "position": {"line": location[0], "character": location[1]}
+            })
+            self.notify("LSP: Requesting completion...", title="RetroCode", timeout=1)
+
+        if event.request_type == "completion":
+            self.call_after_refresh(send_request)
 
     def on_directory_tree_directory_selected(self, event: DirectoryTree.DirectorySelected) -> None:
         config.CURRENT_DIR = event.path
