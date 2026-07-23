@@ -161,6 +161,6 @@ def make_regex_theme() -> TextAreaTheme:
             "comment": Style(color="#888888", italic=True),
             "number": Style(color="#55FF55"),
             "function": Style(color="#FF3300", bold=True),
-            "class": Style(color="#FF0051", bold=True),
+            "class": Style(color="#8F0051", bold=True),
         },
     )
