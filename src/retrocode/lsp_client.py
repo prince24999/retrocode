@@ -3,10 +3,17 @@ import json
 import threading
 import sys
 import os
+from textual.message import Message
 from retrocode.utils import log_to_file
 
 class LSPClient:
-    def __init__(self):
+    class Response(Message):
+        def __init__(self, data):
+            super().__init__()
+            self.data = data
+
+    def __init__(self, app=None):
+        self.app = app
         self.process = None
         self.reader_thread = None
         self._id_counter = 0
@@ -18,14 +25,14 @@ class LSPClient:
 
         self.root_uri = f"file://{os.path.abspath(root_dir)}"
         
-        # Try to find pyright or pylsp
+        # Try to find pylsp first (usually better integrated with venv)
         import shutil
-        if shutil.which("pyright"):
-            cmd = ["pyright", "--langserver"]
-        elif shutil.which("pylsp"):
+        if shutil.which("pylsp"):
             cmd = ["pylsp"]
+        elif shutil.which("pyright"):
+            cmd = ["pyright", "--langserver"]
         else:
-            log_to_file("LSP Error: Neither 'pyright' nor 'pylsp' found in PATH.")
+            log_to_file("LSP Error: Neither 'pylsp' nor 'pyright' found in PATH.")
             return False
         
         try:
@@ -92,6 +99,17 @@ class LSPClient:
             log_to_file(f"LSP Send Error: {e}")
 
     def _read_loop(self):
+        # Thread to read stderr
+        def read_stderr():
+            while self.process and self.process.stderr:
+                line = self.process.stderr.readline().decode("utf-8")
+                if line:
+                    log_to_file(f"LSP Server STDERR: {line.strip()}")
+                else:
+                    break
+        
+        threading.Thread(target=read_stderr, daemon=True).start()
+
         while self.process and self.process.stdout:
             try:
                 line = self.process.stdout.readline().decode("utf-8")
@@ -105,10 +123,55 @@ class LSPClient:
                         if line == "\r\n" or line == "\n":
                             break
                     
-                    body = self.process.stdout.read(length).decode("utf-8")
+                    # Robust reading of the body based on Content-Length
+                    chunks = []
+                    bytes_read = 0
+                    while bytes_read < length:
+                        chunk = self.process.stdout.read(min(length - bytes_read, 4096))
+                        if not chunk:
+                            break
+                        chunks.append(chunk)
+                        bytes_read += len(chunk)
+                    
+                    body = b"".join(chunks).decode("utf-8")
                     response = json.loads(body)
                     
-                    # Log important results
+                    # Post response message back to app if available
+                    if self.app and "result" in response and response.get("id") is not None:
+                        self.app.post_message(self.Response(response))
+                    
+                    # LOG EVERYTHING for debugging (truncated for log safety if too long)
+                    res_data = response.get("result")
+                    if res_data:
+                        items = []
+                        if isinstance(res_data, list):
+                            items = res_data
+                        elif isinstance(res_data, dict):
+                            items = res_data.get("items", [])
+                        
+                        if items:
+                            filtered_items = [
+                                item for item in items 
+                                if not item.get("label", "").startswith("_")
+                            ]
+                            
+                            log_to_file(f"LSP Response ID {response.get('id')}: Found {len(items)} items, filtered down to {len(filtered_items)} public items.")
+                            sample = [i.get("label", "") for i in filtered_items[:15]]
+                            log_to_file(f"LSP Top Suggestions: {', '.join(sample)}")
+                            
+                            # Keep filtered items for UI
+                            if isinstance(res_data, dict):
+                                response["result"]["items"] = filtered_items
+                            else:
+                                response["result"] = filtered_items
+
+                    log_msg = json.dumps(response)
+                    if len(log_msg) > 1000:
+                        log_to_file(f"LSP Incoming (Truncated): {log_msg[:1000]}...")
+                    else:
+                        log_to_file(f"LSP Incoming: {log_msg}")
+                    
+                    # Handle specific logic
                     if "result" in response and response.get("id") is not None:
                         # If it's the initialize response, send 'initialized'
                         if response["id"] == 1: # Our first request was initialize

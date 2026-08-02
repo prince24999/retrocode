@@ -12,8 +12,10 @@ from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.events import MouseUp
 from textual.widgets import (
-    DirectoryTree
+    DirectoryTree,
+    OptionList
 )
+from textual.widgets.option_list import Option
 from textual.widgets.tree import TreeNode
 from textual.widgets.directory_tree import DirEntry # Import for directory tree entries
 
@@ -38,6 +40,8 @@ from retrocode.menu import HamburgerMenu, InputDialog
 from retrocode import config
 from retrocode.utils import log_to_file
 from retrocode.lsp_client import LSPClient
+from retrocode.regextextarea import RegexTextArea, LSPRequest
+from textual import work, on
 import pathlib
 from textual import work
 
@@ -172,6 +176,43 @@ class RetroDirectoryTree(DirectoryTree):
 
 class RetroCode(App):
     """Main RetroCode application."""
+
+    CSS = """
+    Screen {
+        layers: base dropdown;
+    }
+    
+    #directory_tree {
+        layer: base;
+    }
+    
+    #editor {
+        layer: base;
+    }
+
+    #completion_menu {
+        display: none;
+        layer: dropdown;
+        position: absolute;
+        width: 50;
+        max-height: 10;
+        border: solid green;
+        background: $surface;
+        color: $text;
+    }
+    
+    #explorer_panel {
+        width: 30%;
+        height: 1fr;
+        layer: base;
+    }
+
+    #editor {
+        width: 70%;
+        height: 1fr;
+        layer: base;
+    }
+    """
     async def show_input_dialog(self, option: str):
         """Open InputDialog using push_screen_wait on the main loop."""
         base_path = config.CURRENT_DIR
@@ -326,6 +367,9 @@ class RetroCode(App):
                 setattr(c_editor, "action_retro_paste",
                         self.action_retro_paste)
                 yield c_editor
+            
+            yield OptionList(id="completion_menu")
+            yield RetroToolbar(id="footer_toolbar")
 
     ENABLE_NOTIFICATIONS = True
     CSS_PATH = "style.tcss"
@@ -341,7 +385,8 @@ class RetroCode(App):
         self.ssh_creds = None
         self.current_file = None
         self.is_sudoer = False
-        self.lsp_client = LSPClient()
+        self.lsp_client = LSPClient(app=self)
+        self._last_completion_items = []
 
     def on_ready(self) -> None:
         """Handle ready event."""
@@ -521,36 +566,106 @@ class RetroCode(App):
             }
         })
 
-    def on_regex_text_area_lsp_request(self, event: RegexTextArea.LSPRequest):
+    @on(LSPRequest)
+    def handle_lsp_completion(self, event: LSPRequest):
         if not self.lsp_client.process or self.remote_connected:
             return
 
-        # Use call_after_refresh to ensure the character (if it was '.') is already in the document
         def send_request():
             if not self.current_file:
                 return
             
             editor = self.query_one("#editor", RegexTextArea)
             location = editor.cursor_location
+            file_uri = f"file://{os.path.abspath(self.current_file)}"
             
+            import time
+            version = int(time.time())
+
             # Sync current editor content
             self.lsp_client.send_notification("textDocument/didChange", {
                 "textDocument": {
-                    "uri": f"file://{os.path.abspath(self.current_file)}",
-                    "version": 3 # Incremental would be better but this is simpler
+                    "uri": file_uri,
+                    "version": version
                 },
                 "contentChanges": [{"text": editor.text}]
             })
 
             # Send completion request
             self.lsp_client.send_request("textDocument/completion", {
-                "textDocument": {"uri": f"file://{os.path.abspath(self.current_file)}"},
+                "textDocument": {"uri": file_uri},
                 "position": {"line": location[0], "character": location[1]}
             })
-            self.notify("LSP: Requesting completion...", title="RetroCode", timeout=1)
 
-        if event.request_type == "completion":
-            self.call_after_refresh(send_request)
+        self.call_after_refresh(send_request)
+
+    @on(LSPClient.Response)
+    def on_lsp_response(self, event: LSPClient.Response):
+        """Handle incoming LSP response to show completion menu."""
+        res_data = event.data.get("result")
+        if not res_data:
+            return
+            
+        items = []
+        if isinstance(res_data, list):
+            items = res_data
+        elif isinstance(res_data, dict):
+            items = res_data.get("items", [])
+            
+        if not items:
+            self.query_one("#completion_menu", OptionList).display = False
+            return
+            
+        self._last_completion_items = items
+        menu = self.query_one("#completion_menu", OptionList)
+        menu.clear_options()
+        for item in items[:50]: # Show top 50
+            label = item.get("label", "???")
+            menu.add_option(Option(label))
+            
+        # Position the menu
+        editor = self.query_one("#editor", RegexTextArea)
+        # Get absolute cursor position in screen coordinates
+        # cursor_screen_pos = editor.cursor_to_screen(editor.cursor_location) # Needs calculation
+        
+        # Simplified positioning for now:
+        row, col = editor.cursor_location
+        # Offset by scroll and editor position
+        menu.styles.offset = (col + 20, row + 5) # Placeholder calculation
+        menu.display = True
+
+    @on(OptionList.OptionSelected, "#completion_menu")
+    def on_completion_selected(self, event: OptionList.OptionSelected):
+        """Insert selected completion item into editor, replacing current word prefix."""
+        item_index = event.option_index
+        editor = self.query_one("#editor", RegexTextArea)
+        if item_index < len(self._last_completion_items):
+            item = self._last_completion_items[item_index]
+            insert_text = item.get("insertText") or item.get("label")
+            
+            # Find the start of the word we're currently typing to replace it
+            line_no, col = editor.cursor_location
+            line_content = editor.document.get_line(line_no)
+            
+            # Look backwards from cursor to find word start
+            start_col = col
+            while start_col > 0 and (line_content[start_col-1].isalnum() or line_content[start_col-1] == "_"):
+                start_col -= 1
+            
+            # Select the prefix and replace it
+            if start_col < col:
+                editor.selection = Selection((line_no, start_col), (line_no, col))
+                editor.delete((line_no, start_col), (line_no, col))
+
+            editor.insert(insert_text)
+            
+        menu = self.query_one("#completion_menu", OptionList)
+        menu.display = False
+        editor.focus()
+
+    def on_lsp_request(self, event: LSPRequest):
+        # Fallback
+        pass
 
     def on_directory_tree_directory_selected(self, event: DirectoryTree.DirectorySelected) -> None:
         config.CURRENT_DIR = event.path

@@ -3,18 +3,20 @@ import re
 from rich.style import Style
 from textual._text_area_theme import TextAreaTheme
 from textual.widgets import TextArea
-from textual.events import MouseDown, MouseMove, MouseUp
+from textual.events import MouseDown, MouseMove, MouseUp, Key
 from textual.widgets.text_area import Selection
 from textual.message import Message
+from textual import on
+import asyncio
+
+class LSPRequest(Message):
+    def __init__(self, request_type: str, location: tuple[int, int]):
+        super().__init__()
+        self.request_type = request_type # "completion"
+        self.location = location
 
 class RegexTextArea(TextArea):
     """TextArea highlighted with regex, maintains core Textual for smooth scroll/focus."""
-
-    class LSPRequest(Message):
-        def __init__(self, request_type: str, location: tuple[int, int]):
-            super().__init__()
-            self.request_type = request_type # "completion"
-            self.location = location
 
     # Master pattern excluding triple_string to avoid conflicts
     master_pattern = re.compile(
@@ -34,114 +36,79 @@ class RegexTextArea(TextArea):
         # Initialize mouse drag state for selection (Mouse Drag Select)
         self._drag_selecting = False
         self._drag_start_location = None
+        self._lsp_timer = None
 
     def on_mouse_down(self, event: MouseDown) -> None:
-        """Capture mouse down event to set selection starting point"""
-        # FIX: Pass event.offset (or tuple (event.x, event.y)) to function
         target_location = self.get_target_document_location(event.offset)
-
         self.cursor_location = target_location
         self._drag_selecting = True
         self._drag_start_location = target_location
-
-        # Reset selection to empty at click point
         self.selection = Selection(target_location, target_location)
         event.stop()
 
     def on_mouse_move(self, event: MouseMove) -> None:
-        """Capture mouse move (Drag) to continuously update selection"""
         if self._drag_selecting and self._drag_start_location is not None:
-            # FIX: Pass event.offset to function instead of separate x, y
             current_location = self.get_target_document_location(event.offset)
-
-            # Continuously update selection from start to current point
             self.selection = Selection(self._drag_start_location, current_location)
             self.cursor_location = current_location
             event.stop()
 
     def on_mouse_up(self, event: MouseUp) -> None:
-        """Release mouse to end text selection process"""
         self._drag_selecting = False
         self._drag_start_location = None
         event.stop()
 
     def _build_highlight_map(self) -> None:
-        """Build precise highlight map, fixing trailing flickers and non-ASCII comments."""
         self._line_cache.clear()
         highlights = self._highlights
         highlights.clear()
-
-        # --- STEP 1: HANDLE TRIPLE STRINGS (Multiline) USING STANDARD COUNTING ---
         full_text = "\n".join(self.document.lines)
         triple_pattern = re.compile(r"\"\"\"[\s\S]*?\"\"\"|'''[\s\S]*?'''")
 
-        # Function to translate flat index to (row, col) coordinates for Textual
         def index_to_row_col(flat_idx: int) -> tuple[int, int]:
             current_bytes = 0
             for r, line in enumerate(self.document.lines):
                 line_len = len(line)
                 if flat_idx <= current_bytes + line_len:
                     return r, flat_idx - current_bytes
-                current_bytes += line_len + 1  # add 1 for '\n' character
+                current_bytes += line_len + 1 
             return len(self.document.lines) - 1, len(self.document.lines[-1])
 
         for m in triple_pattern.finditer(full_text):
             start, end = m.span()
             row_start, col_start = index_to_row_col(start)
             row_end, col_end = index_to_row_col(end)
-
             if row_start == row_end:
                 highlights[row_start].append((col_start, col_end, "string"))
             else:
-                highlights[row_start].append(
-                    (col_start, len(self.document.lines[row_start]), "string")
-                )
+                highlights[row_start].append((col_start, len(self.document.lines[row_start]), "string"))
                 for r in range(row_start + 1, row_end):
                     highlights[r].append((0, len(self.document.lines[r]), "string"))
                 highlights[row_end].append((0, col_end, "string"))
 
-        # --- STEP 2: SCAN REMAINING TOKENS LINE BY LINE ---
         for row, line in enumerate(self.document.lines):
-            if row in highlights and any(
-                s == 0 and e == len(line) for s, e, _ in highlights[row]
-            ):
+            if row in highlights and any(s == 0 and e == len(line) for s, e, _ in highlights[row]):
                 continue
-
             for m in self.master_pattern.finditer(line):
                 kind = m.lastgroup
-                if not kind:
-                    continue
-
+                if not kind: continue
                 start, end = m.span(kind)
-
-                if row in highlights and any(
-                    s <= start < e for s, e, _ in highlights[row]
-                ):
+                if row in highlights and any(s <= start < e for s, e, _ in highlights[row]):
                     continue
-
-                if kind == "comment":
-                    highlights[row].append((start, len(line), "comment"))
-                elif kind == "string":
-                    highlights[row].append((start, end, "string"))
-                elif kind == "keyword" or kind == "decorator":
-                    highlights[row].append((start, end, "keyword"))
+                if kind == "comment": highlights[row].append((start, len(line), "comment"))
+                elif kind == "string": highlights[row].append((start, end, "string"))
+                elif kind == "keyword" or kind == "decorator": highlights[row].append((start, end, "keyword"))
                 elif kind == "function":
                     highlights[row].append((start, start + 3, "keyword"))
                     f_start, f_end = m.span("func_name")
-                    if f_start != -1:
-                        highlights[row].append((f_start, f_end, "function"))
+                    if f_start != -1: highlights[row].append((f_start, f_end, "function"))
                 elif kind == "class_def":
                     highlights[row].append((start, start + 5, "keyword"))
                     c_start, c_end = m.span("class_name")
-                    if c_start != -1:
-                        highlights[row].append((c_start, c_end, "class"))
-                elif kind == "constant":
-                    highlights[row].append((start, end, "constant"))
-                elif kind == "attribute":
-                    highlights[row].append((start, end, "attribute"))
-                elif kind == "number":
-                    highlights[row].append((start, end, "number"))
-
+                    if c_start != -1: highlights[row].append((c_start, c_end, "class"))
+                elif kind == "constant": highlights[row].append((start, end, "constant"))
+                elif kind == "attribute": highlights[row].append((start, end, "attribute"))
+                elif kind == "number": highlights[row].append((start, end, "number"))
             if row in highlights:
                 highlights[row].sort(key=lambda x: x[0])
 
@@ -153,14 +120,58 @@ class RegexTextArea(TextArea):
         self._build_highlight_map()
         self.refresh()
 
-    def on_key(self, event) -> None:
-        if event.key == "full_stop": # "."
-            self.post_message(self.LSPRequest("completion", self.cursor_location))
-        elif event.key == "ctrl+space":
-            self.post_message(self.LSPRequest("completion", self.cursor_location))
-            event.stop()
-            event.prevent_default()
+    def _trigger_lsp(self) -> None:
+        """Helper to send the message to the App."""
+        self.post_message(LSPRequest("completion", self.cursor_location))
 
+    def _on_key(self, event: Key) -> None:
+        # Cancel any pending timer whenever a key is pressed
+        if self._lsp_timer:
+            self._lsp_timer.stop()
+            self._lsp_timer = None
+
+        # 0. Handle Navigation if Completion Menu is visible
+        try:
+            menu = self.app.query_one("#completion_menu")
+            if menu.display:
+                if event.key == "up":
+                    menu.action_cursor_up()
+                    event.stop()
+                    return
+                elif event.key == "down":
+                    menu.action_cursor_down()
+                    event.stop()
+                    return
+                elif event.key == "enter":
+                    menu.action_select()
+                    event.stop()
+                    event.prevent_default()
+                    return
+                elif event.key == "escape":
+                    menu.display = False
+                    event.stop()
+                    return
+        except Exception:
+            pass
+
+        # 1. Trigger immediately on '.'
+        if event.key == "full_stop":
+            self._trigger_lsp()
+        
+        # 2. Trigger on Space if after certain keywords
+        elif event.key == "space":
+            line = self.document.get_line(self.cursor_location[0])
+            prefix = line[:self.cursor_location[1]].strip()
+            keywords = ["import", "from", "class", "def", "return", "yield", "raise", "as"]
+            if any(prefix.endswith(k) for k in keywords):
+                self._trigger_lsp()
+        
+        # 3. Debounced trigger for alphanumeric characters (typing words)
+        elif len(event.key) == 1 and (event.key.isalnum() or event.key == "_"):
+            # Wait 300ms of inactivity before requesting LSP
+            self._lsp_timer = self.set_timer(0.3, self._trigger_lsp)
+
+        # Let the default TextArea handle the key (don't stop event)
 
 def make_regex_theme() -> TextAreaTheme:
     return TextAreaTheme(
