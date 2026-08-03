@@ -194,7 +194,7 @@ class RetroCode(App):
         display: none;
         layer: dropdown;
         position: absolute;
-        width: 50;
+        width: 40;
         max-height: 10;
         border: solid green;
         background: $surface;
@@ -352,7 +352,7 @@ class RetroCode(App):
                 c_editor = RegexTextArea.code_editor(
                     language="python",
                     # theme="monokai",
-                    show_line_numbers=False,
+                    show_line_numbers=True,
                     tab_behavior="indent",
                     # placeholder="/* RetroCode... */",
                     id="editor",
@@ -599,6 +599,23 @@ class RetroCode(App):
 
         self.call_after_refresh(send_request)
 
+    def get_cursor_screen_coords(self) -> tuple[int, int]:
+        """Trả về tọa độ (x, y) tuyệt đối của con trỏ trên màn hình."""
+        editor = self.query_one("#editor", RegexTextArea)
+        row, col = editor.cursor_location
+        scroll_x, scroll_y = editor.scroll_offset
+        
+        # region chứa vị trí tuyệt đối của widget trên màn hình terminal
+        reg = editor.region
+        
+        # Tọa độ x = lề trái editor + vị trí cột - độ cuộn ngang
+        # Tọa độ y = lề trên editor + vị trí dòng - độ cuộn dọc
+        # Lưu ý: Nếu có bật line numbers, bạn cần cộng thêm chiều rộng của gutter
+        x = reg.x + col - scroll_x
+        y = reg.y + row - scroll_y
+        
+        return x, y
+
     @on(LSPClient.Response)
     def on_lsp_response(self, event: LSPClient.Response):
         """Handle incoming LSP response to show completion menu."""
@@ -623,15 +640,34 @@ class RetroCode(App):
             label = item.get("label", "???")
             menu.add_option(Option(label))
             
-        # Position the menu
-        editor = self.query_one("#editor", RegexTextArea)
-        # Get absolute cursor position in screen coordinates
-        # cursor_screen_pos = editor.cursor_to_screen(editor.cursor_location) # Needs calculation
+        # Vị trí con trỏ trên màn hình
+        cursor_x, cursor_y = self.get_cursor_screen_coords()
         
-        # Simplified positioning for now:
-        row, col = editor.cursor_location
-        # Offset by scroll and editor position
-        menu.styles.offset = (col + 20, row + 5) # Placeholder calculation
+        # Lấy kích thước màn hình terminal
+        screen_w = self.size.width
+        screen_h = self.size.height
+        
+        # Kích thước menu theo CSS: width=30, max-height=10.
+        # Lưu ý: max-height bao gồm cả border.
+        menu_w = 40
+        menu_h = min(len(items) + 2, 10)
+        
+        # 1. Kiểm tra tràn lề phải
+        if cursor_x + menu_w > screen_w:
+            target_x = max(0, screen_w - menu_w)
+        else:
+            target_x = cursor_x
+            
+        # 2. Kiểm tra tràn lề dưới
+        # Nếu không đủ chỗ bên dưới, thì đẩy lên trên con trỏ
+        if cursor_y + 1 + menu_h > screen_h:
+            # Đặt đáy menu sát ngay trên dòng con trỏ
+            target_y = max(0, cursor_y - menu_h + 1)
+        else:
+            # Đặt đỉnh menu ngay dưới dòng con trỏ
+            target_y = cursor_y + 2
+            
+        menu.styles.offset = (target_x, target_y)
         menu.display = True
 
     @on(OptionList.OptionSelected, "#completion_menu")
@@ -730,6 +766,7 @@ class RetroCode(App):
     def on_mount(self):
         """Handle mount event."""
         self.query_one("#editor").focus()
+        self.query_one("#completion_menu").can_focus = False
 
     # RegexTextArea.BINDINGS.append(
     #     Binding("f7", "retro_paste", "Paste", priority=True, show=True)

@@ -149,6 +149,7 @@ class RegexTextArea(TextArea):
                     return
                 elif event.key == "escape":
                     menu.display = False
+                    self.focus() # Đảm bảo focus vẫn ở editor
                     event.stop()
                     return
         except Exception:
