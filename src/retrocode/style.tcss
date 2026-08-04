@@ -1,9 +1,16 @@
 # src/retrocode/style.tcss
+
+Screen {
+    layers: base dropdown;
+}
+
 /* ==========================================
    1. LEFT PANEL: EXPLORER & TREE
    ========================================== */
 #explorer_panel {
-    width: 40%;
+    width: 50%;
+    height: 1fr;
+    layer: base;
     border-right: none;
 }
 
@@ -41,7 +48,9 @@ Tree.env-ssh {
    2. RIGHT PANEL: EDITOR & TEXTAREA
    ========================================== */
 #editor {
-    width: 60%;
+    width: 50%;
+    height: 1fr;
+    layer: base;
     border: none;
     border: round #AAAAAA;
 }
@@ -83,6 +92,16 @@ TextArea > .text-area--selection {
 /* ==========================================
    3. DIALOG
    ========================================== */
-FolderDialog Vertical {
-    height: 100%;
+/* ==========================================
+   4. COMPONENTS
+   ========================================== */
+#completion_menu {
+    display: none;
+    layer: dropdown;
+    position: absolute;
+    width: 40;
+    max-height: 10;
+    border: solid green;
+    background: $surface;
+    color: $text;
 }

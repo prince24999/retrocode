@@ -177,42 +177,6 @@ class RetroDirectoryTree(DirectoryTree):
 class RetroCode(App):
     """Main RetroCode application."""
 
-    CSS = """
-    Screen {
-        layers: base dropdown;
-    }
-    
-    #directory_tree {
-        layer: base;
-    }
-    
-    #editor {
-        layer: base;
-    }
-
-    #completion_menu {
-        display: none;
-        layer: dropdown;
-        position: absolute;
-        width: 40;
-        max-height: 10;
-        border: solid green;
-        background: $surface;
-        color: $text;
-    }
-    
-    #explorer_panel {
-        width: 30%;
-        height: 1fr;
-        layer: base;
-    }
-
-    #editor {
-        width: 70%;
-        height: 1fr;
-        layer: base;
-    }
-    """
     async def show_input_dialog(self, option: str):
         """Open InputDialog using push_screen_wait on the main loop."""
         base_path = config.CURRENT_DIR
@@ -512,6 +476,7 @@ class RetroCode(App):
     def on_directory_tree_file_selected(self, event: DirectoryTree.FileSelected) -> None:
         file_path = str(event.path) # Ensure path is a string
         self.current_file = file_path
+        config.CURRENT_FILE_OPEN = file_path
 
         # Get parent directory to update config
         if config.REMOTE_CONNECTED:
@@ -541,6 +506,13 @@ class RetroCode(App):
 
             editor = self.query_one("#editor", RegexTextArea)
             editor.load_text(content)
+            
+            # Set editor title to filename
+            if config.REMOTE_CONNECTED:
+                filename = posixpath.basename(file_path)
+            else:
+                filename = os.path.basename(file_path)
+            editor.border_title = filename
         except Exception as e:
             error_msg = f"Cannot read file {file_path}: {str(e)}"
             self.notify(error_msg, severity="error", timeout=3)

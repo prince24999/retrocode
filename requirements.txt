@@ -9,6 +9,7 @@ pyperclip==1.11.0
 rich==15.0.0
 typing_extensions==4.15.0
 uc-micro-py==2.0.0
+python-lsp-server[all]
 
 # THAY VÌ LINK GIT, hãy gọi thẳng gói local:
 -e .

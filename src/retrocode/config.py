@@ -14,6 +14,9 @@ else:
 # Current directory of the application (changes dynamically during navigation)
 CURRENT_DIR = BASE_DIR
 
+# Full path to the currently open file in the editor
+CURRENT_FILE_OPEN = None
+
 # --- CURRENT STATE VARIABLES (ENVIRONMENT CONNECTION STATUS) ---
 # False: Running Locally | True: Connected Remotely via SSH
 REMOTE_CONNECTED = False
