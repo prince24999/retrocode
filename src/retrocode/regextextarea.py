@@ -42,6 +42,17 @@ class RegexTextArea(TextArea):
         r"|(?P<number>\b\d+(\.\d+)?\b)"
     )
 
+    # Rust pattern
+    rust_pattern = re.compile(
+        r"(?P<comment>//.*$|/\*[\s\S]*?\*/)"
+        r"|(?P<string>\"[^\"\n]*\"|'[^'\n]*')"
+        r"|(?P<keyword>\b(as|async|await|break|const|continue|crate|dyn|else|enum|extern|false|fn|for|if|impl|in|let|loop|match|mod|move|mut|pub|ref|return|self|Self|static|struct|super|trait|true|type|union|unsafe|use|where|while|yield|abstract|become|box|do|final|macro|override|priv|typeof|unsized|virtual|pure|reflect)\b)"
+        r"|(?P<macro>\b\w+!)"
+        r"|(?P<constant>\b[A-Z_][A-Z0-9_]*\b)"
+        r"|(?P<attribute>\b\w+(?=\.|::))"
+        r"|(?P<number>\b\d+(\.\d+)?\b)"
+    )
+
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
         # Initialize mouse drag state for selection (Mouse Drag Select)
@@ -77,12 +88,19 @@ class RegexTextArea(TextArea):
         full_text = "\n".join(self.document.lines)
         
         # Determine pattern and handle multi-line string/comments
-        pattern = self.python_pattern if self.language == "python" else self.cpp_pattern
+        if self.language == "python":
+            pattern = self.python_pattern
+        elif self.language == "cpp":
+            pattern = self.cpp_pattern
+        elif self.language == "rust":
+            pattern = self.rust_pattern
+        else:
+            pattern = self.python_pattern
         
         if self.language == "python":
             triple_pattern = re.compile(r"\"\"\"[\s\S]*?\"\"\"|'''[\s\S]*?'''")
         else:
-            # For C++, multi-line comments are handled here as well if needed
+            # For C++ and Rust, multi-line comments
             triple_pattern = re.compile(r"/\*[\s\S]*?\*/")
 
         def index_to_row_col(flat_idx: int) -> tuple[int, int]:
@@ -120,6 +138,8 @@ class RegexTextArea(TextArea):
                 elif kind == "string": highlights[row].append((start, end, "string"))
                 elif kind == "keyword" or kind == "decorator" or kind == "preprocessor": 
                     highlights[row].append((start, end, "keyword"))
+                elif kind == "macro":
+                    highlights[row].append((start, end, "function"))
                 elif kind == "function":
                     highlights[row].append((start, start + 3, "keyword"))
                     f_start, f_end = m.span("func_name")
@@ -187,20 +207,24 @@ class RegexTextArea(TextArea):
             if self.cursor_location[1] > 0 and line[self.cursor_location[1]-1] == "-":
                 self._trigger_lsp()
 
-        elif self.language == "cpp" and event.key == "colon":
+        elif (self.language == "cpp" or self.language == "rust") and event.key == "colon":
             # Check if it's '::'
             line = self.document.get_line(self.cursor_location[0])
             if self.cursor_location[1] > 0 and line[self.cursor_location[1]-1] == ":":
                 self._trigger_lsp()
         
-        # 2. Trigger on Space if after certain keywords (Python/C++)
+        # 2. Trigger on Space if after certain keywords (Python/C++/Rust)
         elif event.key == "space":
             line = self.document.get_line(self.cursor_location[0])
             prefix = line[:self.cursor_location[1]].strip()
             if self.language == "python":
                 keywords = ["import", "from", "class", "def", "return", "yield", "raise", "as"]
-            else:
+            elif self.language == "cpp":
                 keywords = ["using", "namespace", "class", "struct", "new", "public", "private", "protected"]
+            elif self.language == "rust":
+                keywords = ["use", "mod", "struct", "enum", "trait", "impl", "fn", "let"]
+            else:
+                keywords = []
             
             if any(prefix.endswith(k) for k in keywords):
                 self._trigger_lsp()

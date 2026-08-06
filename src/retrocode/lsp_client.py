@@ -12,6 +12,12 @@ class LSPClient:
             super().__init__()
             self.data = data
 
+    class Ready(Message):
+        """Emitted when LSP is fully initialized and ready to receive requests."""
+        def __init__(self, language: str):
+            super().__init__()
+            self.language = language
+
     def __init__(self, app=None):
         self.app = app
         self.process = None
@@ -20,13 +26,24 @@ class LSPClient:
         self._initialize_id = -1
         self.root_uri = ""
         self.current_language = None
+        self._restart_count = 0
+        self._max_restarts = 3
+        self._root_dir = ""
+        self.is_ready = False
+        self._message_queue = [] # Queue for requests/notifications before ready
 
-    def start(self, root_dir: str, language: str = "python"):
+    def start(self, root_dir: str, language: str = "python", is_restart: bool = False):
+        if not is_restart:
+            self._restart_count = 0 # Reset count on manual start
+        
         if self.process:
-            if self.current_language == language:
+            if self.current_language == language and not is_restart:
                 return True # Already running for this language
             self.stop()
 
+        self.is_ready = False
+        self._message_queue = []
+        self._root_dir = root_dir
         self._id_counter = 0 # Reset ID for new server
         self.root_uri = f"file://{os.path.abspath(root_dir)}"
         self.current_language = language
@@ -65,6 +82,15 @@ class LSPClient:
                 if self.app:
                     self.app.notify(msg, severity="error", title="LSP Support", timeout=10)
                 return False
+        elif language == "rust":
+            if shutil.which("rust-analyzer"):
+                cmd = ["rust-analyzer"]
+            else:
+                msg = "LSP Error: rust-analyzer not found. Please install it (e.g., rustup component add rust-analyzer)."
+                log_to_file(msg)
+                if self.app:
+                    self.app.notify(msg, severity="error", title="LSP Support", timeout=10)
+                return False
         else:
             log_to_file(f"LSP Error: Unsupported language '{language}'")
             return False
@@ -82,8 +108,9 @@ class LSPClient:
             self.reader_thread.start()
             
             # Initialize LSP
-            self._initialize_id = self.send_request("initialize", {
+            initialize_params = {
                 "processId": os.getpid(),
+                "rootPath": os.path.abspath(root_dir),
                 "rootUri": self.root_uri,
                 "capabilities": {
                     "textDocument": {
@@ -93,8 +120,16 @@ class LSPClient:
                             }
                         }
                     }
-                }
-            })
+                },
+                "workspaceFolders": [
+                    {
+                        "uri": self.root_uri,
+                        "name": os.path.basename(root_dir)
+                    }
+                ]
+            }
+            
+            self._initialize_id = self.send_request("initialize", initialize_params)
             log_to_file(f"LSP Server ({language}) started (PID: {self.process.pid}) for {root_dir}")
             return True
         except Exception as e:
@@ -135,13 +170,55 @@ class LSPClient:
         self._send(notification)
 
     def _send(self, data):
+        if not self.process or self.process.poll() is not None:
+            return
+        
+        # If not ready, queue everything except initialize/initialized
+        method = data.get("method")
+        if not self.is_ready and method not in ["initialize", "initialized"]:
+            log_to_file(f"LSP: Queueing {method} until server is ready.")
+            self._message_queue.append(data)
+            return
+
         body = json.dumps(data)
         content = f"Content-Length: {len(body)}\r\n\r\n{body}"
         try:
             self.process.stdin.write(content.encode("utf-8"))
             self.process.stdin.flush()
-        except Exception as e:
-            log_to_file(f"LSP Send Error: {e}")
+        except (BrokenPipeError, OSError) as e:
+            log_to_file(f"LSP Critical Error (Broken Pipe): {e}. Server may have crashed.")
+            self._handle_crash()
+
+    def _flush_queue(self):
+        """Send all queued messages after initialization."""
+        if not self.is_ready or not self._message_queue:
+            return
+        
+        log_to_file(f"LSP: Flushing {len(self._message_queue)} queued messages.")
+        for data in self._message_queue:
+            self._send(data)
+        self._message_queue = []
+
+    def _handle_crash(self):
+        """Handle unexpected LSP server exit and try to restart."""
+        if not self.current_language or not self._root_dir:
+            return
+
+        # Prevent infinite restart loops
+        if self._restart_count < self._max_restarts:
+            self._restart_count += 1
+            log_to_file(f"LSP Attempting auto-restart ({self._restart_count}/{self._max_restarts}) for {self.current_language}...")
+            if self.app:
+                self.app.notify(f"LSP Server ({self.current_language}) crashed. Restarting...", severity="warning")
+            
+            # Use call_after_refresh or a small delay if needed, but start() is safe enough
+            self.start(self._root_dir, self.current_language, is_restart=True)
+        else:
+            msg = f"LSP Server ({self.current_language}) keeps crashing. Disabling LSP for this session."
+            log_to_file(msg)
+            if self.app:
+                self.app.notify(msg, severity="error", title="LSP Failure", timeout=10)
+            self.stop()
 
     def _read_loop(self):
         # Capture current process to avoid issues if self.process changes
@@ -229,7 +306,14 @@ class LSPClient:
                         # If it's the initialize response, send 'initialized'
                         if response["id"] == self._initialize_id:
                             self.send_notification("initialized", {})
-                            log_to_file("LSP Initialized")
+                            self.is_ready = True
+                            log_to_file(f"LSP Initialized ({self.current_language})")
+                            
+                            # Notify App and flush queue
+                            if self.app:
+                                self.app.post_message(self.Ready(self.current_language))
+                            
+                            self._flush_queue()
 
                         # log_to_file(f"LSP Response ID {response['id']}: {json.dumps(response['result'], indent=2)}")
                     elif "error" in response:
@@ -240,3 +324,8 @@ class LSPClient:
             except Exception as e:
                 log_to_file(f"LSP Read Error: {e}")
                 break
+        
+        # If loop exits but we didn't call stop() manually, it's a crash
+        if self.process == proc and proc.poll() is not None:
+             log_to_file(f"LSP Server {self.current_language} exited with code {proc.poll()}")
+             self._handle_crash()

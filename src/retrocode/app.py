@@ -241,6 +241,8 @@ class RetroCode(App):
                 ext = os.path.splitext(self.current_file)[1].lower()
                 if ext in [".cpp", ".h", ".hpp", ".c", ".cc", ".cxx"]:
                     language = "cpp"
+                elif ext == ".rs":
+                    language = "rust"
 
             self.notify(f"LSP Root set to {target_dir}", title="RetroCode")
             self.notify(f"Starting LSP Server ({language}) for {target_dir}...", title="RetroCode")
@@ -311,7 +313,8 @@ class RetroCode(App):
 
     def compose(self) -> ComposeResult:
         """Compose the application layout."""
-        with Vertical():
+        yield OptionList(id="completion_menu")
+        with Vertical(id="main_layout"):
             yield RetroHeader(show_clock=True)
             yield RetroToolbar()
             with Horizontal():
@@ -340,7 +343,6 @@ class RetroCode(App):
                         self.action_retro_paste)
                 yield c_editor
             
-            yield OptionList(id="completion_menu")
             yield RetroToolbar(id="footer_toolbar")
 
     ENABLE_NOTIFICATIONS = True
@@ -494,6 +496,8 @@ class RetroCode(App):
         ext = os.path.splitext(file_path)[1].lower()
         if ext in [".cpp", ".h", ".hpp", ".c", ".cc", ".cxx"]:
             language = "cpp"
+        elif ext == ".rs":
+            language = "rust"
         else:
             language = "python"
 
@@ -605,11 +609,13 @@ class RetroCode(App):
         # region chứa vị trí tuyệt đối của widget trên màn hình terminal
         reg = editor.region
         
-        # Tọa độ x = lề trái editor + vị trí cột - độ cuộn ngang
-        # Tọa độ y = lề trên editor + vị trí dòng - độ cuộn dọc
-        # Lưu ý: Nếu có bật line numbers, bạn cần cộng thêm chiều rộng của gutter
-        x = reg.x + col - scroll_x
-        y = reg.y + row - scroll_y
+        # Lấy chiều rộng cột số dòng (gutter) - TextArea sử dụng _gutter_width
+        gutter = getattr(editor, "_gutter_width", 0)
+        
+        # Tọa độ x = lề trái editor + gutter + vị trí cột - độ cuộn ngang + 1 (border)
+        # Tọa độ y = lề trên editor + vị trí dòng - độ cuộn dọc + 1 (border)
+        x = int(reg.x + gutter + col - scroll_x + 1)
+        y = int(reg.y + row - scroll_y + 1)
         
         return x, y
 
@@ -662,17 +668,27 @@ class RetroCode(App):
         else:
             target_x = cursor_x
             
-        # 2. Kiểm tra tràn lề dưới
-        # Nếu không đủ chỗ bên dưới, thì đẩy lên trên con trỏ
-        if cursor_y + 1 + menu_h > screen_h:
-            # Đặt đáy menu sát ngay trên dòng con trỏ
-            target_y = max(0, cursor_y - menu_h + 1)
+        # 2. Kiểm tra tràn lề dưới (Flip logic)
+        # Sử dụng ngưỡng 60% màn hình để quyết định lật menu lên trên
+        # Điều này giúp tránh việc tính toán menu_h bị sai lệch
+        if cursor_y > screen_h * 0.6:
+            # Hiển thị PHÍA TRÊN con trỏ
+            target_y = max(0, cursor_y - menu_h)
         else:
-            # Đặt đỉnh menu ngay dưới dòng con trỏ
-            target_y = cursor_y + 2
+            # Hiển thị PHÍA DƯỚI con trỏ
+            target_y = cursor_y + 1
             
         menu.styles.offset = (target_x, target_y)
         menu.display = True
+
+    @on(LSPClient.Ready)
+    def on_lsp_ready(self, event: LSPClient.Ready):
+        """When LSP is ready, ensure the current file is opened in the server."""
+        if self.current_file:
+            log_to_file(f"LSP Ready ({event.language}): Re-syncing current file {self.current_file}")
+            # Get current content from editor
+            editor = self.query_one("#editor", RegexTextArea)
+            self._notify_lsp_file_open(self.current_file, editor.text, language=event.language)
 
     @on(OptionList.OptionSelected, "#completion_menu")
     def on_completion_selected(self, event: OptionList.OptionSelected):

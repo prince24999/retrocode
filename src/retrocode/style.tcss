@@ -4,6 +4,10 @@ Screen {
     layers: base dropdown;
 }
 
+#main_layout {
+    layer: base;
+}
+
 /* ==========================================
    1. LEFT PANEL: EXPLORER & TREE
    ========================================== */
@@ -101,7 +105,7 @@ TextArea > .text-area--selection {
     position: absolute;
     width: 40;
     max-height: 10;
-    border: solid green;
-    background: $surface;
-    color: $text;
+    border: double green;
+    background: #000000 !important;
+    color: #EEEEEE;
 }
