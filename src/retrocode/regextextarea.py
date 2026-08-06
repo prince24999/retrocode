@@ -18,8 +18,8 @@ class LSPRequest(Message):
 class RegexTextArea(TextArea):
     """TextArea highlighted with regex, maintains core Textual for smooth scroll/focus."""
 
-    # Master pattern excluding triple_string to avoid conflicts
-    master_pattern = re.compile(
+    # Python pattern
+    python_pattern = re.compile(
         r"(?P<comment>#.*$)"  # Match to end of line
         r"|(?P<string>\"[^\"\n]*\"|'[^'\n]*')"
         r"|(?P<decorator>^@\w+)"
@@ -31,12 +31,24 @@ class RegexTextArea(TextArea):
         r"|(?P<number>\b\d+(\.\d+)?\b)"
     )
 
+    # C++ pattern
+    cpp_pattern = re.compile(
+        r"(?P<comment>//.*$|/\*[\s\S]*?\*/)"
+        r"|(?P<string>\"[^\"\n]*\"|'[^'\n]*')"
+        r"|(?P<preprocessor>#\s*\w+)"
+        r"|(?P<keyword>\b(if|else|for|while|do|switch|case|default|break|continue|return|goto|sizeof|typedef|struct|union|enum|class|public|protected|private|template|typename|virtual|override|final|friend|inline|static|const|volatile|extern|register|auto|register|unsigned|signed|short|long|int|float|double|char|bool|void|true|false|nullptr|namespace|using|new|delete|try|catch|throw|this|typeid|static_cast|dynamic_cast|const_cast|reinterpret_cast|decltype|noexcept|constexpr|consteval|constinit|concept|requires)\b)"
+        r"|(?P<constant>\b[A-Z_][A-Z0-9_]*\b)"
+        r"|(?P<attribute>\b\w+(?=\.|->|::))"
+        r"|(?P<number>\b\d+(\.\d+)?\b)"
+    )
+
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
         # Initialize mouse drag state for selection (Mouse Drag Select)
         self._drag_selecting = False
         self._drag_start_location = None
         self._lsp_timer = None
+        self.language = "python"
 
     def on_mouse_down(self, event: MouseDown) -> None:
         target_location = self.get_target_document_location(event.offset)
@@ -63,7 +75,15 @@ class RegexTextArea(TextArea):
         highlights = self._highlights
         highlights.clear()
         full_text = "\n".join(self.document.lines)
-        triple_pattern = re.compile(r"\"\"\"[\s\S]*?\"\"\"|'''[\s\S]*?'''")
+        
+        # Determine pattern and handle multi-line string/comments
+        pattern = self.python_pattern if self.language == "python" else self.cpp_pattern
+        
+        if self.language == "python":
+            triple_pattern = re.compile(r"\"\"\"[\s\S]*?\"\"\"|'''[\s\S]*?'''")
+        else:
+            # For C++, multi-line comments are handled here as well if needed
+            triple_pattern = re.compile(r"/\*[\s\S]*?\*/")
 
         def index_to_row_col(flat_idx: int) -> tuple[int, int]:
             current_bytes = 0
@@ -78,26 +98,28 @@ class RegexTextArea(TextArea):
             start, end = m.span()
             row_start, col_start = index_to_row_col(start)
             row_end, col_end = index_to_row_col(end)
+            kind = "comment" if self.language == "cpp" else "string"
             if row_start == row_end:
-                highlights[row_start].append((col_start, col_end, "string"))
+                highlights[row_start].append((col_start, col_end, kind))
             else:
-                highlights[row_start].append((col_start, len(self.document.lines[row_start]), "string"))
+                highlights[row_start].append((col_start, len(self.document.lines[row_start]), kind))
                 for r in range(row_start + 1, row_end):
-                    highlights[r].append((0, len(self.document.lines[r]), "string"))
-                highlights[row_end].append((0, col_end, "string"))
+                    highlights[r].append((0, len(self.document.lines[r]), kind))
+                highlights[row_end].append((0, col_end, kind))
 
         for row, line in enumerate(self.document.lines):
             if row in highlights and any(s == 0 and e == len(line) for s, e, _ in highlights[row]):
                 continue
-            for m in self.master_pattern.finditer(line):
+            for m in pattern.finditer(line):
                 kind = m.lastgroup
                 if not kind: continue
                 start, end = m.span(kind)
                 if row in highlights and any(s <= start < e for s, e, _ in highlights[row]):
                     continue
-                if kind == "comment": highlights[row].append((start, len(line), "comment"))
+                if kind == "comment": highlights[row].append((start, end if self.language == "cpp" else len(line), "comment"))
                 elif kind == "string": highlights[row].append((start, end, "string"))
-                elif kind == "keyword" or kind == "decorator": highlights[row].append((start, end, "keyword"))
+                elif kind == "keyword" or kind == "decorator" or kind == "preprocessor": 
+                    highlights[row].append((start, end, "keyword"))
                 elif kind == "function":
                     highlights[row].append((start, start + 3, "keyword"))
                     f_start, f_end = m.span("func_name")
@@ -155,15 +177,31 @@ class RegexTextArea(TextArea):
         except Exception:
             pass
 
-        # 1. Trigger immediately on '.'
+        # 1. Trigger immediately on '.' or '->' or '::'
         if event.key == "full_stop":
             self._trigger_lsp()
         
-        # 2. Trigger on Space if after certain keywords
+        elif self.language == "cpp" and event.key == "greater_than_sign":
+            # Check if it's '->'
+            line = self.document.get_line(self.cursor_location[0])
+            if self.cursor_location[1] > 0 and line[self.cursor_location[1]-1] == "-":
+                self._trigger_lsp()
+
+        elif self.language == "cpp" and event.key == "colon":
+            # Check if it's '::'
+            line = self.document.get_line(self.cursor_location[0])
+            if self.cursor_location[1] > 0 and line[self.cursor_location[1]-1] == ":":
+                self._trigger_lsp()
+        
+        # 2. Trigger on Space if after certain keywords (Python/C++)
         elif event.key == "space":
             line = self.document.get_line(self.cursor_location[0])
             prefix = line[:self.cursor_location[1]].strip()
-            keywords = ["import", "from", "class", "def", "return", "yield", "raise", "as"]
+            if self.language == "python":
+                keywords = ["import", "from", "class", "def", "return", "yield", "raise", "as"]
+            else:
+                keywords = ["using", "namespace", "class", "struct", "new", "public", "private", "protected"]
+            
             if any(prefix.endswith(k) for k in keywords):
                 self._trigger_lsp()
         

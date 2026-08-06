@@ -18,21 +18,53 @@ class LSPClient:
         self.reader_thread = None
         self._id_counter = 0
         self.root_uri = ""
+        self.current_language = None
 
-    def start(self, root_dir: str):
+    def start(self, root_dir: str, language: str = "python"):
         if self.process:
+            if self.current_language == language:
+                return True # Already running for this language
             self.stop()
 
         self.root_uri = f"file://{os.path.abspath(root_dir)}"
+        self.current_language = language
         
-        # Try to find pylsp first (usually better integrated with venv)
         import shutil
-        if shutil.which("pylsp"):
-            cmd = ["pylsp"]
-        elif shutil.which("pyright"):
-            cmd = ["pyright", "--langserver"]
+        cmd = []
+        if language == "python":
+            # Try to find pylsp first (usually better integrated with venv)
+            if shutil.which("pylsp"):
+                cmd = ["pylsp"]
+            elif shutil.which("pyright"):
+                cmd = ["pyright", "--langserver"]
+            else:
+                log_to_file("LSP Error: Neither 'pylsp' nor 'pyright' found for Python.")
+                return False
+        elif language == "cpp":
+            # Check common paths for clangd on Windows if not in PATH
+            clangd_path = shutil.which("clangd")
+            if not clangd_path and os.name == 'nt':
+                common_paths = [
+                    r"C:\Program Files\LLVM\bin\clangd.exe",
+                    r"C:\Program Files (x86)\LLVM\bin\clangd.exe",
+                ]
+                for p in common_paths:
+                    if os.path.exists(p):
+                        clangd_path = p
+                        break
+            
+            if clangd_path:
+                cmd = [clangd_path]
+            elif shutil.which("ccls"):
+                cmd = ["ccls"]
+            else:
+                msg = "LSP Error: C++ Language Server (clangd or ccls) not found. Please install LLVM/clangd."
+                log_to_file(msg)
+                if self.app:
+                    self.app.notify(msg, severity="error", title="LSP Support", timeout=10)
+                return False
         else:
-            log_to_file("LSP Error: Neither 'pylsp' nor 'pyright' found in PATH.")
+            log_to_file(f"LSP Error: Unsupported language '{language}'")
             return False
         
         try:
@@ -51,12 +83,20 @@ class LSPClient:
             self.send_request("initialize", {
                 "processId": os.getpid(),
                 "rootUri": self.root_uri,
-                "capabilities": {}
+                "capabilities": {
+                    "textDocument": {
+                        "completion": {
+                            "completionItem": {
+                                "snippetSupport": True
+                            }
+                        }
+                    }
+                }
             })
-            log_to_file(f"LSP Server started (PID: {self.process.pid}) for {root_dir}")
+            log_to_file(f"LSP Server ({language}) started (PID: {self.process.pid}) for {root_dir}")
             return True
         except Exception as e:
-            log_to_file(f"Failed to start LSP Server: {e}")
+            log_to_file(f"Failed to start LSP Server ({language}): {e}")
             return False
 
     def stop(self):

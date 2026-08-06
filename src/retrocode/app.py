@@ -231,18 +231,24 @@ class RetroCode(App):
         self.run_worker(run_menu())
 
     async def action_set_root_folder(self) -> None:
-        """Set current directory as LSP root and index with pyright."""
+        """Set current directory as LSP root and index."""
         target_dir = str(config.CURRENT_DIR)
         
         if not self.remote_connected:
-            self.notify(f"Starting LSP Server for {target_dir}...", title="RetroCode")
-            if self.lsp_client.start(target_dir):
-                self.notify("LSP Server is running (Local)", title="RetroCode")
+            language = "python"
+            if self.current_file:
+                ext = os.path.splitext(self.current_file)[1].lower()
+                if ext in [".cpp", ".h", ".hpp", ".c", ".cc", ".cxx"]:
+                    language = "cpp"
+
+            self.notify(f"Starting LSP Server ({language}) for {target_dir}...", title="RetroCode")
+            if self.lsp_client.start(target_dir, language):
+                self.notify(f"LSP Server ({language}) is running (Local)", title="RetroCode")
                 # If a file is already open, notify LSP
                 if self.current_file:
-                    self._notify_lsp_file_open(self.current_file)
+                    self._notify_lsp_file_open(self.current_file, language=language)
             else:
-                self.notify("Failed to start LSP Server", severity="error")
+                self.notify(f"Failed to start LSP Server ({language})", severity="error")
             return
 
         # Remote logic (existing pyright check/run)
@@ -478,6 +484,13 @@ class RetroCode(App):
         self.current_file = file_path
         config.CURRENT_FILE_OPEN = file_path
 
+        # Language Detection
+        ext = os.path.splitext(file_path)[1].lower()
+        if ext in [".cpp", ".h", ".hpp", ".c", ".cc", ".cxx"]:
+            language = "cpp"
+        else:
+            language = "python"
+
         # Get parent directory to update config
         if config.REMOTE_CONNECTED:
             dir_path = posixpath.dirname(file_path)
@@ -502,9 +515,12 @@ class RetroCode(App):
                 
                 # Notify LSP if running locally
                 if not self.remote_connected:
-                    self._notify_lsp_file_open(file_path, content)
+                    # Start LSP for the correct language if needed
+                    self.lsp_client.start(config.CURRENT_DIR, language)
+                    self._notify_lsp_file_open(file_path, content, language)
 
             editor = self.query_one("#editor", RegexTextArea)
+            editor.language = language
             editor.load_text(content)
             
             # Set editor title to filename
@@ -518,7 +534,7 @@ class RetroCode(App):
             self.notify(error_msg, severity="error", timeout=3)
             log_to_file(error_msg)
 
-    def _notify_lsp_file_open(self, file_path, content=None):
+    def _notify_lsp_file_open(self, file_path, content=None, language="python"):
         if not self.lsp_client.process:
             return
         
@@ -532,7 +548,7 @@ class RetroCode(App):
         self.lsp_client.send_notification("textDocument/didOpen", {
             "textDocument": {
                 "uri": f"file://{os.path.abspath(file_path)}",
-                "languageId": "python",
+                "languageId": language,
                 "version": 1,
                 "text": content
             }
