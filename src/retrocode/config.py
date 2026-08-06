@@ -17,6 +17,9 @@ CURRENT_DIR = BASE_DIR
 # Full path to the currently open file in the editor
 CURRENT_FILE_OPEN = None
 
+# Current root folder for LSP indexing (set by user)
+CURRENT_ROOT_FOLDER_LSP = None
+
 # --- CURRENT STATE VARIABLES (ENVIRONMENT CONNECTION STATUS) ---
 # False: Running Locally | True: Connected Remotely via SSH
 REMOTE_CONNECTED = False

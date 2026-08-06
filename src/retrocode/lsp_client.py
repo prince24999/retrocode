@@ -17,6 +17,7 @@ class LSPClient:
         self.process = None
         self.reader_thread = None
         self._id_counter = 0
+        self._initialize_id = -1
         self.root_uri = ""
         self.current_language = None
 
@@ -26,6 +27,7 @@ class LSPClient:
                 return True # Already running for this language
             self.stop()
 
+        self._id_counter = 0 # Reset ID for new server
         self.root_uri = f"file://{os.path.abspath(root_dir)}"
         self.current_language = language
         
@@ -80,7 +82,7 @@ class LSPClient:
             self.reader_thread.start()
             
             # Initialize LSP
-            self.send_request("initialize", {
+            self._initialize_id = self.send_request("initialize", {
                 "processId": os.getpid(),
                 "rootUri": self.root_uri,
                 "capabilities": {
@@ -103,20 +105,23 @@ class LSPClient:
         if self.process:
             self.process.terminate()
             self.process = None
+            self.current_language = None
             log_to_file("LSP Server stopped")
 
     def send_request(self, method, params):
         if not self.process or not self.process.stdin:
-            return
+            return -1
 
         self._id_counter += 1
+        request_id = self._id_counter
         request = {
             "jsonrpc": "2.0",
-            "id": self._id_counter,
+            "id": request_id,
             "method": method,
             "params": params
         }
         self._send(request)
+        return request_id
 
     def send_notification(self, method, params):
         if not self.process or not self.process.stdin:
@@ -139,27 +144,35 @@ class LSPClient:
             log_to_file(f"LSP Send Error: {e}")
 
     def _read_loop(self):
+        # Capture current process to avoid issues if self.process changes
+        proc = self.process
+        if not proc:
+            return
+
         # Thread to read stderr
-        def read_stderr():
-            while self.process and self.process.stderr:
-                line = self.process.stderr.readline().decode("utf-8")
-                if line:
-                    log_to_file(f"LSP Server STDERR: {line.strip()}")
-                else:
+        def read_stderr(p):
+            while p and p.stderr:
+                try:
+                    line = p.stderr.readline().decode("utf-8")
+                    if line:
+                        log_to_file(f"LSP Server STDERR: {line.strip()}")
+                    else:
+                        break
+                except:
                     break
         
-        threading.Thread(target=read_stderr, daemon=True).start()
+        threading.Thread(target=read_stderr, args=(proc,), daemon=True).start()
 
-        while self.process and self.process.stdout:
+        while proc and proc.stdout:
             try:
-                line = self.process.stdout.readline().decode("utf-8")
+                line = proc.stdout.readline().decode("utf-8")
                 if not line:
                     break
                 if line.startswith("Content-Length:"):
                     length = int(line.split(":")[1].strip())
                     # Skip until \r\n\r\n
                     while True:
-                        line = self.process.stdout.readline().decode("utf-8")
+                        line = proc.stdout.readline().decode("utf-8")
                         if line == "\r\n" or line == "\n":
                             break
                     
@@ -167,7 +180,7 @@ class LSPClient:
                     chunks = []
                     bytes_read = 0
                     while bytes_read < length:
-                        chunk = self.process.stdout.read(min(length - bytes_read, 4096))
+                        chunk = proc.stdout.read(min(length - bytes_read, 4096))
                         if not chunk:
                             break
                         chunks.append(chunk)
@@ -177,7 +190,7 @@ class LSPClient:
                     response = json.loads(body)
                     
                     # Post response message back to app if available
-                    if self.app and "result" in response and response.get("id") is not None:
+                    if self.app and ("result" in response or "error" in response) and response.get("id") is not None:
                         self.app.post_message(self.Response(response))
                     
                     # LOG EVERYTHING for debugging (truncated for log safety if too long)
@@ -214,11 +227,11 @@ class LSPClient:
                     # Handle specific logic
                     if "result" in response and response.get("id") is not None:
                         # If it's the initialize response, send 'initialized'
-                        if response["id"] == 1: # Our first request was initialize
+                        if response["id"] == self._initialize_id:
                             self.send_notification("initialized", {})
                             log_to_file("LSP Initialized")
 
-                        log_to_file(f"LSP Response ID {response['id']}: {json.dumps(response['result'], indent=2)}")
+                        # log_to_file(f"LSP Response ID {response['id']}: {json.dumps(response['result'], indent=2)}")
                     elif "error" in response:
                         log_to_file(f"LSP Error: {json.dumps(response['error'])}")
                     elif "method" in response:

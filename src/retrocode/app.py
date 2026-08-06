@@ -233,7 +233,8 @@ class RetroCode(App):
     async def action_set_root_folder(self) -> None:
         """Set current directory as LSP root and index."""
         target_dir = str(config.CURRENT_DIR)
-        
+        config.CURRENT_ROOT_FOLDER_LSP = target_dir
+
         if not self.remote_connected:
             language = "python"
             if self.current_file:
@@ -241,6 +242,7 @@ class RetroCode(App):
                 if ext in [".cpp", ".h", ".hpp", ".c", ".cc", ".cxx"]:
                     language = "cpp"
 
+            self.notify(f"LSP Root set to {target_dir}", title="RetroCode")
             self.notify(f"Starting LSP Server ({language}) for {target_dir}...", title="RetroCode")
             if self.lsp_client.start(target_dir, language):
                 self.notify(f"LSP Server ({language}) is running (Local)", title="RetroCode")
@@ -357,6 +359,7 @@ class RetroCode(App):
         self.is_sudoer = False
         self.lsp_client = LSPClient(app=self)
         self._last_completion_items = []
+        self.last_lsp_request_id = -1
 
     def on_ready(self) -> None:
         """Handle ready event."""
@@ -484,6 +487,9 @@ class RetroCode(App):
         self.current_file = file_path
         config.CURRENT_FILE_OPEN = file_path
 
+        # Hide completion menu if switching files
+        self.query_one("#completion_menu", OptionList).display = False
+
         # Language Detection
         ext = os.path.splitext(file_path)[1].lower()
         if ext in [".cpp", ".h", ".hpp", ".c", ".cc", ".cxx"]:
@@ -515,8 +521,11 @@ class RetroCode(App):
                 
                 # Notify LSP if running locally
                 if not self.remote_connected:
+                    # Use stored root if available, else use parent directory
+                    root_to_use = config.CURRENT_ROOT_FOLDER_LSP or config.CURRENT_DIR
+
                     # Start LSP for the correct language if needed
-                    self.lsp_client.start(config.CURRENT_DIR, language)
+                    self.lsp_client.start(root_to_use, language)
                     self._notify_lsp_file_open(file_path, content, language)
 
             editor = self.query_one("#editor", RegexTextArea)
@@ -579,8 +588,8 @@ class RetroCode(App):
                 "contentChanges": [{"text": editor.text}]
             })
 
-            # Send completion request
-            self.lsp_client.send_request("textDocument/completion", {
+            # Send completion request and store the request ID
+            self.last_lsp_request_id = self.lsp_client.send_request("textDocument/completion", {
                 "textDocument": {"uri": file_uri},
                 "position": {"line": location[0], "character": location[1]}
             })
@@ -607,6 +616,13 @@ class RetroCode(App):
     @on(LSPClient.Response)
     def on_lsp_response(self, event: LSPClient.Response):
         """Handle incoming LSP response to show completion menu."""
+        response_id = event.data.get("id")
+
+        # Filter stale results: only show if this is the response to our LAST request
+        if response_id != self.last_lsp_request_id:
+            # log_to_file(f"LSP: Ignoring stale response {response_id} (current: {self.last_lsp_request_id})")
+            return
+
         res_data = event.data.get("result")
         if not res_data:
             return
