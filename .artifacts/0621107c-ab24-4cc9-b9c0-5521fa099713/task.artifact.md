@@ -1,3 +1,4 @@
-- `[x]` Update `get_cursor_screen_coords` in `app.py` to use `cursor_screen_offset`
-- `[x]` Verify the change
-- `[x]` Create walkthrough
+- `[x]` Handle `backspace` in `RegexTextArea._on_key` to hide menu
+- `[x]` Update debounced LSP trigger to include `backspace`
+- `[x]` Verify behavior
+- `[x]` Update walkthrough

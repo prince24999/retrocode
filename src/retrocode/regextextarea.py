@@ -194,6 +194,9 @@ class RegexTextArea(TextArea):
                     self.focus() # Đảm bảo focus vẫn ở editor
                     event.stop()
                     return
+                elif event.key == "backspace":
+                    menu.display = False
+                    # Không stop event để TextArea xử lý việc xóa
         except Exception:
             pass
 
@@ -229,8 +232,8 @@ class RegexTextArea(TextArea):
             if any(prefix.endswith(k) for k in keywords):
                 self._trigger_lsp()
         
-        # 3. Debounced trigger for alphanumeric characters (typing words)
-        elif len(event.key) == 1 and (event.key.isalnum() or event.key == "_"):
+        # 3. Debounced trigger for alphanumeric characters or backspace (typing/deleting words)
+        elif event.key == "backspace" or (len(event.key) == 1 and (event.key.isalnum() or event.key == "_")):
             # Wait 300ms of inactivity before requesting LSP
             self._lsp_timer = self.set_timer(0.3, self._trigger_lsp)
 

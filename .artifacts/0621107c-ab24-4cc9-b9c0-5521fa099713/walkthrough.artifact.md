@@ -20,6 +20,27 @@ I replaced the manual calculation of cursor screen coordinates with the built-in
         return offset.x, offset.y
 ```
 
+### LSP Menu Behavior Improvements
+
+#### [regextextarea.py](file:///home/vp/Projects/retrocode/src/retrocode/regextextarea.py)
+
+1.  Modified `_on_key` to immediately hide the completion menu when the `Backspace` key is pressed.
+2.  Updated the debounced trigger logic to include the `Backspace` key, ensuring that suggestions are updated (re-triggered) after deletion.
+
+```python
+    def _on_key(self, event: Key) -> None:
+        # ...
+        if menu.display:
+            # ...
+            elif event.key == "backspace":
+                menu.display = False # Hide immediately
+
+        # ...
+        # Trigger on alphanumeric or backspace
+        elif event.key == "backspace" or (len(event.key) == 1 and (event.key.isalnum() or event.key == "_")):
+            self._lsp_timer = self.set_timer(0.3, self._trigger_lsp)
+```
+
 ## Verification Results
 
 ### Manual Verification
