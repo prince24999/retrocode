@@ -603,21 +603,10 @@ class RetroCode(App):
     def get_cursor_screen_coords(self) -> tuple[int, int]:
         """Trả về tọa độ (x, y) tuyệt đối của con trỏ trên màn hình."""
         editor = self.query_one("#editor", RegexTextArea)
-        row, col = editor.cursor_location
-        scroll_x, scroll_y = editor.scroll_offset
-        
-        # region chứa vị trí tuyệt đối của widget trên màn hình terminal
-        reg = editor.region
-        
-        # Lấy chiều rộng cột số dòng (gutter) - TextArea sử dụng _gutter_width
-        gutter = getattr(editor, "_gutter_width", 0)
-        
-        # Tọa độ x = lề trái editor + gutter + vị trí cột - độ cuộn ngang + 1 (border)
-        # Tọa độ y = lề trên editor + vị trí dòng - độ cuộn dọc + 1 (border)
-        x = int(reg.x + gutter + col - scroll_x + 1)
-        y = int(reg.y + row - scroll_y + 1)
-        
-        return x, y
+        # Sử dụng thuộc tính cursor_screen_offset của TextArea để lấy tọa độ chính xác
+        # kể cả khi có soft-wrap.
+        offset = editor.cursor_screen_offset
+        return offset.x, offset.y
 
     @on(LSPClient.Response)
     def on_lsp_response(self, event: LSPClient.Response):
