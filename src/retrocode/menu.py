@@ -130,6 +130,7 @@ class HamburgerMenu(ModalScreen):
         yield OptionList(
             "Refresh Folder",
             "Set root folder",
+            "Git",
             "Switch Local/SSH",
             "New Folder",
             "New File",
@@ -153,7 +154,7 @@ class HamburgerMenu(ModalScreen):
 
         if option == "Quit":
             self.app.exit()
-        elif option in ["Refresh Folder", "Set root folder", "New Folder", "New File", "Switch Local/SSH"]:
+        elif option in ["Refresh Folder", "Set root folder", "Git", "New Folder", "New File", "Switch Local/SSH"]:
             # Return selected action to the caller (App) and close menu
             self.dismiss(option)
 

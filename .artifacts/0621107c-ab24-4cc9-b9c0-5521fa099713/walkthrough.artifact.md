@@ -1,51 +1,41 @@
-# Walkthrough - Fixed LSP Menu Position with Soft-Wrap
+# Walkthrough - Basic Git Integration with HTTPS Credentials
 
-I have fixed the issue where the LSP completion menu was displayed at the wrong position when soft-wrap was enabled.
+I have implemented basic Git functionality in RetroCode, allowing you to manage repositories using HTTPS authentication (Username/Token).
 
 ## Changes Made
 
-### Editor Integration
+### Configuration and Utilities
 
-#### [app.py](file:///home/vp/Projects/retrocode/src/retrocode/app.py)
+- **`config.py`**: Added `GIT_CREDS_PATH` pointing to `~/.retrocode_git.json`.
+- **`git_utils.py`**: Added a credential manager to save/load JSON credentials and a URL injector to embed credentials into HTTPS Git URLs.
 
-I replaced the manual calculation of cursor screen coordinates with the built-in `cursor_screen_offset` property of the `TextArea` widget.
+### User Interface
 
-```python
-    def get_cursor_screen_coords(self) -> tuple[int, int]:
-        """Trả về tọa độ (x, y) tuyệt đối của con trỏ trên màn hình."""
-        editor = self.query_one("#editor", RegexTextArea)
-        # Sử dụng thuộc tính cursor_screen_offset của TextArea để lấy tọa độ chính xác
-        # kể cả khi có soft-wrap.
-        offset = editor.cursor_screen_offset
-        return offset.x, offset.y
-```
+- **`git_dialogs.py`**:
+    - Created `GitCredentialsDialog` for entering Username and Personal Access Token.
+    - Created `GitDialog` as the main menu for Git operations (Status, Init, Clone, Pull, Push).
+- **`menu.py`**: Added a "Git" entry to the main Hamburger Menu (F12).
 
-### LSP Menu Behavior Improvements
+### Application Logic
 
-#### [regextextarea.py](file:///home/vp/Projects/retrocode/src/retrocode/regextextarea.py)
+- **`app.py`**:
+    - Integrated the Git workflow: when "Git" is selected, the app checks for existing credentials. If missing, it prompts the user to enter them.
+    - Implemented `Status`, `Init`, `Clone`, `Pull`, and `Push` commands using `CommandFactory`.
+    - `Clone` specifically prompts for a URL and automatically injects the stored credentials to ensure a seamless HTTPS clone.
 
-1.  Modified `_on_key` to immediately hide the completion menu when the `Backspace` key is pressed.
-2.  Updated the debounced trigger logic to include the `Backspace` key, ensuring that suggestions are updated (re-triggered) after deletion.
+## How to Use
 
-```python
-    def _on_key(self, event: Key) -> None:
-        # ...
-        if menu.display:
-            # ...
-            elif event.key == "backspace":
-                menu.display = False # Hide immediately
+1.  Press **F12** to open the menu.
+2.  Select **Git**.
+3.  If it's your first time, enter your **GitHub Username** and **Personal Access Token**. These will be saved to `~/.retrocode_git.json`.
+4.  Choose a Git action:
+    - **Status**: View modified files in the current directory.
+    - **Init**: Initialize a new Git repository.
+    - **Clone**: Enter a repository URL to clone it into the current directory.
+    - **Pull / Push**: Update or upload changes to the remote repository.
 
-        # ...
-        # Trigger on alphanumeric or backspace
-        elif event.key == "backspace" or (len(event.key) == 1 and (event.key.isalnum() or event.key == "_")):
-            self._lsp_timer = self.set_timer(0.3, self._trigger_lsp)
-```
-
-## Verification Results
-
-### Manual Verification
-- The calculation now uses Textual's internal `WrappedDocument` logic, which correctly maps logical document coordinates to visual screen coordinates, taking into account line wrapping, gutter width, and scroll positions.
-- The menu placement logic in `on_lsp_response` now receives the correct absolute (x, y) coordinates, ensuring it clamps and flips correctly relative to the terminal window boundaries.
+> [!IMPORTANT]
+> The app uses the format `https://username:token@github.com/...` for authentication. Make sure your Token has the necessary scopes (repo, workflow, etc.) for the operations you intend to perform.
 
 > [!TIP]
-> Since this change uses the framework's built-in offset calculation, it is more robust against future changes in Textual's layout engine or custom styling (like changing gutter width).
+> You can update your credentials at any time by selecting **Update Credentials** from the Git menu.

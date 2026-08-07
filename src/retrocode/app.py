@@ -37,6 +37,8 @@ from retrocode.retrotoolbar import RetroToolbar
 from retrocode.components import RetroHeader
 from retrocode.utils import clear_editor, safe_copy, safe_paste
 from retrocode.menu import HamburgerMenu, InputDialog
+from retrocode.git_dialogs import GitDialog, GitCredentialsDialog
+from retrocode.git_utils import GitCredentialsManager, inject_git_creds
 from retrocode import config
 from retrocode.utils import log_to_file
 from retrocode.lsp_client import LSPClient
@@ -219,6 +221,8 @@ class RetroCode(App):
 
             if selected_option in ["New Folder", "New File"]:
                 await self.show_input_dialog(selected_option)
+            elif selected_option == "Git":
+                await self.handle_git_workflow()
             elif selected_option == "Switch Local/SSH":
                 self.notify("Switching...", title="RetroCode")
                 await self.handle_ssh_connection()
@@ -310,6 +314,65 @@ class RetroCode(App):
                 log_to_file(f"LSP Error: '{cmd}' -> {error_msg}")
 
         self.run_worker(lsp_worker, thread=True)
+
+    async def handle_git_workflow(self, force_creds=False) -> None:
+        """Manage Git credentials and show Git menu."""
+        creds = GitCredentialsManager.load_credentials()
+        
+        if not creds or force_creds:
+            result = await self.push_screen_wait(GitCredentialsDialog())
+            if result:
+                GitCredentialsManager.save_credentials(result["username"], result["token"])
+                creds = result
+            else:
+                return
+
+        action = await self.push_screen_wait(GitDialog())
+        if not action:
+            return
+
+        if action == "Update Credentials":
+            await self.handle_git_workflow(force_creds=True)
+            return
+
+        await self.handle_git_action(action, creds)
+
+    async def handle_git_action(self, action: str, creds: dict) -> None:
+        """Execute specific Git actions."""
+        target_dir = str(config.CURRENT_DIR)
+        username = creds["username"]
+        token = creds["token"]
+
+        if action == "Status":
+            self.execute_git_command("git status -s", target_dir)
+        elif action == "Init":
+            self.execute_git_command("git init", target_dir)
+            await self.refresh_and_restore_explorer()
+        elif action == "Clone":
+            url = await self.push_screen_wait(InputDialog("Git Repository URL"))
+            if url:
+                authed_url = inject_git_creds(url, username, token)
+                # Clone into a subfolder with same name as repo by default
+                self.execute_git_command(f"git clone {authed_url}", target_dir)
+                await self.refresh_and_restore_explorer()
+        elif action == "Pull":
+            # For Pull/Push, we might need to update the remote URL if it doesn't have creds
+            # Simple approach: just try pull, if it fails, user might need to set remote manually
+            # Advanced: git remote set-url origin <authed_url>
+            self.execute_git_command("git pull", target_dir)
+        elif action == "Push":
+            self.execute_git_command("git push", target_dir)
+
+    def execute_git_command(self, cmd: str, cwd: str):
+        """Run git command via CommandFactory."""
+        # Ensure we are in the right directory
+        full_cmd = f"cd {shlex.quote(cwd)} && {cmd}"
+        self.notify(f"Running: {cmd}", title="Git")
+        
+        def run():
+            CommandFactory.execute(full_cmd, self)
+            
+        self.run_worker(run, thread=True)
 
     def compose(self) -> ComposeResult:
         """Compose the application layout."""

@@ -26,3 +26,6 @@ REMOTE_CONNECTED = False
 
 # Log file path
 LOG_FILE = os.path.join(os.getcwd(), "log.txt")
+
+# Git credentials path
+GIT_CREDS_PATH = os.path.expanduser("~/.retrocode_git.json")

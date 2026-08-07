@@ -1,4 +1,8 @@
-- `[x]` Handle `backspace` in `RegexTextArea._on_key` to hide menu
-- `[x]` Update debounced LSP trigger to include `backspace`
-- `[x]` Verify behavior
-- `[x]` Update walkthrough
+- `[x]` Define `GIT_CREDS_PATH` in `config.py`
+- `[x]` Implement `GitCredentialsManager` and URL helpers in `git_utils.py`
+- `[x]` Create `GitCredentialsDialog` and `GitDialog` in `git_dialogs.py`
+- `[x]` Add "Git" option to `HamburgerMenu` in `menu.py`
+- `[x]` Implement Git logic in `app.py` (menu handling, commands, credential checking)
+- `[x]` Verify Git Status and Init functionality
+- `[x]` Verify Git Credentials persistence
+- `[x]` Verify Clone/Pull/Push logic (mocked or with dummy creds if needed)
