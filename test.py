@@ -1,6 +1,4 @@
 #test.py
-
-
 from textual.widget import Widget
 from textual.message import Message
 from textual.geometry import Size

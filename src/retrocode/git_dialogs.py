@@ -81,6 +81,8 @@ class GitDialog(ModalScreen):
                 "Status",
                 "Init",
                 "Clone",
+                "Add & Commit",
+                "Set Remote",
                 "Pull",
                 "Push",
                 "Update Credentials",

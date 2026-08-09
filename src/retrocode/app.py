@@ -355,6 +355,16 @@ class RetroCode(App):
                 # Clone into a subfolder with same name as repo by default
                 self.execute_git_command(f"git clone {authed_url}", target_dir)
                 await self.refresh_and_restore_explorer()
+        elif action == "Add & Commit":
+            msg = await self.push_screen_wait(InputDialog("Commit Message"))
+            if msg:
+                safe_msg = shlex.quote(msg)
+                self.execute_git_command(f"git add . && git commit -m {safe_msg}", target_dir)
+        elif action == "Set Remote":
+            url = await self.push_screen_wait(InputDialog("Remote URL (HTTPS)"))
+            if url:
+                authed_url = inject_git_creds(url, username, token)
+                self.execute_git_command(f"git remote add origin {authed_url} || git remote set-url origin {authed_url}", target_dir)
         elif action == "Pull":
             # For Pull/Push, we might need to update the remote URL if it doesn't have creds
             # Simple approach: just try pull, if it fails, user might need to set remote manually
