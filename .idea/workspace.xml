@@ -5,10 +5,6 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c51ae91b-3063-479e-b521-061fe4f43f93" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/.gitignore" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/pyProjectModel.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/retrocode.iml" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/src/retrocode/app.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/retrocode/app.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/retrocode/git_dialogs.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/retrocode/git_dialogs.py" afterDir="false" />
     </list>

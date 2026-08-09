@@ -360,6 +360,13 @@ class RetroCode(App):
             if msg:
                 safe_msg = shlex.quote(msg)
                 self.execute_git_command(f"git add . && git commit -m {safe_msg}", target_dir)
+        elif action == "Add, Commit & Push":
+            msg = await self.push_screen_wait(InputDialog("Commit Message (Full Sync)"))
+            if msg:
+                safe_msg = shlex.quote(msg)
+                self.execute_git_command(f"git add . && git commit -m {safe_msg} && git push", target_dir)
+        elif action == "Push (Only)":
+            self.execute_git_command("git push", target_dir)
         elif action == "Set Remote":
             url = await self.push_screen_wait(InputDialog("Remote URL (HTTPS)"))
             if url:

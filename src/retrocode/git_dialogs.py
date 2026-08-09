@@ -82,9 +82,10 @@ class GitDialog(ModalScreen):
                 "Init",
                 "Clone",
                 "Add & Commit",
+                "Add, Commit & Push",
+                "Push (Only)",
                 "Set Remote",
                 "Pull",
-                "Push",
                 "Update Credentials",
                 id="git_options"
             ),

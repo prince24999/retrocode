@@ -7,7 +7,6 @@ from textual.content import Content, ContentText
 from rich.cells import cell_len
 from typing_extensions import Self
 
-
 class SmallButton(Widget, can_focus=True):
     
     label: reactive[ContentText] = reactive[ContentText](Content.empty())
