@@ -103,9 +103,9 @@ TextArea > .text-area--selection {
     display: none;
     layer: dropdown;
     position: absolute;
-    width: 40;
+    width: 45;
     max-height: 10;
-    border: double green;
+    border: solid green;
     background: #000000 !important;
-    color: #EEEEEE;
+    color: #FFFFFF;
 }
