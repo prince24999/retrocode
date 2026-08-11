@@ -5,14 +5,11 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c51ae91b-3063-479e-b521-061fe4f43f93" name="Changes" comment="d">
-      <change afterPath="$PROJECT_DIR$/.artifacts/9bbc893c-7a9b-4988-bfda-c7dc46f32b11/implementation_plan.artifact.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.artifacts/9bbc893c-7a9b-4988-bfda-c7dc46f32b11/task.artifact.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.artifacts/9bbc893c-7a9b-4988-bfda-c7dc46f32b11/walkthrough.artifact.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/retrocode/ai_dialogs.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.artifacts/bbcb43c3-4c9e-4d12-ba4a-72751f5b9634/implementation_plan.artifact.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.artifacts/bbcb43c3-4c9e-4d12-ba4a-72751f5b9634/task.artifact.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.artifacts/bbcb43c3-4c9e-4d12-ba4a-72751f5b9634/walkthrough.artifact.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/retrocode/app.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/retrocode/app.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/retrocode/menu.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/retrocode/menu.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/retrocode/style.tcss" beforeDir="false" afterPath="$PROJECT_DIR$/src/retrocode/style.tcss" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />

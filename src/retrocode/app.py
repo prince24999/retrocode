@@ -15,7 +15,8 @@ from textual.binding import Binding
 from textual.events import MouseUp
 from textual.widgets import (
     DirectoryTree,
-    OptionList
+    OptionList,
+    Static
 )
 from textual.widgets.option_list import Option
 from textual.widgets.tree import TreeNode
@@ -429,6 +430,9 @@ class RetroCode(App):
                 setattr(c_editor, "action_retro_paste",
                         self.action_retro_paste)
                 yield c_editor
+
+                with Vertical(id="chat_panel"):
+                    yield Static("Gemini Chat Content", id="chat_placeholder")
             
             yield RetroToolbar(id="footer_toolbar")
 
@@ -920,59 +924,22 @@ class RetroCode(App):
         """Ctrl+F11 calls Dialog handler directly, bypassing dtree.watch_path()."""
         self.run_worker(self.handle_ssh_connection)
 
-    async def action_ask_ai(self) -> None:
-        """Call AI assistance using Gemini."""
-        config_path = os.path.join(os.path.dirname(__file__), "ai_config.json")
-        if not os.path.exists(config_path):
-            self.notify("AI not configured. Please go to Menu (F12) -> AI Config.", severity="error")
-            return
+    def action_ask_ai(self) -> None:
+        """Toggle Gemini Chat panel and resize layout."""
+        panel = self.query_one("#chat_panel")
+        explorer = self.query_one("#explorer_panel")
+        editor = self.query_one("#editor")
 
-        try:
-            with open(config_path, "r") as f:
-                ai_config = json.load(f)
-        except Exception as e:
-            self.notify(f"Failed to load AI config: {e}", severity="error")
-            return
-
-        api_key = ai_config.get("api_key")
-        model = ai_config.get("model")
-        if not api_key or not model:
-            self.notify("AI config missing API Key or Model.", severity="error")
-            return
-
-        editor = self.query_one("#editor", RegexTextArea)
-        prompt = editor.selected_text or editor.text
-        if not prompt.strip():
-            self.notify("Editor is empty!", severity="warning")
-            return
-
-        self.notify(f"Thinking ({model})...", title="RetroAI")
-
-        def call_gemini():
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-            payload = {
-                "contents": [{
-                    "parts": [{"text": prompt}]
-                }]
-            }
-            try:
-                data = json.dumps(payload).encode("utf-8")
-                req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
-                with urllib.request.urlopen(req) as response:
-                    res_data = json.loads(response.read().decode())
-                    return res_data["candidates"][0]["content"]["parts"][0]["text"]
-            except Exception as e:
-                return f"Error: {str(e)}"
-
-        response_text = await self.run_worker(call_gemini, thread=True).wait()
-        
-        if response_text.startswith("Error:"):
-            self.notify(response_text, severity="error", title="RetroAI")
+        if panel.display:
+            # Hiding Chat
+            panel.display = False
+            editor.focus()
         else:
-            # Insert response after selection or at cursor
-            editor.insert("\n\n/* AI Response */\n" + response_text + "\n")
-            editor.scroll_cursor_visible()
-            self.notify("AI response received", title="RetroAI")
+            # Showing Chat
+            explorer.display = False  # Hide tree as requested
+            panel.display = True
+            panel.border_title = "Gemini"
+            panel.focus()
 
     def action_save(self) -> None:
         """Save current file."""
@@ -1009,14 +976,9 @@ class RetroCode(App):
 
         if panel.display:
             panel.display = False
-            editor.styles.width = "100%"
-            editor.styles.margin_left = 0
             editor.focus()
         else:
             panel.display = True
-            editor.styles.width = "70%"
-            editor.styles.margin_left = None
-
             # CRITICAL: Find correct DirectoryTree widget INSIDE panel to focus
             try:
                 dtree = self.query_one("#directory_tree")

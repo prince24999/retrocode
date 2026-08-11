@@ -1,0 +1,4 @@
+- [x] Update `style.tcss` with `#chat_panel` styling
+- [x] Add `#chat_panel` to `RetroCode.compose` in `app.py`
+- [x] Implement layout toggle logic in `RetroCode.action_ask_ai`
+- [x] Verify F1 toggle behavior (layout and visibility)
