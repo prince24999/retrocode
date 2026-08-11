@@ -13,13 +13,13 @@ $retro-cyan: #55FFFF;
 $retro-green: green;
 
 /* Dialog Defaults */
-$dialog-bg: $retro-black;
-$dialog-border: solid $retro-grey;
+$dialog-bg: $surface;
+$dialog-border: round $retro-grey;
 $dialog-title-color: $retro-grey;
 $dialog-text-color: $retro-white;
 
 /* Input Defaults */
-$input-bg: $retro-black;
+$input-bg: $surface;
 $input-border: solid $retro-white;
 $input-text-color: $retro-white;
 
@@ -53,7 +53,7 @@ Screen {
 Tree {
     height: 90%;
     color: $retro-white;
-    border: round #AAAAAA;
+    border: round $retro-grey;
     border-title-align: left;
     border-title-color: $retro-white;
 }
@@ -61,12 +61,12 @@ Tree {
 /* Tree interaction states */
 Tree > .tree--hover {
     background: $retro-yellow !important;
-    color: #0000aa !important;
+    color: $retro-blue !important;
 }
 
 Tree > .tree--selection,
 Tree > .tree--highlight {
-    background: #FFFF00 !important;
+    background: $retro-yellow !important;
     color: $retro-black !important;
 }
 
@@ -88,7 +88,7 @@ Tree.env-ssh {
     height: 1fr;
     layer: base;
     border: none;
-    border: round #AAAAAA;
+    border: round $retro-grey;
 }
 
 TextArea {
@@ -136,8 +136,8 @@ TextArea > .text-area--selection {
     position: absolute;
     width: 45;
     max-height: 10;
-    border: solid $retro-green;
-    background: $retro-black !important;
+    border: solid $retro-grey;
+    background: $surface !important;
     color: $retro-white;
 }
 
@@ -156,8 +156,15 @@ SmallButton {
     border: none;
     background: $retro-green;
     color: $retro-black;
-    margin-bottom: 1;
-    margin-top: 1;
+}
+
+/* Margin for standalone buttons, but not inside Horizontal rows */
+SmallButton {
+    margin: 1 0;
+}
+
+Horizontal > SmallButton {
+    margin: 0;
 }
 
 SmallButton:disabled {
@@ -218,20 +225,33 @@ GitCredentialsDialog {
 GitCredentialsDialog > Vertical {
     width: 50;
     height: auto;
+    max-height: 30;
     border: $dialog-border;
     background: $dialog-bg;
     padding: 1 2;
-}
-GitCredentialsDialog .title {
-    text-align: center;
-    text-style: bold;
-    margin-bottom: 1;
-    color: $dialog-title-color;
+    border-title-align: left;
+    border-title-color: $dialog-title-color;
 }
 GitCredentialsDialog Input {
     margin-bottom: 1;
     border: $input-border;
     background: $input-bg;
+}
+
+/* Container for side-by-side buttons in dialogs */
+.dialog-buttons {
+    height: 3;
+    width: 100%;
+    align: center middle;
+    margin-top: 1;
+}
+
+GitCredentialsDialog #save {
+    width: 1fr;
+}
+GitCredentialsDialog #cancel {
+    width: 1fr;
+    margin-left: 1;
 }
 
 /* Git Main Dialog */
@@ -241,13 +261,17 @@ GitDialog {
 GitDialog > Vertical {
     width: 40;
     height: auto;
+    max-height: 35;
     border: $dialog-border;
     background: $dialog-bg;
     padding: 1;
+    border-title-align: left;
+    border-title-color: $dialog-title-color;
 }
 GitDialog OptionList {
     background: $dialog-bg;
     border: none;
+    height: 12;
 }
 
 /* Input Dialog (New File/Folder) */
@@ -257,16 +281,13 @@ InputDialog {
 
 InputDialog > Vertical {
     width: 50;
-    height: 11;
-    border: solid $retro-green;
+    height: auto;
+    max-height: 20;
+    border: round $retro-grey;
     background: $surface;
     padding: 1 2;
-}
-
-InputDialog #dialog_title {
-    text-align: center;
-    text-style: bold;
-    margin-bottom: 1;
+    border-title-align: left;
+    border-title-color: $retro-grey;
 }
 
 InputDialog #name_input {
@@ -274,12 +295,11 @@ InputDialog #name_input {
 }
 
 InputDialog #ok_btn {
-    width: 50%;
+    width: 1fr;
     height: auto;
-    margin: 0;
 }
 InputDialog #cancel_btn {
-    width: 50%;
+    width: 1fr;
     height: auto;
     margin-left: 1;
 }
@@ -291,19 +311,15 @@ SSHDialog {
 
 SSHDialog > Vertical {
     width: 40;
-    height: 20;
+    height: auto;
+    max-height: 18;
     border: $dialog-border;
     background: $dialog-bg;
     color: $dialog-text-color;
     padding: 1 2;
     align: center middle;
-}
-
-SSHDialog .title {
-    text-align: center;
-    text-style: bold;
-    margin-bottom: 1;
-    color: $dialog-title-color;
+    border-title-align: left;
+    border-title-color: $dialog-title-color;
 }
 
 SSHDialog Input {
@@ -311,6 +327,14 @@ SSHDialog Input {
     border: $input-border;
     background: $input-bg;
     color: $input-text-color;
+}
+
+SSHDialog #connect {
+    width: 1fr;
+}
+SSHDialog #cancel {
+    width: 1fr;
+    margin-left: 1;
 }
 
 SSHDialog .half {
@@ -323,18 +347,33 @@ SSHDialog .actions-row {
     margin-top: 1;
 }
 
-SSHDialog Button {
-    background: $btn-bg;
-    color: $btn-text;
-    border: heavy $btn-bg;
-    text-style: bold;
-    padding: 0 1;
-    height: 3;
-    margin: 0 1;
+/* Folder Selection Dialog */
+FolderDialog {
+    align: center middle;
+}
+FolderDialog > Vertical {
+    width: 60;
+    height: 25;
+    border: $dialog-border;
+    background: $dialog-bg;
+    padding: 1 2;
+    border-title-align: left;
+    border-title-color: $dialog-title-color;
+}
+FolderDialog .ssh_status {
+    margin-bottom: 1;
+    color: $retro-cyan;
+}
+FolderDialog ListView {
+    background: $retro-black;
+    border: solid $retro-grey;
 }
 
-SSHDialog Button:hover, SSHDialog Button:focus {
-    background: $btn-hover-bg;
-    color: $btn-text;
-    border: heavy $btn-hover-bg;
+/* Hamburger Menu (Border color only) */
+#main_menu {
+    border: round $retro-grey;
+}
+
+#main_menu:focus {
+    border: round $retro-grey;
 }

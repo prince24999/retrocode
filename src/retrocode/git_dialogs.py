@@ -8,17 +8,15 @@ class GitCredentialsDialog(ModalScreen):
     """Dialog to input Git HTTPS credentials."""
 
     def compose(self) -> ComposeResult:
-        yield Vertical(
-            Static("Git HTTPS Credentials", classes="title"),
-            Static("Username:"),
-            Input(placeholder="e.g. github_user", id="username"),
-            Static("Token / Password:"),
-            Input(placeholder="Personal Access Token", password=True, id="token"),
-            Horizontal(
-                SmallButton("Save", id="save", variant="primary"),
-                SmallButton("Cancel", id="cancel"),
-            )
-        )
+        with Vertical() as v:
+            v.border_title = "Git HTTPS Credentials"
+            yield Static("Username:")
+            yield Input(placeholder="Github User", id="username")
+            yield Static("Token / Password:")
+            yield Input(placeholder="Personal Access Token", password=True, id="token")
+            with Horizontal(classes="dialog-buttons"):
+                yield SmallButton("Save", id="save", variant="primary")
+                yield SmallButton("Cancel", id="cancel")
 
     def on_small_button_pressed(self, event: SmallButton.Pressed) -> None:
         if event.button.id == "save":
@@ -31,13 +29,19 @@ class GitCredentialsDialog(ModalScreen):
         else:
             self.dismiss(None)
 
+    BINDINGS = [("escape", "dismiss_dialog", "Close")]
+
+    def action_dismiss_dialog(self) -> None:
+        """Close dialog when ESC is pressed."""
+        self.dismiss(None)
+
 class GitDialog(ModalScreen):
     """Main Git menu dialog."""
 
     def compose(self) -> ComposeResult:
-        yield Vertical(
-            Static("Git Menu", classes="title"),
-            OptionList(
+        with Vertical() as v:
+            v.border_title = "Git Menu"
+            yield OptionList(
                 "Status",
                 "Init",
                 "Clone",
@@ -48,12 +52,17 @@ class GitDialog(ModalScreen):
                 "Pull",
                 "Update Credentials",
                 id="git_options"
-            ),
-            SmallButton("Close", id="close")
-        )
+            )
+            yield SmallButton("Close", id="close")
 
     def on_option_list_option_selected(self, event: OptionList.OptionSelected) -> None:
         self.dismiss(event.option.prompt)
 
     def on_small_button_pressed(self, event: SmallButton.Pressed) -> None:
+        self.dismiss(None)
+
+    BINDINGS = [("escape", "dismiss_dialog", "Close")]
+
+    def action_dismiss_dialog(self) -> None:
+        """Close dialog when ESC is pressed."""
         self.dismiss(None)

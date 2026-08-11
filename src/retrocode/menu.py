@@ -1,6 +1,6 @@
 # src/retrocode/menu.py
 from textual.screen import ModalScreen
-from textual.widgets import OptionList, Input, Static
+from textual.widgets import OptionList, Input
 from textual.containers import Vertical, Horizontal
 from textual.app import ComposeResult
 from textual.events import Click
@@ -16,13 +16,12 @@ class InputDialog(ModalScreen):
         self.title = title
 
     def compose(self) -> ComposeResult:
-        with Vertical():
-            yield Static(self.title, id="dialog_title")
+        with Vertical() as v:
+            v.border_title = self.title
             yield Input(id="name_input")
-            yield Horizontal(
-                SmallButton("OK", variant="primary", id="ok_btn"),
-                SmallButton("Cancel", variant="default", id="cancel_btn"),
-            )
+            with Horizontal(classes="dialog-buttons"):
+                yield SmallButton("OK", variant="primary", id="ok_btn")
+                yield SmallButton("Cancel", variant="default", id="cancel_btn")
 
     # 1. Bindings to catch ESC key
     BINDINGS = [
@@ -101,6 +100,12 @@ class HamburgerMenu(ModalScreen):
             "Quit",
             id="main_menu",
         )
+
+    def on_mount(self) -> None:
+        """Set title and clear selection on mount."""
+        menu = self.query_one("#main_menu", OptionList)
+        menu.border_title = "Main Menu"
+        menu.highlighted = None
 
     # 1. Specific bindings for Menu to catch F12 and ESC
     BINDINGS = [

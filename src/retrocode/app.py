@@ -224,7 +224,7 @@ class RetroCode(App):
             elif selected_option == "Git":
                 await self.handle_git_workflow()
             elif selected_option == "Switch Local/SSH":
-                self.notify("Switching...", title="RetroCode")
+                #self.notify("Switching...", title="RetroCode")
                 await self.handle_ssh_connection()
             elif selected_option == "Refresh Folder":
                 await self.refresh_and_restore_explorer()
@@ -617,6 +617,7 @@ class RetroCode(App):
             editor = self.query_one("#editor", RegexTextArea)
             editor.language = language
             editor.load_text(content)
+            editor.focus()
             
             # Set editor title to filename
             if config.REMOTE_CONNECTED:

@@ -5,16 +5,13 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c51ae91b-3063-479e-b521-061fe4f43f93" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/src/retrocode/.artifacts/5d456323-dcbc-42bf-b685-ce8c9606e4bb/implementation_plan.artifact.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/retrocode/.artifacts/5d456323-dcbc-42bf-b685-ce8c9606e4bb/task.artifact.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/retrocode/.artifacts/5d456323-dcbc-42bf-b685-ce8c9606e4bb/walkthrough.artifact.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/rcode.sh" beforeDir="false" afterPath="$PROJECT_DIR$/rcode.sh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/retrocode/.artifacts/5d456323-dcbc-42bf-b685-ce8c9606e4bb/implementation_plan.artifact.md" beforeDir="false" afterPath="$PROJECT_DIR$/src/retrocode/.artifacts/5d456323-dcbc-42bf-b685-ce8c9606e4bb/implementation_plan.artifact.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/retrocode/.artifacts/5d456323-dcbc-42bf-b685-ce8c9606e4bb/task.artifact.md" beforeDir="false" afterPath="$PROJECT_DIR$/src/retrocode/.artifacts/5d456323-dcbc-42bf-b685-ce8c9606e4bb/task.artifact.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/retrocode/.artifacts/5d456323-dcbc-42bf-b685-ce8c9606e4bb/walkthrough.artifact.md" beforeDir="false" afterPath="$PROJECT_DIR$/src/retrocode/.artifacts/5d456323-dcbc-42bf-b685-ce8c9606e4bb/walkthrough.artifact.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/retrocode/app.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/retrocode/app.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/retrocode/git_dialogs.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/retrocode/git_dialogs.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/retrocode/menu.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/retrocode/menu.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/retrocode/retrotoolbar.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/retrocode/retrotoolbar.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/retrocode/small_button.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/retrocode/small_button.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/retrocode/ssh_dialogs.py" beforeDir="false" afterPath="$PROJECT_DIR$/src/retrocode/ssh_dialogs.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/retrocode/style.tcss" beforeDir="false" afterPath="$PROJECT_DIR$/src/retrocode/style.tcss" afterDir="false" />
     </list>
@@ -63,7 +60,7 @@
     "SHELLCHECK.PATH": "I do mind",
     "cf.first.check.clang-format": "false",
     "cidr.known.project.marker": "true",
-    "git-widget-placeholder": "main",
+    "git-widget-placeholder": "test",
     "ignore.virus.scanning.warn.message": "true",
     "kotlin-language-version-configured": "true",
     "last_opened_file_path": "//wsl.localhost/Ubuntu/home/vp/retrocode",

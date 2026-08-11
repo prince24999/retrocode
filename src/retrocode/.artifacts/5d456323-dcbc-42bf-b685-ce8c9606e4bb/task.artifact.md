@@ -1,7 +1,3 @@
-- [x] Move CSS from `SmallButton` to `style.tcss`
-- [x] Move CSS from `RetroToolbar` to `style.tcss`
-- [x] Move CSS from dialogs to `style.tcss`
-- [x] Refactor `style.tcss` with centralized variables
-- [x] Remove placeholder from `InputDialog` in `menu.py`
-- [x] Handle default Git commit message in `app.py`
-- [x] Verify changes
+- [x] Revert `HamburgerMenu` in `menu.py`
+- [x] Revert `HamburgerMenu` styles in `style.tcss`
+- [x] Verify stability

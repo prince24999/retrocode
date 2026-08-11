@@ -18,19 +18,18 @@ class SSHDialog(ModalScreen):
 
     def compose(self) -> ComposeResult:
         """Compose the SSH dialog."""
-        yield Vertical(
-            Static("SSH Connection", classes="title"),
-            SmallButton("Disconnect Current", id="disconnect"),  
-            Input(placeholder="Host", value="m.tail8b0403.ts.net", id="host"),
+        with Vertical() as v:
+            v.border_title = "SSH Connection"
+            yield SmallButton("Disconnect Current", id="disconnect")
+            yield Input(placeholder="Host", value="", id="host")
             
-            Horizontal(
-                Input(placeholder="User", value="vp", id="user", classes="half"),
-                Input(placeholder="Password", password=True, value="0236", id="password", classes="half"),
-                classes="row"
-            ),      
-            SmallButton("Connect", id="connect"),
-            SmallButton("Cancel", id="cancel"),
-        )
+            with Horizontal(classes="row"):
+                yield Input(placeholder="User", value="", id="user", classes="half")
+                yield Input(placeholder="Password", password=True, value="", id="password", classes="half")
+
+            with Horizontal(classes="dialog-buttons"):
+                yield SmallButton("Connect", id="connect")
+                yield SmallButton("Cancel", id="cancel")
 
     def on_small_button_pressed(self, event: SmallButton.Pressed) -> None:
         """Handle SmallButton press events."""
@@ -66,29 +65,21 @@ class FolderDialog(ModalScreen):
 
     def compose(self) -> ComposeResult:
         """Compose the folder selection dialog."""
-        yield Vertical(
-            Container(
-                Static(
-                    f"SSH Status: {'Connected' if getattr(self.app, 'remote_connected', False) else 'Disconnected'}",
-                    classes="ssh_status",
-                ),
-                Static("Select Project Folder", classes="title"),
-            ),
-            Container(
-                (
-                    ListView(
-                        *[ListItem(Static(f)) for f in self.folders], id="folder_list"
-                    )
-                    if self.folders
-                    else Static("No project folders found in the current directory.")
-                ),
-                classes="list_container",
-            ),
-            Horizontal(
-                Button("Select Folder", id="select", disabled=not self.folders),
-                Button("Cancel", id="cancel"),
-            ),
-        )
+        with Vertical() as v:
+            v.border_title = "Select Project Folder"
+            yield Static(
+                f"SSH Status: {'Connected' if getattr(self.app, 'remote_connected', False) else 'Disconnected'}",
+                classes="ssh_status",
+            )
+            with Container(classes="list_container"):
+                if self.folders:
+                    yield ListView(*[ListItem(Static(f)) for f in self.folders], id="folder_list")
+                else:
+                    yield Static("No project folders found in the current directory.")
+            
+            with Horizontal():
+                yield Button("Select Folder", id="select", disabled=not self.folders)
+                yield Button("Cancel", id="cancel")
 
     def on_mount(self) -> None:
         """Handle mount event."""
@@ -104,3 +95,9 @@ class FolderDialog(ModalScreen):
                 self.dismiss(folder_name)
         else:
             self.dismiss(None)
+
+    BINDINGS = [("escape", "dismiss_dialog", "Close")]
+
+    def action_dismiss_dialog(self) -> None:
+        """Close dialog when ESC is pressed."""
+        self.dismiss(None)

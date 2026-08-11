@@ -1,34 +1,21 @@
-# Styled Dialogs with Rounded Borders and Cut-through Titles
+# Revert Hamburger Menu Changes
 
-This plan aims to unify the dialog style with the `Tree` explorer, using rounded borders and titles that "cut" through the top border.
+This plan reverts the changes made specifically to the `HamburgerMenu` in `menu.py` and `style.tcss` to restore stability, while keeping other dialog improvements intact.
 
 ## Proposed Changes
 
 ### [retrocode]
 
-#### [MODIFY] [style.tcss](file:///wsl.localhost/Ubuntu/home/vp/retrocode/src/retrocode/style.tcss)
-- Update `$dialog-border` to use `round` instead of `solid`.
-- Add global `border-title` styling for Dialog containers:
-    - `border-title-align: left;`
-    - `border-title-color: $dialog-title-color;`
-    - `border-title-background: $dialog-bg;`
-- Remove explicit `.title` or `#dialog_title` styles as they will be replaced by border titles.
-
-#### [MODIFY] [git_dialogs.py](file:///wsl.localhost/Ubuntu/home/vp/retrocode/src/retrocode/git_dialogs.py)
-- **GitCredentialsDialog**: Remove `Static` title and set `border_title="Git HTTPS Credentials"` on the `Vertical` container.
-- **GitDialog**: Remove `Static` title and set `border_title="Git Menu"` on the `Vertical` container.
-
 #### [MODIFY] [menu.py](file:///wsl.localhost/Ubuntu/home/vp/retrocode/src/retrocode/menu.py)
-- **InputDialog**: Remove `Static` title and set `border_title=self.title` on the `Vertical` container.
+- Revert `HamburgerMenu.compose` to yield `OptionList` directly without the `Vertical` wrapper or `border_title`.
+- Remove the `on_mount` method that was added as a workaround.
 
-#### [MODIFY] [ssh_dialogs.py](file:///wsl.localhost/Ubuntu/home/vp/retrocode/src/retrocode/ssh_dialogs.py)
-- **SSHDialog**: Remove `Static` title and set `border_title="SSH Connection"` on the `Vertical` container.
-- **FolderDialog**: (Optional but recommended) Refactor to use `border_title` for consistency.
+#### [MODIFY] [style.tcss](file:///wsl.localhost/Ubuntu/home/vp/retrocode/src/retrocode/style.tcss)
+- Remove the `/* Hamburger Menu */` CSS section and all its rules.
 
 ## Verification Plan
 
 ### Manual Verification
-- Open each dialog and verify that:
-    1. The corners are rounded (`round` style).
-    2. The title appears on the top border line, aligned to the left.
-    3. The internal layout remains correctly aligned.
+- Press `F12` to open the menu. It should open in its original "full-screen list" style.
+- Select an item (e.g., "Git" or "Switch Local/SSH"). It should no longer throw a `ScreenStackError`.
+- Verify other dialogs (Git, SSH, Input) still have their new rounded borders and titles.

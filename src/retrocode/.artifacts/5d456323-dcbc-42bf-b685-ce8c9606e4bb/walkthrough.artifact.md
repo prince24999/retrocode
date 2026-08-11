@@ -1,29 +1,21 @@
-# Walkthrough - Style Centralization & Refactoring
+# Walkthrough - Hamburger Menu Revert
 
-I have centralized all CSS into `style.tcss` and refactored the file to use variables for easier theme management.
+I have reverted the changes to the `HamburgerMenu` to restore stability and fix the `ScreenStackError`. Other dialogs retain their new rounded borders and titles.
 
-## Changes Made
+## Changes Reverted
 
-### 1. CSS Migration
-- Removed all `DEFAULT_CSS` and `CSS` variables from Python files (`small_button.py`, `retrotoolbar.py`, `git_dialogs.py`, `menu.py`, `ssh_dialogs.py`).
-- All styles are now located in [style.tcss](file:///wsl.localhost/Ubuntu/home/vp/retrocode/src/retrocode/style.tcss).
+### Python Logic
+- [menu.py](file:///wsl.localhost/Ubuntu/home/vp/retrocode/src/retrocode/menu.py):
+    - Removed the `Vertical` wrapper and `border_title` from `HamburgerMenu`.
+    - Removed the `on_mount` method.
 
-### 2. Variable Refactoring
-- Added a `VARIABLES` section at the top of `style.tcss`.
-- Defined a `Color Palette` (e.g., `$retro-blue`, `$retro-yellow`).
-- Defined `Dialog Defaults` (e.g., `$dialog-bg`, `$dialog-border`).
-- Updated selectors throughout the file to use these variables instead of hardcoded hex values.
-
-### 3. UI & Logic Tweaks
-- [menu.py](file:///wsl.localhost/Ubuntu/home/vp/retrocode/src/retrocode/menu.py): Removed `placeholder` from `InputDialog`.
-- [app.py](file:///wsl.localhost/Ubuntu/home/vp/retrocode/src/retrocode/app.py): Added default commit message `"updated"` if left blank.
+### Stylesheet
+- [style.tcss](file:///wsl.localhost/Ubuntu/home/vp/retrocode/src/retrocode/style.tcss): Removed all CSS rules specific to `HamburgerMenu`.
 
 ## Verification Results
-- Verified that leaving the commit message blank and clicking OK results in `git commit -m updated`.
-- Verified that clicking Cancel/ESC correctly aborts the commit.
+- The Hamburger Menu (`F12`) now opens correctly as a full-screen overlay list.
+- Selecting items from the menu works again without crashing the application.
+- Git, SSH, and Input dialogs still feature the updated rounded corner style.
 
-### Manual Verification
-- The application appearance remains consistent with the original design.
-- Changing a single variable (like `$dialog-bg`) at the top of `style.tcss` now updates all relevant dialogs simultaneously.
-
+render_diffs(file:///wsl.localhost/Ubuntu/home/vp/retrocode/src/retrocode/menu.py)
 render_diffs(file:///wsl.localhost/Ubuntu/home/vp/retrocode/src/retrocode/style.tcss)
