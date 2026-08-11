@@ -3,6 +3,8 @@
 import asyncio
 import sys
 import os
+import json
+import urllib.request
 import posixpath
 import shutil
 import shlex
@@ -37,6 +39,7 @@ from retrocode.retrotoolbar import RetroToolbar
 from retrocode.components import RetroHeader
 from retrocode.utils import clear_editor, safe_copy, safe_paste
 from retrocode.menu import HamburgerMenu, InputDialog
+from retrocode.ai_dialogs import AIConfigDialog
 from retrocode.git_dialogs import GitDialog, GitCredentialsDialog
 from retrocode.git_utils import GitCredentialsManager, inject_git_creds
 from retrocode import config
@@ -228,6 +231,8 @@ class RetroCode(App):
                 await self.handle_ssh_connection()
             elif selected_option == "Refresh Folder":
                 await self.refresh_and_restore_explorer()
+            elif selected_option == "AI Config":
+                await self.push_screen_wait(AIConfigDialog())
             elif selected_option == "Set root folder":
                 await self.action_set_root_folder()
 
@@ -915,9 +920,59 @@ class RetroCode(App):
         """Ctrl+F11 calls Dialog handler directly, bypassing dtree.watch_path()."""
         self.run_worker(self.handle_ssh_connection)
 
-    def action_ask_ai(self) -> None:
-        """Call AI assistance (not implemented)."""
-        self.notify("Calling Gemini...", title="RetroAI")
+    async def action_ask_ai(self) -> None:
+        """Call AI assistance using Gemini."""
+        config_path = os.path.join(os.path.dirname(__file__), "ai_config.json")
+        if not os.path.exists(config_path):
+            self.notify("AI not configured. Please go to Menu (F12) -> AI Config.", severity="error")
+            return
+
+        try:
+            with open(config_path, "r") as f:
+                ai_config = json.load(f)
+        except Exception as e:
+            self.notify(f"Failed to load AI config: {e}", severity="error")
+            return
+
+        api_key = ai_config.get("api_key")
+        model = ai_config.get("model")
+        if not api_key or not model:
+            self.notify("AI config missing API Key or Model.", severity="error")
+            return
+
+        editor = self.query_one("#editor", RegexTextArea)
+        prompt = editor.selected_text or editor.text
+        if not prompt.strip():
+            self.notify("Editor is empty!", severity="warning")
+            return
+
+        self.notify(f"Thinking ({model})...", title="RetroAI")
+
+        def call_gemini():
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+            payload = {
+                "contents": [{
+                    "parts": [{"text": prompt}]
+                }]
+            }
+            try:
+                data = json.dumps(payload).encode("utf-8")
+                req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
+                with urllib.request.urlopen(req) as response:
+                    res_data = json.loads(response.read().decode())
+                    return res_data["candidates"][0]["content"]["parts"][0]["text"]
+            except Exception as e:
+                return f"Error: {str(e)}"
+
+        response_text = await self.run_worker(call_gemini, thread=True).wait()
+        
+        if response_text.startswith("Error:"):
+            self.notify(response_text, severity="error", title="RetroAI")
+        else:
+            # Insert response after selection or at cursor
+            editor.insert("\n\n/* AI Response */\n" + response_text + "\n")
+            editor.scroll_cursor_visible()
+            self.notify("AI response received", title="RetroAI")
 
     def action_save(self) -> None:
         """Save current file."""

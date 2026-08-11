@@ -60,3 +60,5 @@ Thumbs.db
 debug/
 logs/
 *.txt
+ai_config.json
+

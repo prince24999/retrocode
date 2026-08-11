@@ -369,6 +369,27 @@ FolderDialog ListView {
     border: solid $retro-grey;
 }
 
+/* AI Configuration Dialog */
+AIConfigDialog {
+    align: center middle;
+}
+AIConfigDialog > Vertical {
+    width: 50;
+    height: auto;
+    max-height: 35;
+    border: $dialog-border;
+    background: $dialog-bg;
+    padding: 1 2;
+    border-title-align: left;
+    border-title-color: $dialog-title-color;
+}
+AIConfigDialog OptionList {
+    background: $retro-black;
+    border: solid $retro-grey;
+    height: 10;
+    margin: 1 0;
+}
+
 /* Hamburger Menu (Border color only) */
 #main_menu {
     border: round $retro-grey;
