@@ -6,6 +6,7 @@
 $retro-blue: #0000AA;
 $retro-red: #450000;
 $retro-grey: #CCCCCC;
+$retro-darkgrey: #333333;
 $retro-yellow: yellow;
 $retro-black: #000000;
 $retro-white: #FFFFFF;
@@ -38,6 +39,11 @@ Screen {
 
 #main_layout {
     layer: base;
+    height: 100%;
+}
+
+#center_layout {
+    height: 1fr;
 }
 
 /* ==========================================
@@ -406,11 +412,45 @@ AIConfigDialog OptionList {
     background: $retro-blue;
     color: $retro-white;
     border: round $retro-grey;
-    padding: 1;
     layer: base;
 }
 
-#chat_panel Static {
+#chat_viewer {
+    height: 1fr;
+    background: $retro-blue;
+    color: $retro-white;
+    border: none;
+    padding: 1;
+    scrollbar-gutter: stable;
+    overflow-y: auto;
+}
+
+#chat_input_area {
+    height: auto;
+    background: $retro-blue !important;
+    border-top: solid $retro-grey;
+}
+
+#chat_input {
+    height: 5;
+    background: $retro-blue;
+    color: $retro-white;
+    border: none;
+}
+
+#chat_send {
     width: 100%;
-    content-align: center middle;
+    height: 1;
+    background: $retro-green;
+    color: $retro-black;
+    margin: 0;
+}
+
+#chat_input > .text-area--cursor-line {
+    background: transparent !important;
+}
+
+#chat_input .text-area--cursor {
+    background: $retro-white;
+    color: $retro-black;
 }

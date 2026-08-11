@@ -16,7 +16,8 @@ from textual.events import MouseUp
 from textual.widgets import (
     DirectoryTree,
     OptionList,
-    Static
+    Markdown,
+    TextArea
 )
 from textual.widgets.option_list import Option
 from textual.widgets.tree import TreeNode
@@ -179,6 +180,24 @@ class RetroDirectoryTree(DirectoryTree):
 
         # Call Textual's official reload to trigger directory scanning Worker
         self.reload()
+
+class ChatInput(TextArea):
+    """Custom TextArea for Chat input that handles Enter to send."""
+    
+    def on_key(self, event) -> None:
+        """Handle key events for Enter."""
+        # Detect plain Enter vs Shift+Enter
+        # In most modern terminals, Shift+Enter is sent as a different sequence.
+        # If it's just 'enter', we send. If it's something else, we let TextArea handle it.
+        if event.key == "enter":
+            self.app.run_worker(self.app.handle_chat_send())
+            event.prevent_default()
+            event.stop()
+        elif event.key == "shift+enter":
+            # Explicitly allow shift+enter to insert a newline
+            self.action_insert_line_break()
+            event.prevent_default()
+            event.stop()
 
 class RetroCode(App):
     """Main RetroCode application."""
@@ -405,7 +424,7 @@ class RetroCode(App):
         with Vertical(id="main_layout"):
             yield RetroHeader(show_clock=True)
             yield RetroToolbar()
-            with Horizontal():
+            with Horizontal(id="center_layout"):
                 with Vertical(id="explorer_panel"):
                     dtree = RetroDirectoryTree(config.BASE_DIR, id="directory_tree")
                     dtree.styles.height = "1fr"
@@ -432,7 +451,10 @@ class RetroCode(App):
                 yield c_editor
 
                 with Vertical(id="chat_panel"):
-                    yield Static("Gemini Chat Content", id="chat_placeholder")
+                    yield Markdown("Gemini is ready. Type your question below.", id="chat_viewer")
+                    with Vertical(id="chat_input_area"):
+                        yield ChatInput(id="chat_input", show_line_numbers=False)
+                        yield SmallButton("Send", id="chat_send")
             
             yield RetroToolbar(id="footer_toolbar")
 
@@ -453,6 +475,7 @@ class RetroCode(App):
         self.lsp_client = LSPClient(app=self)
         self._last_completion_items = []
         self.last_lsp_request_id = -1
+        self.chat_history = []
 
     def on_ready(self) -> None:
         """Handle ready event."""
@@ -939,7 +962,102 @@ class RetroCode(App):
             explorer.display = False  # Hide tree as requested
             panel.display = True
             panel.border_title = "Gemini"
-            panel.focus()
+            self.query_one("#chat_input").focus()
+
+    async def handle_chat_send(self) -> None:
+        """Process chat input and fetch Gemini response with streaming."""
+        input_area = self.query_one("#chat_input", TextArea)
+        prompt = input_area.text.strip()
+
+        if not prompt:
+            self.notify("Please enter a question!", severity="warning")
+            return
+
+        config_path = os.path.join(os.path.dirname(__file__), "ai_config.json")
+        if not os.path.exists(config_path):
+            self.notify("AI config missing!", severity="error")
+            return
+
+        try:
+            with open(config_path, "r") as f:
+                ai_config = json.load(f)
+        except Exception as e:
+            self.notify(f"Load config error: {e}", severity="error")
+            return
+
+        api_key = ai_config.get("api_key")
+        model = ai_config.get("model")
+        if not api_key or not model:
+            self.notify("Invalid AI config!", severity="error")
+            return
+
+        # Add user message to history
+        self.chat_history.append({"role": "user", "text": prompt})
+        
+        # Add "thinking" AI message slot
+        self.chat_history.append({"role": "ai", "text": "*Gemini thinking ...*" })
+        await self._update_chat_viewer()
+        
+        input_area.text = "" # Clear input
+
+        def do_stream_call():
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:streamGenerateContent?alt=sse&key={api_key}"
+            payload = {
+                "contents": [{
+                    "parts": [{"text": prompt}]
+                }]
+            }
+            try:
+                data = json.dumps(payload).encode("utf-8")
+                req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
+                with urllib.request.urlopen(req) as response:
+                    for line in response:
+                        decoded = line.decode("utf-8").strip()
+                        if not decoded.startswith("data: "):
+                            continue
+                        
+                        chunk_json = decoded[6:]
+                        try:
+                            chunk = json.loads(chunk_json)
+                            if "candidates" in chunk:
+                                text = chunk["candidates"][0]["content"]["parts"][0].get("text", "")
+                                if text:
+                                    self.call_from_thread(self._append_chat_chunk, text)
+                        except json.JSONDecodeError:
+                            continue
+            except Exception as e:
+                self.call_from_thread(self.notify, f"Stream error: {str(e)}", severity="error")
+            finally:
+                # Automatically refocus input when stream ends
+                self.call_from_thread(self.query_one("#chat_input").focus)
+
+        self.run_worker(do_stream_call, thread=True)
+
+    def _append_chat_chunk(self, text: str) -> None:
+        """Appends text chunk to the latest AI message and refreshes UI."""
+        if self.chat_history and self.chat_history[-1]["role"] == "ai":
+            # If it's the first real chunk, clear the "thinking" placeholder
+            if self.chat_history[-1]["text"] == "*Gemini thinking ...*":
+                self.chat_history[-1]["text"] = ""
+                
+            self.chat_history[-1]["text"] += text
+            # Schedule async update from this sync method
+            self.run_worker(self._update_chat_viewer())
+
+    async def _update_chat_viewer(self):
+        """Update the Markdown viewer with the full chat history."""
+        viewer = self.query_one("#chat_viewer", Markdown)
+        
+        full_markdown = ""
+        for msg in self.chat_history:
+            if msg["role"] == "user":
+                full_markdown += f"### 👤 You\n{msg['text']}\n\n---\n\n"
+            else:
+                full_markdown += f"### 🤖 Gemini\n{msg['text']}\n\n---\n\n"
+        
+        await viewer.update(full_markdown)
+        # Scroll to bottom after layout refresh
+        self.call_after_refresh(lambda: viewer.scroll_end(animate=False))
 
     def action_save(self) -> None:
         """Save current file."""
@@ -1016,8 +1134,9 @@ class RetroCode(App):
     def on_small_button_pressed(self, event: SmallButton.Pressed) -> None:
         """Handle button press events."""
         if event.button.id == "explorer_toggle":
-
             dtree = self.query_one("#directory_tree", DirectoryTree)
             dtree.display = not dtree.display
         elif event.button.id == "ssh":
             self.notify("SSH menu clicked", title="RetroCode")
+        elif event.button.id == "chat_send":
+            self.run_worker(self.handle_chat_send())

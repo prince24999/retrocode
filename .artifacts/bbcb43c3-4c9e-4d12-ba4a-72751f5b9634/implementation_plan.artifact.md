@@ -1,45 +1,42 @@
-# Implement Gemini Chat Panel Toggle (F1)
+# Implementation Plan: Chat Input Refinements
 
-The goal is to implement a toggleable Chat panel on the right side of the editor, triggered by the `F1` key or the "Help" toolbar button. When active, the panel replaces the directory tree (hides it) and resizes the editor.
+Improve the Gemini Chat user experience by automating focus and adding keyboard shortcuts for sending messages.
+
+## User Review Required
+
+> [!TIP]
+> **Enter vs. Shift+Enter**: As requested, pressing **Enter** will now send the message immediately. If you need to type a multi-line message, use **Shift+Enter** to add a new line. This matches the standard behavior of most chat applications.
 
 ## Proposed Changes
 
 ### [retrocode](file:///wsl.localhost/Ubuntu/home/vp/retrocode/src/retrocode)
 
-#### [MODIFY] [style.tcss](file:///wsl.localhost/Ubuntu/home/vp/retrocode/src/retrocode/style.tcss)
-- Add styles for `#chat_panel`:
-    - `display: none` by default.
-    - `width: 40%`.
-    - `height: 1fr`.
-    - `border: double $retro-grey`.
-    - `background: $retro-blue` (to match the retro theme).
-    - `color: $retro-white`.
-
 #### [MODIFY] [app.py](file:///wsl.localhost/Ubuntu/home/vp/retrocode/src/retrocode/app.py)
-- **Update `compose`**:
-    - Add a `Vertical` container with `id="chat_panel"` after the editor widget.
-    - Set its `border_title` to `"Gemini"`.
-- **Update `action_ask_ai`**:
-    - Change it from a network-calling async function to a synchronous layout toggle function (it can stay async if needed, but the layout toggle itself is fast).
-    - Logic:
-        - Toggle `chat_panel.display`.
-        - If showing:
-            - `explorer_panel.display = False`.
-            - `editor.styles.width = "60%"`.
-            - `chat_panel.focus()`.
-        - If hiding:
-            - `editor.styles.width = "100%"` (or restore previous state).
-            - `editor.focus()`.
+- **Automatic Focus**:
+    - Update the `do_stream_call` inner function in `handle_chat_send`.
+    - After the API response stream is fully consumed (at the end of the `with` block), add `self.call_from_thread(self.query_one("#chat_input").focus)`.
+- **Keyboard Shortcuts**:
+    - Create a small custom class `ChatInput(TextArea)` that overrides `on_key`.
+    - Logic for `on_key(event)`:
+        - If `event.key == "enter"` and no modifiers (or just Enter):
+            - Call `self.app.run_worker(self.app.handle_chat_send())`.
+            - `event.prevent_default()` and `event.stop()`.
+        - If `event.key == "shift+enter"`:
+            - Let the default `TextArea` behavior handle the newline.
+    - Update `RetroCode.compose` to use `ChatInput` instead of `TextArea` for `#chat_input`.
+
+#### [MODIFY] [style.tcss](file:///wsl.localhost/Ubuntu/home/vp/retrocode/src/retrocode/style.tcss)
+- Update selector `#chat_input` to apply to the new `ChatInput` class if necessary (though using the ID should remain valid).
 
 ## Verification Plan
 
 ### Manual Verification
-1.  Run the application: `python src/retrocode/main.py`.
-2.  Press `F1`.
-    - Observe that the Directory Tree (left panel) disappears.
-    - Observe that a new panel labeled "Gemini" appears on the right.
-    - Observe that the editor is resized to roughly 60% of the screen.
-3.  Press `F1` again.
-    - Observe that the "Gemini" panel disappears.
-    - Observe that the editor expands (and optionally, the Directory Tree remains hidden or reappears).
-4.  Click the "Help (F1)" button on the toolbar and verify the same behavior.
+1.  Open Gemini Chat (`F1`).
+2.  Type a message and press **Enter**.
+    - Verify the message is sent and "Thinking..." appears.
+3.  While Gemini is responding, wait for it to finish.
+    - Verify the focus automatically returns to the input box.
+4.  Type a message, press **Shift+Enter**, then type more.
+    - Verify a new line is created without sending the message.
+5.  Press **Enter** to send the multi-line message.
+    - Verify it sends correctly.

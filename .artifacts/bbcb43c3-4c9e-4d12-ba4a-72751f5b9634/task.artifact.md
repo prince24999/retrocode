@@ -2,3 +2,17 @@
 - [x] Add `#chat_panel` to `RetroCode.compose` in `app.py`
 - [x] Implement layout toggle logic in `RetroCode.action_ask_ai`
 - [x] Verify F1 toggle behavior (layout and visibility)
+- [x] Add `Markdown` and `TextArea` to `#chat_panel` in `app.py`
+- [x] Implement `handle_chat_send` in `app.py`
+- [x] Update `style.tcss` for new chat sub-components
+- [x] Verify full chat flow (Input -> API -> Markdown Render)
+- [x] Initialize `chat_history` in `RetroCode.__init__`
+- [x] Implement `_update_chat_viewer` helper
+- [x] Update `handle_chat_send` to maintain history
+- [x] Verify conversation history and scrolling
+- [x] Refactor `handle_chat_send` to use `streamGenerateContent`
+- [x] Implement chunk-by-chunk UI updates
+- [x] Verify streaming behavior and responsiveness
+- [x] Create `ChatInput` class in `app.py`
+- [x] Implement focus restoration after stream ends
+- [x] Verify Enter/Shift+Enter behavior
