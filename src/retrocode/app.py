@@ -357,13 +357,15 @@ class RetroCode(App):
                 await self.refresh_and_restore_explorer()
         elif action == "Add & Commit":
             msg = await self.push_screen_wait(InputDialog("Commit Message"))
-            if msg:
-                safe_msg = shlex.quote(msg)
+            if msg is not None:
+                commit_msg = msg.strip() or "updated"
+                safe_msg = shlex.quote(commit_msg)
                 self.execute_git_command(f"git add . && git commit -m {safe_msg}", target_dir)
         elif action == "Add, Commit & Push":
             msg = await self.push_screen_wait(InputDialog("Commit Message (Full Sync)"))
-            if msg:
-                safe_msg = shlex.quote(msg)
+            if msg is not None:
+                commit_msg = msg.strip() or "updated"
+                safe_msg = shlex.quote(commit_msg)
                 self.execute_git_command(f"git add . && git commit -m {safe_msg} && git push", target_dir)
         elif action == "Push (Only)":
             self.execute_git_command("git push", target_dir)

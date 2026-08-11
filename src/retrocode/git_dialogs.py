@@ -6,29 +6,6 @@ from retrocode.small_button import SmallButton
 
 class GitCredentialsDialog(ModalScreen):
     """Dialog to input Git HTTPS credentials."""
-    
-    CSS = """
-    GitCredentialsDialog {
-        align: center middle;
-    }
-    GitCredentialsDialog > Vertical {
-        width: 50;
-        height: auto;
-        border: double white;
-        background: #0000AA;
-        padding: 1 2;
-    }
-    .title {
-        text-align: center;
-        text-style: bold;
-        margin-bottom: 1;
-    }
-    Input {
-        margin-bottom: 1;
-        border: tall white;
-        background: #0000AA;
-    }
-    """
 
     def compose(self) -> ComposeResult:
         yield Vertical(
@@ -56,23 +33,6 @@ class GitCredentialsDialog(ModalScreen):
 
 class GitDialog(ModalScreen):
     """Main Git menu dialog."""
-    
-    CSS = """
-    GitDialog {
-        align: center middle;
-    }
-    GitDialog > Vertical {
-        width: 40;
-        height: auto;
-        border: double white;
-        background: #0000AA;
-        padding: 1;
-    }
-    OptionList {
-        background: #0000AA;
-        border: none;
-    }
-    """
 
     def compose(self) -> ComposeResult:
         yield Vertical(

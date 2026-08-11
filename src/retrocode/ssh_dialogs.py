@@ -15,63 +15,6 @@ from retrocode.small_button import SmallButton
 
 class SSHDialog(ModalScreen):
     """SSH connection dialog."""
-    
-    CSS = """
-    SSHDialog {
-        align: center middle;      
-    }
-
-    SSHDialog > Vertical {
-        width: 40;  /* Fixed reasonable width for form */
-        height: 20;              
-        border: double white;
-        background: #0000AA;
-        color: #AAAAAA;
-        padding: 1 2;
-        align: center middle;      
-    }
-
-    .title {
-        text-align: center;
-        text-style: bold;
-        margin-bottom: 1;
-    }
-
-    Input {
-        margin: 0 0 1 0;
-        border: tall white;
-        background: #0000AA;
-        color: #AAAAAA;
-    }
-
-    /* Split 50% for User and Password on the same row */
-    .half {
-        width: 50fr;
-    }
-
-    /* Button row */
-    .actions-row {
-        height: auto;
-        align: center middle;
-        margin-top: 1;
-    }
-
-    Button {
-        background: green;          
-        color: black;              
-        border: heavy green;
-        text-style: bold;          
-        padding: 0 1;              
-        height: 3;                
-        margin: 0 1;              
-    }
-
-    Button:hover, Button:focus {
-        background: yellow;           
-        color: black;
-        border: heavy yellow;
-    }
-    """
 
     def compose(self) -> ComposeResult:
         """Compose the SSH dialog."""

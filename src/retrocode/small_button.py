@@ -11,31 +11,6 @@ from typing_extensions import Self
 class SmallButton(Widget, can_focus=True):
     """A compact button widget independent of the original Button, inheriting directly from Widget."""
 
-    DEFAULT_CSS = """
-    SmallButton {
-        width: 100%;
-        min-width: 8;
-        height: 1;
-        text-align: center;
-        content-align: center middle;
-        pointer: pointer;
-        padding: 0 1;
-        border: none;
-        background: green;
-        color: black;
-        margin-bottom: 1;
-        margin-top: 1;
- 
-        &:disabled { color: auto 40%; background: $surface-darken-2; pointer: not-allowed; }
-        
-        /* Color variants */
-        &.-primary { color: $primary; }
-        &.-success { color: $success; }
-        &.-warning { color: $warning; }
-        &.-error   { color: $error; }
-    }
-    """
-
     label: reactive[ContentText] = reactive[ContentText](Content.empty())
     variant = reactive("default", init=False)
 

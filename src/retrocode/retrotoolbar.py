@@ -41,44 +41,6 @@ class ToolbarButton(Static):
 
 class RetroToolbar(Horizontal):
     can_focus = False
-    DEFAULT_CSS = """
-    RetroToolbar {
-        dock: top !important;
-        width: 100% !important;
-        height: 1 !important;
-        background: #CCCCCC !important; 
-        color: white !important;
-        content-align: left top !important; 
-        overflow: hidden !important;
-    }
-
-    ToolbarButton {
-        /* Fix width, e.g., 11 columns per button */
-        width: 11 !important; 
-        height: 1 !important;
-        color: white !important;
-        margin-left: 1 !important;
-    }
-
-    /* Standard Textual states: hover and focus */
-    ToolbarButton:hover, ToolbarButton:focus {
-        background: yellow !important;
-        color: black !important;
-
-    }
-
-    #hamburger {
-        width: 4 !important;
-        background: #CCCCCC !important; 
-        color: black !important;
-
-    }
-    #hamburger:hover, #hamburger:focus {
-        background: yellow !important;
-        color: black !important;
-
-    }
-    """
 
     def compose(self):
         # Use new class instead of pure Static

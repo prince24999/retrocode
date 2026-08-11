@@ -1,4 +1,36 @@
-# src/retrocode/style.tcss
+/* ==========================================
+   VARIABLES
+   ========================================== */
+
+/* Color Palette */
+$retro-blue: #0000AA;
+$retro-red: #450000;
+$retro-grey: #CCCCCC;
+$retro-yellow: yellow;
+$retro-black: #000000;
+$retro-white: #FFFFFF;
+$retro-cyan: #55FFFF;
+$retro-green: green;
+
+/* Dialog Defaults */
+$dialog-bg: $retro-black;
+$dialog-border: solid $retro-grey;
+$dialog-title-color: $retro-grey;
+$dialog-text-color: $retro-white;
+
+/* Input Defaults */
+$input-bg: $retro-black;
+$input-border: solid $retro-white;
+$input-text-color: $retro-white;
+
+/* Button Defaults */
+$btn-bg: $retro-green;
+$btn-text: $retro-black;
+$btn-hover-bg: $retro-yellow;
+
+/* ==========================================
+   GLOBAL
+   ========================================== */
 
 Screen {
     layers: base dropdown;
@@ -20,32 +52,32 @@ Screen {
 
 Tree {
     height: 90%;
-    color: #FFFFFF;
+    color: $retro-white;
     border: round #AAAAAA;
     border-title-align: left;
-    border-title-color: #FFFFFF;
+    border-title-color: $retro-white;
 }
 
 /* Tree interaction states */
 Tree > .tree--hover {
-    background: yellow !important;
+    background: $retro-yellow !important;
     color: #0000aa !important;
 }
 
 Tree > .tree--selection,
 Tree > .tree--highlight {
     background: #FFFF00 !important;
-    color: #000000 !important;
+    color: $retro-black !important;
 }
 
 /* Màu mặc định cho Local */
 Tree.env-local {
-    background: #0000AA !important;
+    background: $retro-blue !important;
 }
 
-/* Dark red SSH ( HEX #660000 or #4A0000) */
+/* Dark red SSH */
 Tree.env-ssh {
-    background: #450000 !important;
+    background: $retro-red !important;
 }
 
 /* ==========================================
@@ -65,13 +97,11 @@ TextArea {
 
 /* Gutter (line numbers column) */
 TextArea > .text-area--gutter {
-
-    color: #55FFFF;
-
+    color: $retro-cyan;
 }
 
 TextArea > .text-area--cursor-gutter {
-    color: #FFFF00;
+    color: $retro-yellow;
     text-style: bold;
 }
 
@@ -89,13 +119,14 @@ TextArea .text-area--cursor {
 /* Text selection */
 TextArea > .text-area--selection {
     background: #a6a6a6 !important;
-    color: #000000 !important;
+    color: $retro-black !important;
     opacity: 0.8;
 }
 
 /* ==========================================
-   3. DIALOG
+   3. DIALOG (General)
    ========================================== */
+
 /* ==========================================
    4. COMPONENTS
    ========================================== */
@@ -105,7 +136,205 @@ TextArea > .text-area--selection {
     position: absolute;
     width: 45;
     max-height: 10;
-    border: solid green;
-    background: #000000 !important;
-    color: #FFFFFF;
+    border: solid $retro-green;
+    background: $retro-black !important;
+    color: $retro-white;
+}
+
+/* ==========================================
+   5. WIDGETS
+   ========================================== */
+
+SmallButton {
+    width: 100%;
+    min-width: 8;
+    height: 1;
+    text-align: center;
+    content-align: center middle;
+    pointer: pointer;
+    padding: 0 1;
+    border: none;
+    background: $retro-green;
+    color: $retro-black;
+    margin-bottom: 1;
+    margin-top: 1;
+}
+
+SmallButton:disabled {
+    color: auto 40%;
+    background: $surface-darken-2;
+    pointer: not-allowed;
+}
+
+/* SmallButton Color variants */
+SmallButton.-primary { color: $retro-black; }
+SmallButton.-success { color: $success; }
+SmallButton.-warning { color: $warning; }
+SmallButton.-error   { color: $error; }
+
+RetroToolbar {
+    dock: top !important;
+    width: 100% !important;
+    height: 1 !important;
+    background: $retro-grey !important;
+    color: $retro-white !important;
+    content-align: left top !important;
+    overflow: hidden !important;
+}
+
+ToolbarButton {
+    /* Fix width, e.g., 11 columns per button */
+    width: 11 !important;
+    height: 1 !important;
+    color: $retro-white !important;
+    margin-left: 1 !important;
+}
+
+/* Standard Textual states: hover and focus */
+ToolbarButton:hover, ToolbarButton:focus {
+    background: $retro-yellow !important;
+    color: $retro-black !important;
+}
+
+#hamburger {
+    width: 4 !important;
+    background: $retro-grey !important;
+    color: $retro-black !important;
+}
+
+#hamburger:hover, #hamburger:focus {
+    background: $retro-yellow !important;
+    color: $retro-black !important;
+}
+
+/* ==========================================
+   6. DIALOGS
+   ========================================== */
+
+/* Git Credentials Dialog */
+GitCredentialsDialog {
+    align: center middle;
+}
+GitCredentialsDialog > Vertical {
+    width: 50;
+    height: auto;
+    border: $dialog-border;
+    background: $dialog-bg;
+    padding: 1 2;
+}
+GitCredentialsDialog .title {
+    text-align: center;
+    text-style: bold;
+    margin-bottom: 1;
+    color: $dialog-title-color;
+}
+GitCredentialsDialog Input {
+    margin-bottom: 1;
+    border: $input-border;
+    background: $input-bg;
+}
+
+/* Git Main Dialog */
+GitDialog {
+    align: center middle;
+}
+GitDialog > Vertical {
+    width: 40;
+    height: auto;
+    border: $dialog-border;
+    background: $dialog-bg;
+    padding: 1;
+}
+GitDialog OptionList {
+    background: $dialog-bg;
+    border: none;
+}
+
+/* Input Dialog (New File/Folder) */
+InputDialog {
+    align: center middle;
+}
+
+InputDialog > Vertical {
+    width: 50;
+    height: 11;
+    border: solid $retro-green;
+    background: $surface;
+    padding: 1 2;
+}
+
+InputDialog #dialog_title {
+    text-align: center;
+    text-style: bold;
+    margin-bottom: 1;
+}
+
+InputDialog #name_input {
+    margin-bottom: 1;
+}
+
+InputDialog #ok_btn {
+    width: 50%;
+    height: auto;
+    margin: 0;
+}
+InputDialog #cancel_btn {
+    width: 50%;
+    height: auto;
+    margin-left: 1;
+}
+
+/* SSH Connection Dialog */
+SSHDialog {
+    align: center middle;
+}
+
+SSHDialog > Vertical {
+    width: 40;
+    height: 20;
+    border: $dialog-border;
+    background: $dialog-bg;
+    color: $dialog-text-color;
+    padding: 1 2;
+    align: center middle;
+}
+
+SSHDialog .title {
+    text-align: center;
+    text-style: bold;
+    margin-bottom: 1;
+    color: $dialog-title-color;
+}
+
+SSHDialog Input {
+    margin: 0 0 1 0;
+    border: $input-border;
+    background: $input-bg;
+    color: $input-text-color;
+}
+
+SSHDialog .half {
+    width: 50fr;
+}
+
+SSHDialog .actions-row {
+    height: auto;
+    align: center middle;
+    margin-top: 1;
+}
+
+SSHDialog Button {
+    background: $btn-bg;
+    color: $btn-text;
+    border: heavy $btn-bg;
+    text-style: bold;
+    padding: 0 1;
+    height: 3;
+    margin: 0 1;
+}
+
+SSHDialog Button:hover, SSHDialog Button:focus {
+    background: $btn-hover-bg;
+    color: $btn-text;
+    border: heavy $btn-hover-bg;
 }

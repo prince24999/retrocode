@@ -11,42 +11,6 @@ import asyncio
 class InputDialog(ModalScreen):
     """Input dialog for creating new files/folders using SmallButton."""
 
-    CSS = """
-    InputDialog {
-        align: center middle;
-    }
-
-    InputDialog > Vertical {
-        width: 50;
-        height: 11;
-        border: solid green;
-        background: $surface;
-        padding: 1 2;
-    }
-
-    #dialog_title {
-        text-align: center;
-        text-style: bold;
-        margin-bottom: 1;
-    }
-
-    #name_input {
-        margin-bottom: 1;
-    }
-
-    #ok_btn {
-        width: 50%;
-        height: auto;
-        margin: 0;
-    }
-    #cancel_btn {
-        width: 50%;
-        height: auto;
-        margin-left: 1;
-    }
-
-    """
-
     def __init__(self, title: str = "Enter Name"):
         super().__init__()
         self.title = title
@@ -54,7 +18,7 @@ class InputDialog(ModalScreen):
     def compose(self) -> ComposeResult:
         with Vertical():
             yield Static(self.title, id="dialog_title")
-            yield Input(placeholder="Enter name...", id="name_input")
+            yield Input(id="name_input")
             yield Horizontal(
                 SmallButton("OK", variant="primary", id="ok_btn"),
                 SmallButton("Cancel", variant="default", id="cancel_btn"),
