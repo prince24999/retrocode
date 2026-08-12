@@ -1,28 +1,16 @@
-import json
-import os
-import urllib.request
 from textual.app import ComposeResult
 from textual.containers import Vertical, Horizontal
 from textual.screen import ModalScreen
 from textual.widgets import Input, OptionList, Static
 from retrocode.small_button import SmallButton
+from retrocode.ai_utils import GeminiConfigManager
 
 class AIConfigDialog(ModalScreen):
     """AI Configuration dialog for Gemini."""
 
     def __init__(self):
         super().__init__()
-        self.config_path = os.path.join(os.path.dirname(__file__), "ai_config.json")
-        self.config = self._load_config()
-
-    def _load_config(self):
-        if os.path.exists(self.config_path):
-            try:
-                with open(self.config_path, "r") as f:
-                    return json.load(f)
-            except Exception:
-                pass
-        return {"api_key": "", "model": "gemini-1.5-flash"}
+        self.config = GeminiConfigManager.load_config()
 
     def compose(self) -> ComposeResult:
         with Vertical() as v:
@@ -66,7 +54,7 @@ class AIConfigDialog(ModalScreen):
             self.dismiss(None)
 
     async def fetch_models(self):
-        api_key = self.query_one("#api_key_input", Input).value
+        api_key = self.query_one("#api_key_input", Input).value.strip()
         if not api_key:
             self.app.notify("API Key is required to fetch models!", severity="error")
             return
@@ -74,20 +62,11 @@ class AIConfigDialog(ModalScreen):
         self.app.notify("Fetching models...", title="Gemini AI")
         
         def do_fetch():
-            url = f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}"
-            try:
-                req = urllib.request.Request(url)
-                with urllib.request.urlopen(req) as response:
-                    data = json.loads(response.read().decode())
-                    models = [m["name"].split("/")[-1] for m in data.get("models", []) 
-                             if "generateContent" in m.get("supportedGenerationMethods", [])]
-                    return sorted(models)
-            except Exception as e:
-                return str(e)
+            return GeminiConfigManager.fetch_models(api_key)
 
         result = await self.run_worker(do_fetch, thread=True).wait()
         
-        if isinstance(result, list):
+        if result:
             model_list = self.query_one("#model_list", OptionList)
             model_list.clear_options()
             for model in result:
@@ -102,10 +81,10 @@ class AIConfigDialog(ModalScreen):
             
             self.app.notify(f"Fetched {len(result)} models", title="Gemini AI")
         else:
-            self.app.notify(f"Error: {result}", severity="error", title="Gemini AI")
+            self.app.notify(f"Failed to fetch models or invalid key", severity="error", title="Gemini AI")
 
     def save_config(self):
-        api_key = self.query_one("#api_key_input", Input).value
+        api_key = self.query_one("#api_key_input", Input).value.strip()
         model_list = self.query_one("#model_list", OptionList)
         
         selected_index = model_list.highlighted
@@ -113,18 +92,11 @@ class AIConfigDialog(ModalScreen):
         if selected_index is not None:
             model = str(model_list.get_option_at_index(selected_index).prompt)
 
-        new_config = {
-            "api_key": api_key,
-            "model": model
-        }
-
-        try:
-            with open(self.config_path, "w") as f:
-                json.dump(new_config, f, indent=4)
+        if GeminiConfigManager.save_config(api_key, model):
             self.app.notify("AI Configuration saved!", title="Gemini AI")
-            self.dismiss(new_config)
-        except Exception as e:
-            self.app.notify(f"Failed to save config: {e}", severity="error")
+            self.dismiss({"api_key": api_key, "model": model})
+        else:
+            self.app.notify("Failed to save config!", severity="error")
 
     BINDINGS = [("escape", "dismiss_dialog", "Close")]
     def action_dismiss_dialog(self) -> None:

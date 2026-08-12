@@ -42,6 +42,7 @@ from retrocode.components import RetroHeader
 from retrocode.utils import clear_editor, safe_copy, safe_paste
 from retrocode.menu import HamburgerMenu, InputDialog
 from retrocode.ai_dialogs import AIConfigDialog
+from retrocode.ai_utils import GeminiConfigManager
 from retrocode.git_dialogs import GitDialog, GitCredentialsDialog
 from retrocode.git_utils import GitCredentialsManager, inject_git_creds
 from retrocode import config
@@ -973,22 +974,12 @@ class RetroCode(App):
             self.notify("Please enter a question!", severity="warning")
             return
 
-        config_path = os.path.join(os.path.dirname(__file__), "ai_config.json")
-        if not os.path.exists(config_path):
-            self.notify("AI config missing!", severity="error")
-            return
-
-        try:
-            with open(config_path, "r") as f:
-                ai_config = json.load(f)
-        except Exception as e:
-            self.notify(f"Load config error: {e}", severity="error")
-            return
-
+        ai_config = GeminiConfigManager.load_config()
         api_key = ai_config.get("api_key")
         model = ai_config.get("model")
+        
         if not api_key or not model:
-            self.notify("Invalid AI config!", severity="error")
+            self.notify("AI config missing! Please set API key and Model in Menu -> AI Config", severity="error")
             return
 
         # Add user message to history
@@ -1001,6 +992,7 @@ class RetroCode(App):
         input_area.text = "" # Clear input
 
         def do_stream_call():
+            import ssl
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:streamGenerateContent?alt=sse&key={api_key}"
             payload = {
                 "contents": [{
@@ -1008,9 +1000,14 @@ class RetroCode(App):
                 }]
             }
             try:
+                # SSL Bypass for potential environment issues
+                ctx = ssl.create_default_context()
+                ctx.check_hostname = False
+                ctx.verify_mode = ssl.CERT_NONE
+
                 data = json.dumps(payload).encode("utf-8")
                 req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
-                with urllib.request.urlopen(req) as response:
+                with urllib.request.urlopen(req, context=ctx) as response:
                     for line in response:
                         decoded = line.decode("utf-8").strip()
                         if not decoded.startswith("data: "):

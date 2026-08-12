@@ -29,3 +29,6 @@ LOG_FILE = os.path.join(os.getcwd(), "log.txt")
 
 # Git credentials path
 GIT_CREDS_PATH = os.path.expanduser("~/.retrocode_git.json")
+
+# Gemini config path
+GEMINI_CONFIG_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "retrocode_gemini.json")
