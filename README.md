@@ -1,7 +1,7 @@
 # RetroCode
 <img width="1892" height="977" alt="retrocode" src="https://github.com/user-attachments/assets/a180afb3-f2cd-4e6b-87e9-ae2b55777ec6" />
 
-RetroCode is a retro terminal IDE built with Python and Textual, inspired by classic Turbo C styling (`style.tcss`), bringing local and remote SSH editing, Git workflows, LSP autocomplete, and Gemini streaming chat into one keyboard-driven workspace. It supports browsing local folders or switching to SSH (`SSHDialog`) with sudo detection and remote file read/write, editing with regex syntax highlighting (`RegexTextArea`) for Python, C/C++, and Rust, LSP autocomplete (`pylsp`/`pyright`, `clangd`/`ccls`, `rust-analyzer`) with a popup menu, modal Git dialogs (status, init, clone, commit, push, pull, remote, HTTPS credentials), and a toggleable Gemini chat panel with SSE streaming and model fetching (`AIConfigDialog`).
+RetroCode is a retro terminal IDE built with Python and Textual, inspired by classic Turbo C styling (`style.tcss`), bringing local and remote SSH editing, Git workflows, LSP autocomplete, and Gemini streaming chat into one keyboard-driven workspace. It supports browsing local folders or switching to SSH (`SSHDialog`) with sudo detection and remote file read/write, editing with regex syntax highlighting (`RegexTextArea`) for Python, C/C++, and Rust, LSP autocomplete (`pylsp` for local/`pyright` for SSH, `clangd`/`ccls`, `rust-analyzer`) with a popup menu, modal Git dialogs (status, init, clone, commit, push, pull, remote, HTTPS credentials), and a toggleable Gemini chat panel with SSE streaming and model fetching (`AIConfigDialog`).
 
 Install in an isolated environment with `pipx` (avoid system `pip`):
 
