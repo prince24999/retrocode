@@ -18,3 +18,9 @@ pipx install python-lsp-server
 ```
 
 Launch with `rcode` from any directory (`F1` Gemini chat, `F2` Save, `F3` Explorer, `F4` Terminal placeholder, `F5` Copy, `F7` Paste, `F10` Quit, `F12` Menu, `Ctrl+F11` SSH). Configure Gemini via **Menu -> AI Config** (`ai_config.json` is currently read/written relative to the package directory), check `log_to_file` for diagnostics, and prefer SSH keys over `sshpass` on hardened hosts. Build wheels from the `src/` layout with `python -m build --wheel` or `uv build --wheel`. Licensed under Apache-2.0.
+
+## Support
+
+If you find RetroCode useful, consider supporting its development:
+
+[![Buy Me a Coffee via PayPal](https://img.shields.io/badge/PayPal-Buy%20Me%20a%20Coffee-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/DOANVINHPHUC)
