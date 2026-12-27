@@ -1,3 +1,4 @@
+# src/retrocode/ssh_dialogs.py
 """Modal dialogs for RetroCode application."""
 from textual.app import ComposeResult
 from textual.containers import Container, Vertical, Horizontal

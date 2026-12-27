@@ -1,3 +1,4 @@
+# src/retrocode/lsp_client.py
 import subprocess
 import json
 import threading
