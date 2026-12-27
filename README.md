@@ -1,7 +1,23 @@
 # RetroCode
 
-RetroCode is a retro terminal IDE built with Python and Textual, inspired by classic Turbo C styling (`style.tcss`) and designed to bring local and remote SSH editing, Git workflows, LSP autocomplete, and Gemini streaming chat into a single keyboard-driven workspace. You can browse local directories or switch into a remote SSH session (`SSHDialog`) with sudo detection and remote file read/write, edit code in `RegexTextArea` with regex syntax highlighting and language detection for Python, C/C++, and Rust, and rely on built-in LSP support (`pylsp` or `pyright` for Python, `clangd` or `ccls` for C++, and `rust-analyzer` for Rust) alongside a popup completion menu. It also includes modal Git dialogs for status, init, clone, commit, push, pull, remote setup, and HTTPS credentials, plus a toggleable Gemini AI assistant panel with SSE streaming responses and an `AIConfigDialog` modal to fetch models and save settings.
+RetroCode is a retro terminal IDE built with Python and Textual, inspired by classic Turbo C styling (`style.tcss`), bringing local and remote SSH editing, Git workflows, LSP autocomplete, and Gemini streaming chat into one keyboard-driven workspace. It supports browsing local folders or switching to SSH (`SSHDialog`) with sudo detection and remote file read/write, editing with regex syntax highlighting (`RegexTextArea`) for Python, C/C++, and Rust, LSP autocomplete (`pylsp`/`pyright`, `clangd`/`ccls`, `rust-analyzer`) with a popup menu, modal Git dialogs (status, init, clone, commit, push, pull, remote, HTTPS credentials), and a toggleable Gemini chat panel with SSE streaming and model fetching (`AIConfigDialog`).
 
-Install RetroCode in an isolated environment using `pipx` rather than system `pip`, either directly from the release wheel (`pipx install https://github.com/prince24999/retrocode/releases/download/v0.1.0/retrocode-0.1.0-py3-none-any.whl`) or by downloading `retrocode-0.1.0-py3-none-any.whl` from **Releases -> Assets** and running `pipx install ./retrocode-0.1.0-py3-none-any.whl`, with upgrades via `pipx install --force ./retrocode-0.1.0-py3-none-any.whl` and removal via `pipx uninstall retrocode`. On Linux, install `pipx` and `pipx ensurepath` first, and optionally install external OS tools depending on the features you use, including `sshpass` for SSH password authentication, `xclip` or `xsel` for X11 clipboard support, `wl-clipboard` for Wayland clipboard support, and your preferred language servers (`pylsp` / `pyright`, `clangd` / `ccls`, `rust-analyzer`), for example with `sudo apt update && sudo apt install -y pipx sshpass xclip wl-clipboard`.
+Install in an isolated environment with `pipx` (avoid system `pip`):
 
-Once installed, launch the TUI from any project directory with `rcode` and use `F1` to toggle the Gemini AI chat panel, `F2` to save the current file locally or over SSH, `F3` to show or hide the file explorer, `F4` for the terminal placeholder action, `F5` to copy the selection to the clipboard, `F7` to paste from the clipboard, `F10` to quit, `F12` to open the menu (New File/Folder, Git, Switch Local/SSH, Refresh, AI Config, Set root folder), and `Ctrl+F11` to open the SSH connection dialog. Gemini settings are managed through **Menu -> AI Config** (`ai_config.json` is currently read and written relative to the `retrocode` package directory), diagnostic output is written through `log_to_file`, and SSH key-based authentication is generally preferable to `sshpass` on hardened hosts. To build a wheel from the `src/` layout during development, run `python -m build --wheel` or `uv build --wheel`; this project is licensed under Apache-2.0.
+```bash
+pipx install https://github.com/prince24999/retrocode/releases/download/v0.1.0/retrocode-0.1.0-py3-none-any.whl
+# Or download the .whl from Releases -> Assets:
+pipx install ./retrocode-0.1.0-py3-none-any.whl
+# Upgrade / uninstall:
+pipx install --force ./retrocode-0.1.0-py3-none-any.whl
+pipx uninstall retrocode
+```
+
+On Linux, set up `pipx` and optional OS tools for your workflow (`sshpass` for SSH password auth, `xclip`/`xsel` for X11 clipboard, `wl-clipboard` for Wayland clipboard, plus your LSP servers):
+
+```bash
+sudo apt update && sudo apt install -y pipx sshpass xclip wl-clipboard
+pipx ensurepath
+```
+
+Launch with `rcode` from any directory (`F1` Gemini chat, `F2` Save, `F3` Explorer, `F4` Terminal placeholder, `F5` Copy, `F7` Paste, `F10` Quit, `F12` Menu, `Ctrl+F11` SSH). Configure Gemini via **Menu -> AI Config** (`ai_config.json` is currently read/written relative to the package directory), check `log_to_file` for diagnostics, and prefer SSH keys over `sshpass` on hardened hosts. Build wheels from the `src/` layout with `python -m build --wheel` or `uv build --wheel`. Licensed under Apache-2.0.
