@@ -86,8 +86,7 @@ class RegexTextArea(TextArea):
         highlights = self._highlights
         highlights.clear()
         full_text = "\n".join(self.document.lines)
-        
-        # Determine pattern and handle multi-line string/comments
+
         if self.language == "python":
             pattern = self.python_pattern
         elif self.language == "cpp":
@@ -96,22 +95,27 @@ class RegexTextArea(TextArea):
             pattern = self.rust_pattern
         else:
             pattern = self.python_pattern
-        
+
         if self.language == "python":
             triple_pattern = re.compile(r"\"\"\"[\s\S]*?\"\"\"|'''[\s\S]*?'''")
         else:
-            # For C++ and Rust, multi-line comments
             triple_pattern = re.compile(r"/\*[\s\S]*?\*/")
 
+        def char_to_byte(text: str, idx: int) -> int:
+            return len(text[:idx].encode("utf-8"))
+
         def index_to_row_col(flat_idx: int) -> tuple[int, int]:
-            current_bytes = 0
+            current_chars = 0
             for r, line in enumerate(self.document.lines):
                 line_len = len(line)
-                if flat_idx <= current_bytes + line_len:
-                    return r, flat_idx - current_bytes
-                current_bytes += line_len + 1 
-            return len(self.document.lines) - 1, len(self.document.lines[-1])
+                if flat_idx <= current_chars + line_len:
+                    char_col = flat_idx - current_chars
+                    return r, char_to_byte(line, char_col)
+                current_chars += line_len + 1
+            last_line = self.document.lines[-1]
+            return len(self.document.lines) - 1, len(last_line.encode("utf-8"))
 
+        # Multi-line string / comment
         for m in triple_pattern.finditer(full_text):
             start, end = m.span()
             row_start, col_start = index_to_row_col(start)
@@ -120,37 +124,51 @@ class RegexTextArea(TextArea):
             if row_start == row_end:
                 highlights[row_start].append((col_start, col_end, kind))
             else:
-                highlights[row_start].append((col_start, len(self.document.lines[row_start]), kind))
+                highlights[row_start].append((col_start, len(self.document.lines[row_start].encode("utf-8")), kind))
                 for r in range(row_start + 1, row_end):
-                    highlights[r].append((0, len(self.document.lines[r]), kind))
+                    highlights[r].append((0, len(self.document.lines[r].encode("utf-8")), kind))
                 highlights[row_end].append((0, col_end, kind))
 
+        # Single-line patterns
         for row, line in enumerate(self.document.lines):
-            if row in highlights and any(s == 0 and e == len(line) for s, e, _ in highlights[row]):
+            line_bytes_len = len(line.encode("utf-8"))
+            if row in highlights and any(s == 0 and e == line_bytes_len for s, e, _ in highlights[row]):
                 continue
             for m in pattern.finditer(line):
                 kind = m.lastgroup
-                if not kind: continue
-                start, end = m.span(kind)
+                if not kind:
+                    continue
+                start_char, end_char = m.span(kind)
+                start = char_to_byte(line, start_char)
+                end = char_to_byte(line, end_char)
+
                 if row in highlights and any(s <= start < e for s, e, _ in highlights[row]):
                     continue
-                if kind == "comment": highlights[row].append((start, end if self.language == "cpp" else len(line), "comment"))
-                elif kind == "string": highlights[row].append((start, end, "string"))
-                elif kind == "keyword" or kind == "decorator" or kind == "preprocessor": 
+                if kind == "comment":
+                    highlights[row].append((start, end if self.language == "cpp" else line_bytes_len, "comment"))
+                elif kind == "string":
+                    highlights[row].append((start, end, "string"))
+                elif kind in ("keyword", "decorator", "preprocessor"):
                     highlights[row].append((start, end, "keyword"))
                 elif kind == "macro":
                     highlights[row].append((start, end, "function"))
                 elif kind == "function":
                     highlights[row].append((start, start + 3, "keyword"))
                     f_start, f_end = m.span("func_name")
-                    if f_start != -1: highlights[row].append((f_start, f_end, "function"))
+                    if f_start != -1:
+                        highlights[row].append((char_to_byte(line, f_start), char_to_byte(line, f_end), "function"))
                 elif kind == "class_def":
                     highlights[row].append((start, start + 5, "keyword"))
                     c_start, c_end = m.span("class_name")
-                    if c_start != -1: highlights[row].append((c_start, c_end, "class"))
-                elif kind == "constant": highlights[row].append((start, end, "constant"))
-                elif kind == "attribute": highlights[row].append((start, end, "attribute"))
-                elif kind == "number": highlights[row].append((start, end, "number"))
+                    if c_start != -1:
+                        highlights[row].append((char_to_byte(line, c_start), char_to_byte(line, c_end), "class"))
+                elif kind == "constant":
+                    highlights[row].append((start, end, "constant"))
+                elif kind == "attribute":
+                    highlights[row].append((start, end, "attribute"))
+                elif kind == "number":
+                    highlights[row].append((start, end, "number"))
+
             if row in highlights:
                 highlights[row].sort(key=lambda x: x[0])
 
