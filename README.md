@@ -9,6 +9,7 @@ Install in an isolated environment with `pipx` (avoid system `pip`):
 pipx install https://github.com/prince24999/retrocode/releases/download/v0.1.0/retrocode-0.1.0-py3-none-any.whl
 # Or download the .whl from Releases -> Assets:
 pipx install ./retrocode-0.1.0-py3-none-any.whl
+pipx install python-lsp-server
 # Upgrade / uninstall:
 pipx install --force ./retrocode-0.1.0-py3-none-any.whl
 pipx uninstall retrocode
