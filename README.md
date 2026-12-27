@@ -6,20 +6,15 @@ RetroCode is a retro terminal IDE built with Python and Textual, inspired by cla
 Install in an isolated environment with `pipx` (avoid system `pip`):
 
 ```bash
-pipx install https://github.com/prince24999/retrocode/releases/download/v0.1.0/retrocode-0.1.0-py3-none-any.whl
-# Or download the .whl from Releases -> Assets:
-pipx install ./retrocode-0.1.0-py3-none-any.whl
-pipx install python-lsp-server
-# Upgrade / uninstall:
-pipx install --force ./retrocode-0.1.0-py3-none-any.whl
-pipx uninstall retrocode
-```
-
-On Linux, set up `pipx` and optional OS tools for your workflow (`sshpass` for SSH password auth, `xclip`/`xsel` for X11 clipboard, `wl-clipboard` for Wayland clipboard, plus your LSP servers):
-
-```bash
 sudo apt update && sudo apt install -y pipx sshpass xclip wl-clipboard
 pipx ensurepath
+pipx install https://github.com/prince24999/retrocode/releases/download/v0.1.0/retrocode-0.1.0-py3-none-any.whl
+pipx install python-lsp-server
+# Or download the .whl from Releases -> Assets:
+# pipx install ./retrocode-0.1.0-py3-none-any.whl
+# Upgrade / uninstall:
+# pipx install --force ./retrocode-0.1.0-py3-none-any.whl
+# pipx uninstall retrocode
 ```
 
 Launch with `rcode` from any directory (`F1` Gemini chat, `F2` Save, `F3` Explorer, `F4` Terminal placeholder, `F5` Copy, `F7` Paste, `F10` Quit, `F12` Menu, `Ctrl+F11` SSH). Configure Gemini via **Menu -> AI Config** (`ai_config.json` is currently read/written relative to the package directory), check `log_to_file` for diagnostics, and prefer SSH keys over `sshpass` on hardened hosts. Build wheels from the `src/` layout with `python -m build --wheel` or `uv build --wheel`. Licensed under Apache-2.0.
