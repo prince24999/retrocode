@@ -21,6 +21,9 @@ Launch with `rcode` from any directory (`F1` Gemini chat, `F2` Save, `F3` Explor
 
 ## Support
 
-If you find RetroCode useful, consider supporting its development:
+If you find **RetroCode** useful, you can support its development via PayPal (supports PayPal account or card checkout depending on region):
 
-[![Buy Me a Coffee via PayPal](https://img.shields.io/badge/PayPal-Buy%20Me%20a%20Coffee-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/DOANVINHPHUC)
+[![Buy Me a Coffee via PayPal](https://img.shields.io/badge/PayPal-Buy%20Me%20a%20Coffee-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.com/ncp/payment/8F6J8WM736VSS)
+
+Or scan the QR code:
+<img width="500" height="561" alt="Retrocode-qrcode" src="https://github.com/user-attachments/assets/08155391-ee3e-4ade-a66f-ad39eb4b8bba" />
