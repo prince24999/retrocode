@@ -18,7 +18,9 @@ pipx install python-lsp-server
 # pipx uninstall retrocode
 ```
 
-Launch with `rcode` from any directory (`F1` Gemini chat, `F2` Save, `F3` Explorer, `F4` Terminal placeholder, `F5` Copy, `F7` Paste, `F10` Quit, `F12` Menu, `Ctrl+F11` SSH). Configure Gemini via **Menu -> AI Config** (`ai_config.json` is currently read/written relative to the package directory), check `log_to_file` for diagnostics, and prefer SSH keys over `sshpass` on hardened hosts. Build wheels from the `src/` layout with `python -m build --wheel` or `uv build --wheel`. Licensed under Apache-2.0.
+- Launch with `rcode` or `sudo rcode` from any directory (`F1` Gemini chat, `F2` Save, `F3` Explorer, `F4` Terminal placeholder, `F5` Copy, `F7` Paste, `F10` Quit, `F12` Menu, `Ctrl+F11` SSH). 
+- Configure Gemini via **Menu -> AI Config** (`ai_config.json` is currently read/written relative to the package directory), check `log_to_file` for diagnostics, and prefer SSH keys over `sshpass` on hardened hosts.
+- Build wheels from the `src/` layout with `python -m build --wheel` or `uv build --wheel`. Licensed under Apache-2.0.
 
 ## Support
 
