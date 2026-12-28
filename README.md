@@ -8,7 +8,7 @@ Install in an isolated environment with `pipx` (avoid system `pip`):
 ```bash
 sudo apt update && sudo apt install -y pipx sshpass xclip wl-clipboard
 pipx ensurepath
-pipx install https://github.com/prince24999/retrocode/releases/download/v0.1.0/retrocode-0.1.0-py3-none-any.whl
+pipx install https://github.com/prince24999/retrocode/releases/download/0.1.0/retrocode-0.1.0-py3-none-any.whl
 pipx install python-lsp-server
 # Or download the .whl from Releases -> Assets:
 # pipx install ./retrocode-0.1.0-py3-none-any.whl
