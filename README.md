@@ -12,7 +12,7 @@ pipx install https://github.com/prince24999/retrocode/releases/download/0.1.0/re
 pipx install python-lsp-server
 # Or download the .whl from Releases -> Assets:
 # pipx install ./retrocode-0.1.0-py3-none-any.whl
-# sudo ln -sf /home/(USER)/.local/bin/rcode /usr/local/bin/rcode (if need sudo permission)
+# sudo ln -sf /home/$(whoami)/.local/bin/rcode /usr/local/bin/rcode (if need sudo permission)
 # Upgrade / uninstall:
 # pipx install --force ./retrocode-0.1.0-py3-none-any.whl
 # pipx uninstall retrocode
